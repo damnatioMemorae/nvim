@@ -46,14 +46,6 @@ local function setFoldLvl(lvl)
                 }
         end
 end
-local function reduceFoldLvl()
-        local lvl = tonumber(wo.foldlevel) or 0
-        guard { lvl > 0, function() wo.foldlevel = lvl - 1 end }
-end
-local function increaseFoldLvl()
-        local lvl = tonumber(wo.foldlevel) or 0
-        guard { lvl < getMaxFoldLvl(), function() wo.foldlevel = lvl + 1 end }
-end
 local function closeTopLvl()
         cmd.normal { "zR", bang = true }
         cmd "%foldclose"
@@ -148,14 +140,14 @@ end
 local nxo = { "n", "x", "o" }
 kq
 ""
-    { "<S-Left>", closeTopLvl, desc = "Folds close all", mode = nxo }
-    { "<S-Right>", openTopLvl, desc = "Folds open all", mode = nxo }
-    { "<Left>", "zc^", desc = "Fold close", mode = nxo }
-    { "<Right>", "zo^", desc = "Fold open", mode = nxo }
+    { "<S-Left>", "zM", desc = "Folds close all", mode = nxo }
+    { "<S-Right>", "zR", desc = "Folds open all", mode = nxo }
+    { "<Left>", "zC^", desc = "Fold close", mode = nxo }
+    { "<Right>", "zO^", desc = "Fold open", mode = nxo }
     { "<Down>", "zj^", desc = "Fold next", mode = nxo }
     { "<Up>", gotoPrevFold, desc = "Fold prev", mode = nxo }
-    { "<M-Z>", reduceFoldLvl, desc = "Fold Reduce", mode = nxo }
-    { "<M-z>", increaseFoldLvl, desc = "Fold Increase", mode = nxo }
+    { "<M-Z>", "zr", desc = "Fold Reduce", mode = nxo }
+    { "<M-z>", "zm", desc = "Fold Increase", mode = nxo }
     { "<Esc>", "<Esc>zv", mode = "i" }
 
 iter { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
