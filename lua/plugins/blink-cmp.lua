@@ -230,7 +230,6 @@ return {
         version      = "*",
         event        = { "InsertEnter", "CmdLineEnter" },
         dependencies = { "saghen/blink.lib", "niuiic/blink-cmp-rg.nvim" },
-        build        = function() require "blink.cmp".download():wait(60000) end,
         opts         = {
                 snippets   = snippets,
                 cmdline    = cmdline,
