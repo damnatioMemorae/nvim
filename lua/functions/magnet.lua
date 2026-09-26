@@ -10,7 +10,7 @@ local iter   = vim.iter
 local levels = vim.log.levels
 
 local p = require "utils.functional".predicates
-local I = require "utils.functional".combinator.I
+local I = require "utils.functional".combinators.I
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

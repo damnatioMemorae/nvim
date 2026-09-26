@@ -3,8 +3,8 @@ local nxo = { "n", "x", "o" }
 
 return {
         "andymass/vim-matchup",
-        event   = "BufReadPost",
-        init    = function()
+        event = "BufReadPost",
+        init  = function()
                 g.matchup_matchparen_enabled             = 1
                 g.matchup_matchparen_fallback            = 1
                 g.matchup_matchparen_timeout             = 30
@@ -16,10 +16,10 @@ return {
                 g.matchup_motion_override_Npercent       = 1 ---@diagnostic disable-line: name-style-check
                 g.matchup_text_obj_linewise_operators    = { "d", "y", "c" }
         end,
-        keys    = {
+        keys  = {
                 { "(",     "[%",   mode = nxo, remap = true },
                 { ")",     "]%",   mode = nxo, remap = true },
                 { "<M-g>", "z%zv", mode = nxo, remap = true },
         },
-        opts    = { treesitter = { stopline = 100 } },
+        opts  = { treesitter = { stopline = 100 } },
 }

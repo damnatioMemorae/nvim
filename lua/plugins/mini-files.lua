@@ -10,8 +10,6 @@ local levels = vim.log.levels
 local border_width  = 1
 local show_dotfiles = true
 
----- HIGHLIGHT -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 linq
 "MiniFiles"
     { "TitleFocused", "Directory" }
@@ -20,8 +18,6 @@ linq
     { "Border", "Normal" }
     { "BorderModified", "Normal" }
     { "CursorLine", "Visual" }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function open()
         if not require "mini.files".close() then
@@ -100,11 +96,9 @@ local function layout(args, width, height)
                 for j = 1, math.abs(idx_offset), 1 do
                         local w          = widths[j] or widths[#widths]
                         local offset_new = 0.5 * (w + win_config.width)
-                        if idx_offset > 0 then
-                                offset = offset + offset_new + border_width
-                        else
-                                offset = offset - offset_new
-                        end
+                        offset           = idx_offset > 0
+                            and offset + offset_new + border_width
+                            or offset - offset_new
                 end
                 win_config.height   = idx_offset == 0 and height or height
                 win_config.row      = math.floor(0.5 * (o.lines - win_config.height))
@@ -133,9 +127,9 @@ auq "User" { -- MARKS
 }
 auq "User" { -- BORDER
         pattern  = "MiniFilesWindowOpen",
-        callback = function(args)
-                local win_id = args.data.win_id
-                local config = api.nvim_win_get_config(args.data.win_id)
+        callback = function(ctx)
+                local win_id = ctx.data.win_id
+                local config = api.nvim_win_get_config(ctx.data.win_id)
                 local border = match(border_width) {
                         [1] = Border.Default.Normal,
                         _   = Border.Default.None,
@@ -146,7 +140,7 @@ auq "User" { -- BORDER
 }
 auq "User" { -- LAYOUT
         pattern  = "MiniFilesWindowUpdate",
-        callback = function(args) layout(args, 60, 30) end,
+        callback = function(ctx) layout(ctx, 60, 30) end,
 }
 auq "User" { -- CONFIRM
         pattern  = "MiniFilesExplorerClose",
@@ -154,8 +148,8 @@ auq "User" { -- CONFIRM
 }
 auq "User" { -- KEYMAPS
         pattern  = "MiniFilesBufferCreate",
-        callback = function(args)
-                local buf = args.data.buf_id
+        callback = function(ctx)
+                local buf = ctx.data.buf_id
                 local lhs = "<leader>"
                 mapSplit(buf, "<M-s>", "belowright horizontal")
                 mapSplit(buf, "<M-v>", "belowright vertical")
@@ -178,7 +172,6 @@ auq "User" { -- KEYMAPS
 }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "nvim-mini/mini.files",
         keys   = { { "<leader>e", open }, { "<leader>E", current } },
@@ -186,9 +179,9 @@ return {
                 content  = { filter = nil, highlight = nil, prefix = prefix, sort = nil },
                 mappings = {
                         close       = "q",
-                        go_in       = "L",
+                        go_in       = "l",
                         go_out      = "h",
-                        go_in_plus  = "l",
+                        go_in_plus  = "L",
                         go_out_plus = "H",
                         mark_goto   = "m",
                         mark_set    = '"',

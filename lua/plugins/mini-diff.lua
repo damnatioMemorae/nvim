@@ -1,24 +1,20 @@
 linq
 "MiniDiff"
-    { "SignAdd", "DiffChanged" }
-    { "SignChange", "DiffChanged" }
-    { "SignDelete", "DiffRemoved" }
     { "OverAdd", "DiffAdd" }
     { "OverChange", "DiffChange" }
     { "OverDelete", "DiffDelete" }
     { "OverContext", "DiffText" }
-    { "OverChangeBuf", "DiffText" }
-    { "OverContextBuf", "DiffText" }
-
-local o = vim.o
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    { "OverChangeBuf", "DiagnosticVirtualTextWarn" }
+    { "OverContextBuf", "DiagnosticVirtualTextWarn" }
+    { "SignAdd", "Changed" }
+    { "SignChange", "Changed" }
+    { "SignDelete", "Removed" }
 
 return {
         "nvim-mini/mini.diff",
         version = false,
         event   = "BufReadPost",
-        init    = function() o.signcolumn = "yes:1" end,
+        init    = function() vim.o.signcolumn = "yes:1" end,
         keys    = { { "<leader>g", function() require "mini.diff".toggle_overlay() end } },
         opts    = {
                 delay   = { text_change = 0 },
@@ -26,8 +22,6 @@ return {
                         priority = 2000,
                         style    = "sign",
                         signs    = {
-                                -- add    = "▐",
-                                -- change = "🮍",
                                 add    = "▌",
                                 change = "🮌",
                                 delete = "🭻",

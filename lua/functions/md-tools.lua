@@ -53,18 +53,22 @@ local function wrap(startWrap, endWrap)
                     or (use_big_word and vim.startswith(insert, startWrap:rep(2)))
                 if should_undo then insert = use_big_word and text:sub(2, -2) or text end
         end
-        if mode == "n" then
-                local word_arg = startWrap == "`" and "W" or "w"
-                cmd.normal { '"_ci' .. word_arg .. insert, bang = true }
-                opt.iskeyword = prev_opt
-        elseif mode == "v" then
-                cmd.normal { "gv", bang = true }
-                cmd.normal { '"_c' .. insert, bang = true }
-        elseif mode == "i" then
-                local cur_line = api.nvim_get_current_line()
-                local new_line = cur_line:sub(1, col) .. insert .. cur_line:sub(col + 1)
-                api.nvim_set_current_line(new_line)
-        end
+        match(mode) {
+                n = function()
+                        local word_arg = startWrap == "`" and "W" or "w"
+                        cmd.normal { '"_ci' .. word_arg .. insert, bang = true }
+                        opt.iskeyword = prev_opt
+                end,
+                v = function()
+                        cmd.normal { "gv", bang = true }
+                        cmd.normal { '"_c' .. insert, bang = true }
+                end,
+                i = function()
+                        local cur_line = api.nvim_get_current_line()
+                        local new_line = cur_line:sub(1, col) .. insert .. cur_line:sub(col + 1)
+                        api.nvim_set_current_line(new_line)
+                end,
+        }
         if startWrap == "mdlink" then
                 api.nvim_win_set_cursor(0, { row, col + 1 })
                 if clipboard_url == "" and text ~= "" then cmd.normal { "f)", bang = true } end
@@ -100,20 +104,22 @@ local function autoBullet(key)
         local line       = api.nvim_get_current_line()
         local empty_list = ((continued ~= "") and vim.trim(indent .. continued) == vim.trim(line))
             or line:match "^%s*%d+%. $"
-        if key == "o" or key == "O" then
-                if key == "O" then row = row - 1 end
-                api.nvim_buf_set_lines(0, row, row, false, { continued })
-                api.nvim_win_set_cursor(0, { row + 1, 1 })
-                cmd.startinsert { bang = true }
-        elseif key == "<CR>" and empty_list then
-                api.nvim_set_current_line ""
-        elseif key == "<CR>" and not empty_list then
-                local before_cur, after_cur = line:sub(1, col), line:sub(col + 1)
-                if vim.startswith(after_cur, continued) then continued = "" end
-                local next_line = continued .. after_cur
-                api.nvim_buf_set_lines(0, row - 1, row, false, { before_cur, next_line })
-                api.nvim_win_set_cursor(0, { row + 1, #continued })
-        end
+        match(key) {
+                [{ "o", "O" }] = function(_)
+                        if _ == "O" then row = row - 1 end
+                        api.nvim_buf_set_lines(0, row, row, false, { continued })
+                        api.nvim_win_set_cursor(0, { row + 1, 1 })
+                        cmd.startinsert { bang = true }
+                end,
+                ["<CR>"]       = function()
+                        if empty_list then api.nvim_set_current_line "" end
+                        local before_cur, after_cur = line:sub(1, col), line:sub(col + 1)
+                        if vim.startswith(after_cur, continued) then continued = "" end
+                        local next_line = continued .. after_cur
+                        api.nvim_buf_set_lines(0, row - 1, row, false, { before_cur, next_line })
+                        api.nvim_win_set_cursor(0, { row + 1, #continued })
+                end,
+        }
 end
 
 local function followMdlinkOrWikilink()
@@ -161,11 +167,12 @@ local function followMdlinkOrWikilink()
                 local mdlink_start = line:find(mdlink_pattern)
                 local wiki_start   = line:find(wikilink_pattern)
                 local url_start    = line:find(url_pattern)
-                local closest      =
-                    math.min(mdlink_start or math.huge, wiki_start or math.huge, url_start or math.huge)
-                if closest == mdlink_start then mdlink = line:match(mdlink_pattern) end
-                if closest == wiki_start then wikilink = line:match(wikilink_pattern) end
-                if closest == url_start then url = line:match(url_pattern) end
+                local closest      = math.min(mdlink_start or math.huge, wiki_start or math.huge, url_start or math.huge)
+                match(closest) {
+                        [mdlink_start] = function() mdlink = line:match(mdlink_pattern) end,
+                        [wiki_start]   = function() wikilink = line:match(wikilink_pattern) end,
+                        [url_start]    = function() url = line:match(url_pattern) end,
+                }
         end
         if mdlink or url then
                 local is_file_link = not url and not vim.startswith(mdlink, "http")
@@ -223,38 +230,6 @@ local function cycle(type)
                 end,
                 _    = function() error(("Unknown type for `.cycle()`: `%s`"):format(type)) end,
         }
-        -- if type == "list" then
-        --         updated = cur_line:gsub("^(%s*)([%d.*+-]+ )", function(indent, list)
-        --                 local is_task = cur_line:find "^%s*[*+-] %[[ x-]%] "
-        --                 if is_task then return indent .. list end
-        --                 if list:find "[*+-] " then return indent .. "1. " end
-        --                 if list:find "%d+%. " then return indent end
-        --                 return indent ..
-        --                     list
-        --         end)
-        --         if updated == cur_line then
-        --                 updated = cur_line
-        --                     :gsub("^(%s*)[*+-] %[[ x-]%] ", "%1")
-        --                     :gsub("^#+ ", "")
-        --                     :gsub("^(%s*)(.*)", "%1- %2")
-        --         end
-        -- elseif type == "task" then
-        --         updated = cur_line:gsub("^%s*[*+-] %[[ x-]%] ", function(task)
-        --                 return task:gsub("%[[ x-]%]", {
-        --                         ["[ ]"] = "[x]",
-        --                         ["[x]"] = "[-]",
-        --                         ["[-]"] = "[ ]",
-        --                 })
-        --         end)
-        --         if updated == cur_line then
-        --                 updated = cur_line
-        --                     :gsub("^(%s*)%d+%. ", "%1")
-        --                     :gsub("^(%s*)[*+-] ", "%1")
-        --                     :gsub("^(%s*)(.*)", "%1- [ ] %2")
-        --         end
-        -- else
-        --         error(("Unknown type for `.cycle()`: `%s`"):format(type))
-        -- end
         api.nvim_set_current_line(updated)
         local diff = #updated - #cur_line
         api.nvim_win_set_cursor(0, { lnum, math.max(1, col + diff) })

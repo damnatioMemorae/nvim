@@ -24,13 +24,13 @@ local function plusPlusMinusMinus(sign)
         local text_before_cursor = api.nvim_get_current_line():sub(col - 1, col)
         if not text_before_cursor:find("%a%" .. sign) then
                 api.nvim_feedkeys(sign, "n", true)
-        else
-                local line    = api.nvim_get_current_line()
-                local updated = line:gsub("(%w+)%" .. sign, "%1 = %1 " .. sign .. " 1")
-                api.nvim_set_current_line(updated)
-                local diff = #updated - #line
-                api.nvim_win_set_cursor(0, { row, col + diff })
+                return
         end
+        local line    = api.nvim_get_current_line()
+        local updated = line:gsub("(%w+)%" .. sign, "%1 = %1 " .. sign .. " 1")
+        local diff    = #updated - #line
+        api.nvim_set_current_line(updated)
+        api.nvim_win_set_cursor(0, { row, col + diff })
 end
 
 bufq { "+", function() plusPlusMinusMinus "+" end, mode = "i", desc = "i++  i = i + 1" }
@@ -59,5 +59,5 @@ bufq { "<leader>ym", function()
         local module   = rel_path:gsub("%.lua$", ""):gsub("^lua/", ""):gsub("/", "."):gsub("%.init$", "")
         local reg      = ("require(%q)"):format(module)
         fn.setreg("+", reg)
-        vim.notify(reg, nil, { icon = "󰅍", title = "Copied", ft = "lua" })
+        vim.notify(reg, nil, { title = "Copied", ft = "lua" })
 end, mode = "n", desc = "Module (require)" }

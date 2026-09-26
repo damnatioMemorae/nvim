@@ -57,15 +57,15 @@ end
 local function semanticTokens()
         ---[[ GLOBAL SCOPE
         auq "LspTokenUpdate" {
-                callback = function(args)
-                        local token = args.data.token
+                callback = function(ctx)
+                        local token = ctx.data.token
                         if  token.type == "variable"
                         and token.modifiers.globalScope
                         and not token.modifiers.readonly
                         and not token.modifiers.defaultLibrary
                         then
                                 lsp.semantic_tokens.highlight_token(
-                                        token, args.buf, args.data.client_id, "varGlobScope")
+                                        token, ctx.buf, ctx.data.client_id, "varGlobScope")
                         end
                 end,
         }
@@ -73,14 +73,14 @@ local function semanticTokens()
 
         ---[[ FUNCTION SCOPE
         auq "LspTokenUpdate" {
-                callback = function(args)
-                        local token = args.data.token
+                callback = function(ctx)
+                        local token = ctx.data.token
                         if  token.type == "variable"
                         and token.modifiers.functionScope
                         and not token.modifiers.readonly
                         then
                                 lsp.semantic_tokens.highlight_token(
-                                        token, args.buf, args.data.client_id, "varFuncScope")
+                                        token, ctx.buf, ctx.data.client_id, "varFuncScope")
                         end
                 end,
         }
@@ -88,14 +88,14 @@ local function semanticTokens()
 
         ---[[ CLASS SCOPE
         auq "LspTokenUpdate" {
-                callback = function(args)
-                        local token = args.data.token
+                callback = function(ctx)
+                        local token = ctx.data.token
                         if  token.type == "constructor"
                         and token.modifiers.identifier
                         and not token.modifiers.readonly
                         then
                                 lsp.semantic_tokens.highlight_token(
-                                        token, args.buf, args.data.client_id, "varClassScope")
+                                        token, ctx.buf, ctx.data.client_id, "varClassScope")
                         end
                 end,
         }
@@ -103,14 +103,14 @@ local function semanticTokens()
 
         ---[[
         auq "LspTokenUpdate" {
-                callback = function(args)
-                        local token = args.data.token
+                callback = function(ctx)
+                        local token = ctx.data.token
                         if  token.type == "cppType"
                         and token.modifiers.identifier
                         and not token.modifiers.readonly
                         then
                                 lsp.semantic_tokens.highlight_token(
-                                        token, args.buf, args.data.client_id, "LspInlayHint")
+                                        token, ctx.buf, ctx.data.client_id, "LspInlayHint")
                         end
                 end,
         }

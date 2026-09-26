@@ -20,7 +20,7 @@ optq -- O
     { "showcmdloc", "last" }
     { "number", true }
     { "relativenumber", true }
-    { "pumheight", 20 }
+    { "pumheight", 10 }
     { "ruler", false }
     { "winborder", Border.Default.None }
     { "cursorline", true }
@@ -81,7 +81,7 @@ optq -- O
     { "swapfile", false }
     { "writebackup", false }
     { "clipboard", "unnamedplus" }
-    { "completeopt", "fuzzy,menu,menuone,noselect,popup,preview" }
+    { "completeopt", "fuzzy,menu,menuone,popup,preview" }
     { "ignorecase", true }
     { "nrformats", "bin,hex,blank,unsigned" }
     { "smartcase", true }
@@ -104,7 +104,7 @@ optq -- O
     { "undolevels", 10000 }
     { "whichwrap", "<>[]hl" }
     { "wildmenu", true }
-    { "wildmode", "noinsert:longest" }
+    { "wildmode", "noselect:longest" }
     { "wildoptions", "exacttext,fuzzy,pum" }
     { "wrap", false }
     { "wrapmargin", 120 }

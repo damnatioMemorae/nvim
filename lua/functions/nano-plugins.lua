@@ -19,22 +19,22 @@ local T = require "utils.functional".matching.thunk
 local function startOrStopRecording(toggleKey, reg)
         return function()
                 assert(#toggleKey == 1, "toggleKey must be a single character")
-                local not_recording = fn.reg_recording() == ""
-                if not_recording then
-                        cmd.normal { "q" .. reg, bang = true } -- start recording to register
+                local not_recording = fn.reg_recording()
+                local prev_macro    = fn.getreg(reg)
+                local macro         = fn.getreg(reg):sub(1, -(#toggleKey + 1))
+                if not_recording == "" then
+                        cmd.normal { "q" .. reg, bang = true }
                         return
                 end
-                local prev_macro = fn.getreg(reg)
                 cmd.normal { "q", bang = true }
-                local macro = fn.getreg(reg):sub(1, -(#toggleKey + 1))
                 if macro ~= "" then
                         fn.setreg(reg, macro)
                         local msg = fn.keytrans(macro)
                         vim.notify(msg, levels.TRACE, { title = "Recorded" })
-                else
-                        fn.setreg(reg, prev_macro)
-                        vim.notify("Aborted", levels.TRACE, { title = "Recording" })
+                        return
                 end
+                fn.setreg(reg, prev_macro)
+                vim.notify("Aborted", levels.TRACE, { title = "Recording" })
         end
 end
 
@@ -42,8 +42,8 @@ end
 local function playRecording(reg)
         return function()
                 match(fn.getreg(reg)) {
-                        [""] = function() vim.notify("There is no recording.", levels.WARN, { title = "Recording" }) end,
-                        _    = function() cmd.normal { "@" .. reg, bang = true } end,
+                        [""] = T(vim.notify, "There is no recording.", levels.WARN, { title = "Recording" }),
+                        _    = T(cmd.normal, { "@" .. reg, bang = true }),
                 }
         end
 end
@@ -64,24 +64,22 @@ end
 ---- TOGGLE CASE ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function camelSnakeToggle()
-        local cword         = fn.expand "<cword>"
-        local new_word
-        local snake_pattern = "_(%w)"
-        local camel_pattern = "([%l%d])(%u)"
-        if cword:find(snake_pattern) then
-                new_word = cword:gsub(snake_pattern, function(capture) return capture:upper() end)
-        elseif cword:find(camel_pattern) then
-                new_word = cword:gsub(camel_pattern, function(c1, c2) return c1 .. "_" .. c2:lower() end)
-        else
+        local cword     = fn.expand "<cword>"
+        local snake_pat = "_(%w)"
+        local camel_pat = "([%l%d])(%u)"
+        local new_word  = cword:find(snake_pat)
+            and cword:gsub(snake_pat, function(_) return _:upper() end)
+            or cword:gsub(camel_pat, function(c1, c2) return c1 .. "_" .. c2:lower() end)
+        if not new_word then
                 vim.notify("Neither a snake_case nor camelCase", levels.WARN)
                 return
         end
         local line = api.nvim_get_current_line()
-        local col  = api.nvim_win_get_cursor(0)[2] + 1
+        local cur  = api.nvim_win_get_cursor(0)
         local start, ending
         while true do
                 start, ending = line:find(cword, ending or 1, true)
-                if start <= col and ending >= col then break end
+                if start <= cur[2] + 1 and ending >= cur[2] + 1 then break end
         end
         local new_line = line:sub(1, start - 1) .. new_word .. line:sub(ending + 1)
         api.nvim_set_current_line(new_line)
@@ -111,19 +109,18 @@ local function camelSnakeLspRename()
         local msg           = "Neither snake_case nor camelCase: " .. cword
         local title         = "LSP Rename"
         guard {
-                cword:find(snake_pattern), function() lsp.buf.rename(camel_cased) end,
-                cword:find(camel_pattern), function() lsp.buf.rename(snake_cased) end,
-                function() vim.notify(msg, level, { title = title }) end,
+                cword:find(snake_pattern), T(lsp.buf.rename, camel_cased),
+                cword:find(camel_pattern), T(lsp.buf.rename, snake_cased),
+                T(vim.notify, msg, level, { title = title }),
         }
 end
 
 ---- SMART DUPLICATE -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function smartDuplicate()
-        local cursor     = api.nvim_win_get_cursor(0)
+        local row, col   = unpack(api.nvim_win_get_cursor(0))
         local line       = api.nvim_get_current_line()
-        local row        = cursor[1]
-        local target_col = ("---@param"):find "%-%-%-@%w+ " or line:find "[:=] " or cursor[2]
+        local target_col = ("---@param"):find "%-%-%-@%w+ " or line:find "[:=] " or col
         local gsub       = function(...) return line:gsub(...) end
         local com        = match(bo.filetype) {
                 javascript = T(gsub, "^(%s*)if(.+{)$", "%1} else if%2"),
@@ -170,13 +167,11 @@ local function formatWithFallback()
                 function()
                         match(bo.ft) { markdown = function() cmd "silent update! %q":format(api.nvim_buf_get_name(0)) end }
                         lsp.buf.format()
-                end,
-                function()
-                        cmd [[% substitute_\s\+$__e]]
-                        cmd [[% substitute _\(\n\n\)\n\+_\1_e]]
-                        cmd [[silent! /^\%(\n*.\)\@!/,$ delete]]
-                end,
-        }
+                end, function()
+                cmd [[% substitute_\s\+$__e]]
+                cmd [[% substitute _\(\n\n\)\n\+_\1_e]]
+                cmd [[silent! /^\%(\n*.\)\@!/,$ delete]]
+        end }
 end
 
 ---- SCROLL OTHER WINDOWS ------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -198,10 +193,7 @@ local function scrollLspOrOtherWin(lines)
                         vim.notify("No other window found", levels.WARN)
                         return
                 end
-                api.nvim_win_call(winid, function()
-                        local topline = fn.winsaveview().topline
-                        fn.winrestview { topline = topline + lines }
-                end)
+                api.nvim_win_call(winid, function() fn.winrestview { topline = fn.winsaveview().topline + lines } end)
         end
 end
 
@@ -225,9 +217,15 @@ local function send(mode, content)
 end
 
 local function makeText()
-        local lang  = bo.filetype
-        local lines = table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
-        return ("```%s\n%s\n```"):format(lang, lines)
+        local lang   = bo.filetype
+        local start  = fn.getpos "v"
+        local finish = fn.getpos "."
+        if start[2] > finish[2] or (start[2] == finish[2] and start[3] > finish[3]) then
+                start, finish = finish, start
+        end
+        local lines = api.nvim_buf_get_text(0, start[2] - 1, start[3] - 1, finish[2] - 1, finish[3], {})
+        local text  = table.concat(lines, "\n")
+        return ("```%s\n%s\n```"):format(lang, text)
 end
 
 ---@param mode "file"|"text"
@@ -236,9 +234,7 @@ local function teleSend(mode)
                 text = makeText,
                 file = T(fn.expand, "%:p"),
         }
-        return function(_content)
-                return send(mode, _content or content)
-        end
+        return function(_) return send(mode, _ or content) end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -253,6 +249,5 @@ return {
         smartDuplicate       = smartDuplicate,
         startOrStopRecording = startOrStopRecording,
         teleSend             = teleSend,
-        toggleTitleCase      = toggleTitleCase,
         toggleWordCasing     = toggleWordCasing,
 }

@@ -57,7 +57,6 @@ return {
                         function()
                                 to "indentation" ("outer", "outer")()
                                 if not fn.mode() == "V" then return end
-
                                 cmd.normal { "<", bang = true }
                                 local start_border_ln = api.nvim_buf_get_mark(0, "<")[1]
                                 local end_border_ln   = api.nvim_buf_get_mark(0, ">")[1]
@@ -76,7 +75,6 @@ return {
                                 if not fn.mode() == "V" then return end
                                 cmd.normal { "V", bang = true }
                                 api.nvim_win_set_cursor(0, start_pos)
-
                                 local start_ln   = api.nvim_buf_get_mark(0, "<")[1] - 1
                                 local end_ln     = api.nvim_buf_get_mark(0, ">")[1] - 1
                                 local dur        = { timeout = 500 }
@@ -95,17 +93,13 @@ return {
                 { -- OPEN URL (FORWARD SEEKING)
                         "<LocalLeader>x",
                         function()
-                                vim.keymap.del("n", "gx")
-
                                 to "url" ()
-
-                                if fn.mode():find "v" then
-                                        cmd.normal { '"zy', bang = true }
-                                        local url = fn.getreg "z"
-                                        ui.open(url)
-                                else
-                                        cmd.normal "gx"
+                                if not fn.mode():find "v" then
+                                        return cmd.normal "gx"
                                 end
+                                cmd.normal { '"zy', bang = true }
+                                local url = fn.getreg "z"
+                                ui.open(url)
                         end,
                         desc = "Smart URL Opener",
                 },

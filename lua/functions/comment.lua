@@ -125,13 +125,12 @@ function M.addComment(where)
         if place_holder_at_end then com_chars = com_chars .. " " end
         api.nvim_set_current_line(new_line .. com_chars)
         if place_holder_at_end then
-                cmd.startinsert { bang = true }
-        else
-                local placeholder_pos = bo.commentstring:find "%%s" - 1
-                local new_cursor_pos  = { lnum, #new_line + placeholder_pos }
-                api.nvim_win_set_cursor(0, new_cursor_pos)
-                cmd.startinsert()
+                return cmd.startinsert { bang = true }
         end
+        local placeholder_pos = bo.commentstring:find "%%s" - 1
+        local new_cursor_pos  = { lnum, #new_line + placeholder_pos }
+        api.nvim_win_set_cursor(0, new_cursor_pos)
+        cmd.startinsert()
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

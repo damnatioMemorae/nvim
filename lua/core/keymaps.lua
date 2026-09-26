@@ -23,7 +23,8 @@ local mag  = require "functions.magnet"
 local eval = require "functions.inspect-and-eval"
 local nano = require "functions.nano-plugins"
 
-local P = require "utils.functional".predicates
+local p = require "utils.functional".predicates
+local L = require "utils.functional".matching.eval
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -33,14 +34,14 @@ kq -- META
     { "ZR", "<cmd>restart!<CR>", desc = "Restart" }
     { "<C-s>", cmd.write, desc = "Save File" }
     { "<LocalLeader>k", "<cmd>help!<CR>", desc = "Help", mode = nx }
+    { "<leader>S", nano.teleSend "file", desc = "Send file via Telegram" }
+    { "<leader>S", nano.teleSend "text", desc = "Send selected text Telegram", mode = x }
 
 kq -- MOTIONS
 ""
     { "_", "0" }
     { "j", "gj", mode = nx }
     { "k", "gk", mode = nx }
-    { "J", "6gj", mode = x }
-    { "K", "6gk", mode = x }
 
 kq -- SEARCH
 ""
@@ -66,7 +67,7 @@ kq -- EDITING
     { ">", nano.camelSnakeToggle, desc = "Toggle camelCase and snake_case" }
     { "<C-w>", nano.smartDuplicate, desc = "Duplicate line", nowait = true }
     { "M", "<cmd>. move +1<CR>kJ", desc = "Merge line down" }
-    { "S", "^v$hP", desc = "Substitute to EOL" }
+    { "S", "v$hP", desc = "Substitute to EOL" }
     { "~", "v~", desc = "Toggle char case (w/o moving)" }
     { "m", "J", desc = "Merge line up" }
     { "z.", "1z=", desc = "Fix spelling" }
@@ -81,21 +82,19 @@ kq -- EDITING
     end, desc = "Spell suggestions" }
     { "<C-Space>", function() -- REPEATABLE SELECTION EDIT,
             assert(fn.mode() == "v", "Only visual (character) mode.")
-            local selection = fn.getregion(fn.getpos ".", fn.getpos "v")[1]
-            fn.setreg("/", "\\V" .. fn.escape(selection, [[/\]]))
+            local selection = fn.getregion(fn.getpos ".", fn.getpos "v")
+            fn.setreg("/", "\\V" .. fn.escape(selection[1], [[/\]]))
             return '<Esc>"_cgn'
     end, desc = "Repeatable edit (selection)", mode = x, expr = true }
 
 kq "" { "X", function() -- DELETE AT EOL
-        local updated_line = api.nvim_get_current_line():sub(1, -2)
-        api.nvim_set_current_line(updated_line)
+        api.nvim_set_current_line(api.nvim_get_current_line():sub(1, -2))
 end, desc = "Delete char at EoL" }
 
 iter { "(", ")", "[", "]", "{", "}", '"', "'", ",", ".", ";", ":", "\\", "?", "_" } -- APPEND TO EOL
     :each(function(_)
             keymapq { "<leader>" .. vim.trim(_), function()
-                    local updated_line = api.nvim_get_current_line() .. _
-                    api.nvim_set_current_line(updated_line)
+                    api.nvim_set_current_line(api.nvim_get_current_line() .. _)
             end }
     end)
 
@@ -122,8 +121,8 @@ kq -- REGISTERS
     { "p", "P", mode = x }
     { "p", "]p", desc = "Paste & indent" }
     { "dd", function() -- DONT SAVE EMPTY LINES
-            local line_empty = vim.trim(api.nvim_get_current_line()) == ""
-            return (line_empty and '"_dd' or "dd")
+            local line_empty = vim.trim(api.nvim_get_current_line())
+            return line_empty == "" and '"_dd' or "dd"
     end, expr = true }
 
 kq -- YANK
@@ -158,7 +157,7 @@ kq "" { "<C-p>", function() -- STICKY PASTE AT EOL
 end, desc = "Sticky paste at EoL" }
 
 kq "" { "<C-v>", function() -- PASTE CHARWISE
-        local reg = vim.trim(fn.getreg "+"):gsub("\n%s*$", "\n")
+        local reg = vim.trim(fn.getreg "+":gsub("\n%s*$", "\n"))
         fn.setreg("+", reg, "v")
         return "<C-g>u<C-r><C-o>+"
 end, desc = "Paste charwise", mode = i, expr = true }
@@ -234,10 +233,11 @@ kq -- CMDLINE
 ""
     { "<M-left>", "<C-b>", desc = "Goto start of cmdline", mode = c }
     { "<M-right>", "<C-e>", desc = "Goto end of cmdline", mode = c }
-    { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
-    { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
     { "<left>", "<Space><BS><Left>", desc = "Cmdline move left", mode = c, unique = true }
     { "<right>", "<Space><BS><Right>", desc = "Cmdline move right", mode = c, unique = true }
+    { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
+    { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
+-- iter { "<Up>", "<Down>" }:each(function(_) keymapq { _, function() return fn.wildmenumode() ~= 0 and "<C-E>" .. _ or _ end } end)
 
 kq -- CMD EDIT
 ""
@@ -246,34 +246,35 @@ kq -- CMD EDIT
             return "<C-r>+"
     end, desc = "Cmdline Paste", mode = c, expr = true }
     { "<M-c>", function() -- YANK CMDLINE
-            local cmdline = fn.getcmdline()
-            if cmdline == "" then return vim.notify("Nothing to copy.", levels.WARN) end
-            fn.setreg("+", cmdline)
-            vim.notify(cmdline, nil, { title = "Copied" })
+            local cmdline = fn.getcmdline
+            if cmdline() == "" then return vim.notify("Nothing to copy.", levels.WARN) end
+            fn.setreg("+", cmdline())
+            vim.notify(cmdline(), nil, { title = "Copied" })
     end, desc = "Yank cmdline", mode = c }
     { "<BS>", function() -- DISABLE BS ON EMPTY CMDLINE
             if fn.getcmdline() ~= "" then return "<BS>" end
     end, desc = "disable <BS> when cmdline is empty", mode = c, expr = true, unique = false }
 
 do -- CMD SPLIT
-        local function splti(mod)
+        local function splti(mode)
                 return function()
-                        local command   = fn.getcmdline()
-                        local shell_cmd = command:match "^!%s*(.*)"
+                        local command   = L(fn.getcmdline)
+                        local shell_cmd = command():match "^!%s*(.*)"
                         if shell_cmd then
-                                command = string.format("%s terminal %s", mod, shell_cmd)
-                        elseif not command:match("^%s*" .. vim.pesc(mod) .. "%s+") then
-                                command = string.format("%s %s", mod, command)
+                                command = L(string.format, "%s terminal %s", mode, shell_cmd)
                         end
-                        return "<C-\\>e" .. fn.string(command) .. "<CR><CR>"
+                        if not command():match("^%s*" .. vim.pesc(mode) .. "%s+") then
+                                command = L(string.format, "%s %s", mode, command())
+                        end
+                        return "<C-\\>e" .. fn.string(command()) .. "<CR><CR>"
                 end
         end
 
         kq
         ""
-            { "<c-l>", splti "vertical", mode = c, expr = true }
-            { "<c-j>", splti "horizontal", mode = c, expr = true }
-            { "<c-CR>", splti "tab", mode = c, expr = true }
+            { "<M-CR>", splti "tab", mode = c, expr = true }
+            { "<C-l>", splti "vertical", mode = c, expr = true }
+            { "<C-j>", splti "horizontal", mode = c, expr = true }
 end
 
 kq "" { "<M-Esc>", "<C-\\><C-n>", mode = "t" }
@@ -285,8 +286,8 @@ do -- TOGGLE TERMINAL
                                 terminal = function() cmd "bwipeout!" end,
                                 _        = function()
                                         local split = match(_) {
-                                                [P.lower] = { "new", "height", perc "lines" (h or 50) },
-                                                [P.upper] = { "vnew", "width", perc "columns" (w or 50) },
+                                                [p.lower] = { "new", "height", perc "lines" (h or 50) },
+                                                [p.upper] = { "vnew", "width", perc "columns" (w or 50) },
                                         }
                                         cmd(split[1])
                                         cmd "term"
@@ -329,7 +330,7 @@ kq -- INSPECT
             local last_excmd = command:gsub("^lua ", ""):gsub("^= ?", "")
             if last_excmd == "" then return vim.notify("Nothing to copy", levels.TRACE) end
             local syntax = vim.startswith(command, "lua") and "lua" or "vim"
-            vim.notify(last_excmd, nil, { title = "Copied", icon = "󰅍", ft = syntax })
+            vim.notify(last_excmd, nil, { ft = syntax })
             fn.setreg("+", last_excmd)
     end, desc = "Yank last ex-cmd" }
 
@@ -374,10 +375,9 @@ kq -- BUFFER
                     cmd "bwipeout!"
                     return
             end
-            local win_closed = pcall(cmd.close)
-            if win_closed then return end
-            local buf_count = #fn.getbufinfo { buflisted = 1 }
-            if buf_count == 1 then
+            if pcall(cmd.close) then return end
+            local buf_cnt = fn.getbufinfo { buflisted = 1 }
+            if #buf_cnt == 1 then
                     return vim.notify("Only one buffer open", levels.WARN)
             end
             cmd "bdelete"

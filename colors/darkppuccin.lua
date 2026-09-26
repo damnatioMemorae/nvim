@@ -123,23 +123,45 @@ h "DiagnosticDeprecated" { strikethrough = true }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq
+"DiagnosticDeprecated"
+    "LspAbbrDeprecated"
+
+_linq
+"DiagnosticVirtualTextOk"
+    "DiffAdd"
+    "@diff.plus"
+
+_linq
+"DiagnosticVirtualTextWarn"
+    "DiffChange"
+    "@diff.delta"
+
+_linq
+"DiagnosticVirtualTextError"
+    "DiffDelete"
+    "@diff.minus"
+
+_linq
+"DiagnosticVirtualTextInfo"
+    "DiffText"
+    "DiffTextAdd"
+
+_linq
 "DiagnosticError"
     "DiagnosticVirtualLinesError"
     "DiagnosticFloatingError"
     "DiagnosticSignError"
-    "DiffDelete"
-    "DiffRemoved"
     "SpellBad"
+    "Removed"
 
 _linq
 "DiagnosticWarn"
     "DiagnosticVirtualLinesWarn"
     "DiagnosticFloatingWarn"
     "DiagnosticSignWarn"
-    "DiffChange"
-    "DiffChanged"
     "SpellCap"
     "WarningMsg"
+    "Changed"
 
 _linq
 "DiagnosticInfo"
@@ -153,22 +175,16 @@ _linq
     "DiagnosticVirtualLinesHint"
     "DiagnosticFloatingHint"
     "DiagnosticSignHint"
-    "DiffText"
 
 _linq
 "DiagnosticOk"
     "DiagnosticVirtualLinesOk"
     "DiagnosticFloatingOk"
     "DiagnosticSignOk"
-    "DiffAdd"
-    "DiffAdded"
     "OkMsg"
     "ModeMsg"
     "SpellLocal"
-
-_linq
-"DiagnosticDeprecated"
-    "LspAbbrDeprecated"
+    "Added"
 
 ---- SEARCH --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 h "Search" { bg = colors.yellow_transparent }
@@ -529,25 +545,6 @@ _linq --> SpecialChar
     "@string.escape"
     "@string.special.url"
     "@lsp.type.string"
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "Added" { fg = colors.green }
-h "Changed" { fg = colors.yellow }
-h "Removed" { fg = colors.red }
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-_linq --> colors.green
-"Added"
-    "@diff.plus"
-    "PreInsert"
-
-_linq --> colors.yellow
-"Changed"
-    "@diff.minus"
-
-_linq --> colors.red
-"Removed"
-    "@diff.delta"
 
 -- "@markup"
 -- "@markup.heading"                    = { link      = "Title"          },

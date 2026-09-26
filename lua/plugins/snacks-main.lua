@@ -1,39 +1,14 @@
-local v     = vim.v
-local bo    = vim.bo
-local fn    = vim.fn
-local fs    = vim.fs
-local ui    = vim.ui
-local uv    = vim.uv
-local cmd   = vim.cmd
-local api   = vim.api
-local env   = vim.env
-local git   = Icon.Git
-local misc  = Icon.Misc
-local diag  = Icon.Diagnostics
-local kinds = Icon.Kinds
+local v   = vim.v
+local bo  = vim.bo
+local fn  = vim.fn
+local fs  = vim.fs
+local ui  = vim.ui
+local uv  = vim.uv
+local api = vim.api
+local cmd = vim.cmd
+local env = vim.env
 
-local border = Border.Default.Normal
-local none   = Border.Default.None
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local loaded, _ = pcall(require, "snacks")
-local toggle    = Snacks.toggle
-if loaded then
-        toggle.option("relativenumber", { name = "Relative Line Number", global = true }):map "<leader>or"
-        toggle.option("number", { name = "Line Number", global = true }):map "<leader>on"
-        toggle.option("wrap", { name = "Wrap", global = true }):map "<leader>ow"
-        toggle.treesitter { name = "Treesitter Highlight" }:map "<leader>ot"
-end
-
-local prefix = "<leader><leader>"
-local function pick(picker)
-        return function()
-                return Snacks.picker[picker]()
-        end
-end
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+require "snacks"
 
 linq
 "SnacksPicker"
@@ -51,6 +26,10 @@ linq
     { "ListCursorLine", "PmenuSel" }
     { "PathIgnored", "Directory" }
     { "PathHidden", "Directory" }
+
+local function pick(_)
+        return function() return Snacks.picker[_]() end
+end
 
 local picker = {
         prompt     = " > ",
@@ -104,9 +83,9 @@ local picker = {
                                 if vim.tbl_contains(binary_ext, ext) then
                                         ui.open(abs_path)
                                         picker:close()
-                                else
-                                        Snacks.picker.actions.confirm(picker, item, action)
+                                        return
                                 end
+                                Snacks.picker.actions.confirm(picker, item, action)
                         end,
                         actions = {
                                 complete_and_add_colon = function(picker)
@@ -144,15 +123,15 @@ local picker = {
                 },
         },
         icons      = {
-                Diagnostics = diag,
-                kinds       = kinds,
+                Diagnostics = Icon.Diagnostics,
+                kinds       = Icon.Kinds,
                 tree        = { vertical = " ", middle = " ", last = " " },
-                files       = { enabled = true, dir = kinds.Folder, dir_open = misc.folderOpen, file = kinds.File },
-                ui          = { selected = diag.HINT .. " ", unselected = "" },
+                files       = { enabled = true, dir = Icon.Kinds.Folder, dir_open = Icon.Misc.folderOpen, file = Icon.Kinds.File },
+                ui          = { selected = Icon.Diagnostics.HINT .. " ", unselected = "" },
                 git         = {
-                        added     = git.Added,
-                        deleted   = git.Deleted,
-                        modified  = git.Modified,
+                        added     = Icon.Git.Added,
+                        deleted   = Icon.Git.Deleted,
+                        modified  = Icon.Git.Modified,
                         enabled   = true,
                         commit    = "󰜘 ",
                         staged    = "●",
@@ -212,11 +191,11 @@ local picker = {
                                 backdrop = true,
                                 width    = 0.7,
                                 height   = 0.7,
-                                border   = none,
+                                border   = Border.Default.None,
                                 box      = "vertical",
                                 {
                                         box       = "vertical",
-                                        border    = none,
+                                        border    = Border.Default.None,
                                         title     = "",
                                         title_pos = "center",
                                         { win = "input", border = Border.Plain.Top,  height = 1 },
@@ -231,16 +210,16 @@ local picker = {
 return {
         "folke/snacks.nvim",
         keys = {
-                { "<leader>fr",  Snacks.rename.rename_file, desc = "Rename File" },
-                { "<leader>pr",  Snacks.profiler.scratch,   desc = "Rename File" },
-                { prefix .. "f", pick "files",              desc = "File Picker" },
-                { prefix .. "b", pick "buffers",            desc = "Buffer Picker" },
-                { prefix .. "w", pick "grep",               desc = "Grep Picker" },
-                { prefix .. "W", pick "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
-                { prefix .. "k", pick "keymaps",            desc = "Keymap (global)" },
-                { prefix .. "h", pick "highlights",         desc = "Highlight Picker" },
-                { prefix .. "d", pick "diagnostics_buffer", desc = "Show Buffer Diagnostics" },
-                { prefix .. "D", pick "diagnostics",        desc = "Show Workspace Symbols" },
+                { "<leader>fr",        Snacks.rename.rename_file, desc = "Rename File" },
+                { "<leader>pr",        Snacks.profiler.scratch,   desc = "Rename File" },
+                { "<leader><leader>f", pick "files",              desc = "File Picker" },
+                { "<leader><leader>b", pick "buffers",            desc = "Buffer Picker" },
+                { "<leader><leader>w", pick "grep",               desc = "Grep Picker" },
+                { "<leader><leader>W", pick "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
+                { "<leader><leader>k", pick "keymaps",            desc = "Keymap (global)" },
+                { "<leader><leader>h", pick "highlights",         desc = "Highlight Picker" },
+                { "<leader><leader>d", pick "diagnostics_buffer", desc = "Show Buffer Diagnostics" },
+                { "<leader><leader>D", pick "diagnostics",        desc = "Show Workspace Symbols" },
         },
         opts = {
                 quickfile = { enabled = true },
@@ -253,7 +232,7 @@ return {
                         globals  = { "kq", "auq", "req", "linq", "_linq", "match" },
                 },
                 win       = {
-                        border = border,
+                        border = Border.Default.Normal,
                         wo     = {
                                 signcolumn     = "no",
                                 statuscolumn   = " ",
@@ -266,7 +245,7 @@ return {
                 styles    = {
                         input                = {
                                 backdrop  = true,
-                                border    = border,
+                                border    = Border.Default.Normal,
                                 row       = math.ceil(vim.o.lines / 10),
                                 b         = { completion = true },
                                 width     = 100,
@@ -281,11 +260,11 @@ return {
                                 backdrop = true,
                                 width    = 0.6,
                                 height   = 0.6,
-                                border   = border,
-                                title    = " 󰆽 Git blame ",
+                                border   = Border.Default.Normal,
+                                title    = "Git blame ",
                         },
                         notification_history = {
-                                border   = border,
+                                border   = Border.Default.Normal,
                                 height   = 0.9,
                                 width    = 0.9,
                                 title    = "",

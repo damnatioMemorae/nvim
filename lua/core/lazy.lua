@@ -14,11 +14,10 @@ if not uv.fs_stat(lazypath) then
         local repo = "https://github.com/folke/lazy.nvim.git"
         local args = { "git", "clone", "--filter=blob:none", "--branch=stable", repo, lazypath }
         local out  = vim.system(args):wait()
-        if out.code ~= 0 then
-                api.nvim_echo({ { "Failed to clone lazy.nvim:\n" .. out.stderr, "ErrorMsg" } }, true, {})
-                fn.getchar()
-                os.exit(1)
-        end
+        if out.code == 0 then return end
+        api.nvim_echo({ { "Failed to clone lazy.nvim:\n" .. out.stderr, "ErrorMsg" } }, true, {})
+        fn.getchar()
+        os.exit(1)
 end
 
 opt.runtimepath:prepend(lazypath)
@@ -42,20 +41,18 @@ require "lazy".setup {
                         ["<localleader>l"] = false,
                         ["<localleader>t"] = false,
                         ["<localleader>i"] = false,
-                        ["gi"]             = {
-                                function(plug)
-                                        local url    = plug.url:gsub("%.git$", "")
-                                        local line   = api.nvim_get_current_line()
-                                        local issue  = line:match "#(%d+)"
-                                        local commit = line:match(("%x"):rep(6) .. "+")
-                                        if issue then
-                                                ui.open(url .. "/issues/" .. issue)
-                                        elseif commit then
-                                                ui.open(url .. "/commit/" .. commit)
-                                        end
-                                end,
-                                desc = " Open issue/commit",
-                        },
+                        ["gi"]             = { function(plug)
+                                local url    = plug.url:gsub("%.git$", "")
+                                local line   = api.nvim_get_current_line()
+                                local issue  = line:match "#(%d+)"
+                                local commit = line:match(("%x"):rep(6) .. "+")
+                                if issue then
+                                        ui.open(url .. "/issues/" .. issue)
+                                end
+                                if commit then
+                                        ui.open(url .. "/commit/" .. commit)
+                                end
+                        end, desc = "Open issue/commit" },
                 },
         },
         checker          = { enabled = true, frequency = 60 * 60 * 24 * 7 },
@@ -98,34 +95,26 @@ require "lazy".setup {
 
 local function checkForDuplicateKeys()
         local already_mapped = {}
+        local function check(mode, lhs)
+                already_mapped[mode] = already_mapped[mode] or {}
+                if not already_mapped[mode][lhs] then
+                        already_mapped[mode][lhs] = true
+                        return
+                end
+                local msg = ("Duplicate keymap: %s (%s)"):format(lhs, mode)
+                vim.notify(msg, levels.WARN, { timeout = 2000 })
+        end
+        local function checkKey(key)
+                if key.ft then return end
+                local lhs   = key[1] or key
+                local modes = type(key.mode) == "table" and key.mode or { key.mode or "n" }
+                iter(modes):each(function(mode) check(mode, lhs) end)
+        end
+
         iter(require "lazy".plugins())
-            :each(function(_)
-                    if not _.keys then return end
-                    iter(_.keys)
-                        :filter(function(_) return _.ft == nil end)
-                        :each(function(_)
-                                local lhs   = _[1] or _
-                                local modes = _.mode or "n"
-                                if type(modes) ~= "table" then
-                                        modes = { modes } ---@diagnostic disable-line: cast-local-type
-                                end
-                                iter(modes)
-                                    :each(function(_)
-                                            if not already_mapped[_] then
-                                                    already_mapped[_] = {}
-                                            end
-                                            if already_mapped[_][lhs] then
-                                                    local msg = ("Duplicate keymap: %s (%s)")
-                                                        :format(lhs, _)
-                                                    vim.notify(msg, levels.WARN,
-                                                               { title = "lazy.nvim", timeout = 4000 })
-                                            else
-                                                    already_mapped[_][lhs] = true
-                                            end
-                                    end)
-                        end)
-            end)
+            :filter(function(plugin) return plugin.keys ~= nil end)
+            :each(function(plugin) iter(plugin.keys):each(checkKey) end)
 end
 
-vim.defer_fn(checkForDuplicateKeys, 5000)
+vim.defer_fn(checkForDuplicateKeys, 4000)
 api.nvim_set_hl(0, "LazyNormal", { link = "Normal" })

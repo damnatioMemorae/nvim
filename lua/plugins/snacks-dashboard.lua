@@ -5,8 +5,8 @@ local button = "Function"
 local label  = "Comment"
 local width  = 46
 
-local function pick(source)
-        return function() require "mini.pick".builtin[source]() end
+local function pick(_)
+        return function() return Snacks.picker[_]() end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -75,7 +75,7 @@ return {
                                                 { "w",                   hl = label },
                                                 { "]",                   hl = button },
                                         },
-                                        action  = pick "grep_live",
+                                        action  = pick "grep",
                                         key     = "w",
                                         padding = 1,
                                         align   = "center",

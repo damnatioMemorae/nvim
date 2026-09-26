@@ -1,3 +1,4 @@
+---@diagnostic disable: unused-vararg
 ---- FUNCITONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function curry(f, n)
@@ -58,51 +59,54 @@ end
 
 ---@param f function|any
 ---@param ... any
-local function thunk(f, ...)
-        if type(f) ~= "function" then
-                return function() return f end
+local function eval(f, ...)
+        if type(f) ~= "function" then return function() return f end end
+        local args = { ... }
+        local res
+        return function()
+                if res == nil then res = { f(unpack(args)) } end
+                return unpack(res)
         end
+end
+
+---@param f function|any
+---@param ... any
+local function thunk(f, ...)
+        if type(f) ~= "function" then return function() return f end end
         local args = { ... }
         return function() return f(unpack(args)) end
 end
 
----@param value any
----@param pattern any
-local function matches(value, pattern)
-        -- if type(pattern) == "function" then
-        --         return pattern(value)
-        -- end
-        if type(pattern) == "function" then return value == pattern(value) end
-        if type(pattern) == "table" then
-                for _, candidate in ipairs(pattern) do
-                        if matches(value, candidate) then return true end
+---@param val any
+---@param pat any
+local function matches(val, pat)
+        if type(pat) == "function" then return val == pat(val) end
+        if type(pat) == "table" then
+                for _, candidate in ipairs(pat) do
+                        if matches(val, candidate) then return true end
                 end
                 return false
         end
-        return value == pattern
+        return val == pat
 end
 
----@param action function
----@param value any
-local function execute(action, value)
-        if type(action) == "function" then return action(value) end
-        return action
+---@param act function
+---@param val any
+local function execute(act, val)
+        if type(act) == "function" then return act(val) end
+        return act
 end
 
 ---@alias MatchAction any|fun(value: any): any
 ---@alias MatchCases table<any, MatchAction>
----@param value any
+---@param val any
 ---@return fun(cases: MatchCases): any
-local function match(value)
+local function match(val)
         return function(cases)
-                for pattern, action in pairs(cases) do
-                        if pattern ~= "_" and matches(value, pattern) then
-                                return execute(action, value)
-                        end
+                for pat, act in pairs(cases) do
+                        if pat ~= "_" and matches(val, pat) then return execute(act, val) end
                 end
-                if cases._ ~= nil then
-                        return execute(cases._, value)
-                end
+                if cases._ ~= nil then return execute(cases._, val) end
                 return nil
         end
 end
@@ -110,7 +114,6 @@ end
 ---- CONDITIONALS --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function cond()
-
 end
 
 local function guard(args)
@@ -127,16 +130,16 @@ local function guard(args)
 end
 
 local function when(condition)
-        return function(value)
+        return function(val)
                 if not condition then return end
-                return type(value) == "function" and value() or value
+                return type(val) == "function" and val() or val
         end
 end
 
 local function unless(condition)
-        return function(value)
+        return function(val)
                 if condition then return end
-                return type(value) == "function" and value() or value
+                return type(val) == "function" and val() or val
         end
 end
 
@@ -145,9 +148,7 @@ end
 ---@type fun(t1: table): fun(t2: table): table
 local function extl(dst)
         return function(src)
-                for i = 1, #src do
-                        table.insert(dst, src[i])
-                end
+                for i = 1, #src do table.insert(dst, src[i]) end
                 return dst
         end
 end
@@ -165,7 +166,7 @@ local function foldl(f)
         return function(acc)
                 return function(tbl)
                         local function doStuff(i, _acc)
-                                when(i > #tbl)(_acc)
+                                if i > #tbl then return _acc end
                                 return doStuff(i + 1, f(_acc)(tbl[i]))
                         end
                         return doStuff(1, acc)
@@ -177,9 +178,7 @@ end
 local function map(f)
         local res = {}
         return function(t)
-                for k, v in pairs(t) do
-                        res[k] = f(v)
-                end
+                for k, v in pairs(t) do res[k] = f(v) end
                 return res
         end
 end
@@ -188,9 +187,7 @@ end
 local function mapl(f)
         local res = {}
         return function(t)
-                for i = 1, #t do
-                        res[i] = f(t[i])
-                end
+                for i = 1, #t do res[i] = f(t[i]) end
                 return res
         end
 end
@@ -211,11 +208,6 @@ end
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-M.currying     = {
-        revq    = revq,
-        curry   = curry,
-        uncurry = uncurry,
-}
 M.lists        = {
         extl   = extl,
         map    = map,
@@ -224,15 +216,30 @@ M.lists        = {
         foldl  = foldl,
         concat = concat,
 }
+M.currying     = {
+        revq    = revq,
+        curry   = curry,
+        uncurry = uncurry,
+}
 M.conditionals = {
         when   = when,
         unless = unless,
         guard  = guard,
         cond   = cond,
 }
-M.combinator   = {
-        K = function(x) return function(...) return x end end, ---@diagnostic disable-line: unused-vararg
+M.combinators  = {
+        B = function(f) return function(g) return function(x) return f(g(x)) end end end,
+        C = function(f) return function(x) return function(y) return f(y)(x) end end end,
         I = function(x) return x end,
+        K = function(x) return function(...) return x end end,
+        S = function(f) return function(g) return function(x) return f(x)(g(x)) end end end,
+        W = function(f) return function(x) return f(x)(x) end end,
+        Y = function(f)
+                return function(...)
+                        local function rec(...) return f(rec)(...) end
+                        return rec(...)
+                end
+        end,
 }
 M.predicates   = {
         gt    = function(x) return function(_) return _ > x and _ end end, ---@param x number
@@ -242,6 +249,7 @@ M.predicates   = {
         gtq   = function(x) return function(_) return _ >= x and _ end end, ---@param x number
         ltq   = function(x) return function(_) return _ <= x and _ end end, ---@param x number
         andq  = function(p) return function(_) return p[1](_) and p[2](_) end end,
+        typq  = function(t) return function(x) return type(x) == t and x end end,
         _nilq = function(_) return _ ~= nil and _ end, ---@param _ any
         nilq  = function(_) return _ == nil and _ end, ---@param _ any
         self  = function(_) return _ end, ---@param _ any
@@ -249,8 +257,9 @@ M.predicates   = {
         upper = function(_) return _:upper() end, ---@param _ string
 }
 M.matching     = {
-        match = match,
+        eval  = eval,
         thunk = thunk,
+        match = match,
 }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -260,8 +269,8 @@ setmetatable(M, {
                 for _, group in pairs(self) do
                         if type(group) == "table" then
                                 for key, value in pairs(group) do
-                                        -- rawset(_G, key, value)
-                                        _G[key] = value
+                                        rawset(_G, key, value)
+                                        -- _G[key] = value
                                 end
                         end
                 end

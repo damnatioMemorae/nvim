@@ -1,83 +1,70 @@
-local error_query = vim.treesitter.query.parse("query", "[(ERROR)(MISSING)] @a")
-local namespace   = vim.api.nvim_create_namespace "treesitter.diagnostics"
+local api  = vim.api
+local bo   = vim.bo
+local diag = vim.diagnostic
+local ts   = vim.treesitter
 
---- @param args vim.api.keyset.create_autocmd.callback_args
-local function diagnose(args)
-        if not vim.diagnostic.is_enabled { bufnr = args.buf } then
-                return
-        end
-        if vim.bo[args.buf].buftype ~= "" then
-                return
-        end
+local error_query = ts.query.parse("query", "[(ERROR)(MISSING)] @a")
+local namespace   = api.nvim_create_namespace "treesitter.diagnostics"
 
+--- @param ctx vim.api.keyset.create_autocmd.callback_args
+local function diagnose(ctx)
+        if not diag.is_enabled { bufnr = ctx.buf } then return end
+        if bo[ctx.buf].buftype ~= "" then return end
+        local parser = ts.get_parser(ctx.buf, nil, { error = false })
+        if not parser then return end
         local diagnostics = {}
-        local parser      = vim.treesitter.get_parser(args.buf, nil, { error = false })
-        if parser then
-                parser:parse(false, function(_, trees)
-                        if not trees then
-                                return
-                        end
-                        parser:for_each_tree(function(tree, ltree)
-                                if ltree:lang() ~= "comment" and ltree:lang() ~= "markdown" then
-                                        for _, node in error_query:iter_captures(tree:root(), args.buf) do
-                                                local lnum, col, end_lnum, end_col = node:range()
-
-                                                local parent = node:parent()
-                                                if parent and parent:type() == "ERROR" and parent:range() == node:range() then
-                                                        goto continue
-                                                end
-
-                                                if end_lnum > lnum then
-                                                        end_lnum = lnum + 1
-                                                        end_col  = 0
-                                                end
-
-                                                --- @type vim.Diagnostic
-                                                local diagnostic = {
-                                                        source    = "treesitter",
-                                                        lnum      = lnum,
-                                                        end_lnum  = end_lnum,
-                                                        col       = col,
-                                                        end_col   = end_col,
-                                                        message   = Icon.Diagnostics.ERROR,
-                                                        code      = string.format("%s-syntax", ltree:lang()),
-                                                        bufnr     = args.buf,
-                                                        namespace = namespace,
-                                                        severity  = vim.diagnostic.severity.ERROR,
-                                                }
-                                                if node:missing() then
-                                                        diagnostic.message = string.format("missing `%s`", node:type())
-                                                else
-                                                        diagnostic.message = "error"
-                                                end
-
-                                                local previous = node:prev_sibling()
-                                                if previous and previous:type() ~= "ERROR" then
-                                                        local previous_type = previous:named() and previous:type() or
-                                                            string.format("`%s`", previous:type())
-                                                        diagnostic.message  = diagnostic.message ..
-                                                            " after " .. previous_type
-                                                end
-
-                                                if parent and parent:type() ~= "ERROR" and (previous == nil or previous:type() ~= parent:type()) then
-                                                        diagnostic.message = diagnostic.message ..
-                                                            " in " .. parent:type()
-                                                end
-
-                                                table.insert(diagnostics, diagnostic)
-                                                ::continue::
-                                        end
-                                end
-                        end)
-                end)
-                vim.diagnostic.set(namespace, args.buf, diagnostics)
+        local function makeDiagnostic(node, ltree)
+                local parent = node:parent()
+                if parent and parent:type() == "ERROR" and parent:range() == node:range() then
+                        return
+                end
+                local lnum, col, end_lnum, end_col = node:range()
+                if end_lnum > lnum then
+                        end_lnum, end_col = lnum + 1, 0
+                end
+                local previous = node:prev_sibling()
+                local message  = node:missing()
+                    and ("missing `%s`"):format(node:type())
+                    or "error"
+                if previous and previous:type() ~= "ERROR" then
+                        local previous_type = previous:named()
+                            and previous:type()
+                            or ("`%s`"):format(previous:type())
+                        message             = ("%s after %s"):format(message, previous_type)
+                end
+                if parent and parent:type() ~= "ERROR" and (not previous or previous:type() ~= parent:type()) then
+                        message = ("%s in %s"):format(message, parent:type())
+                end
+                return {
+                        source    = "treesitter",
+                        lnum      = lnum,
+                        end_lnum  = end_lnum,
+                        col       = col,
+                        end_col   = end_col,
+                        message   = message,
+                        code      = ("%s-syntax"):format(ltree:lang()),
+                        bufnr     = ctx.buf,
+                        namespace = namespace,
+                        severity  = diag.severity.ERROR,
+                }
         end
+        parser:parse(false, function(_, trees)
+                if not trees then return end
+                parser:for_each_tree(function(tree, ltree)
+                        if ltree:lang() == "comment" or ltree:lang() == "markdown" then return end
+                        for _, node in error_query:iter_captures(tree:root(), ctx.buf) do
+                                local diagnostic = makeDiagnostic(node, ltree)
+                                if diagnostic then
+                                        diagnostics[#diagnostics + 1] = diagnostic
+                                end
+                        end
+                end)
+        end)
+        diag.set(namespace, ctx.buf, diagnostics)
 end
 
-local autocmd_group = vim.api.nvim_create_augroup("editor.treesitter", { clear = true })
-
 auq { "FileType", "TextChanged", "InsertLeave" } {
-        desc     = "treesitter diagnostics",
-        group    = autocmd_group,
+        desc     = "User: Treesitter diagnostics",
+        group    = api.nvim_create_augroup("editor.treesitter-diagnostics", { clear = true }),
         callback = vim.schedule_wrap(diagnose),
 }

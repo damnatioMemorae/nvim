@@ -64,14 +64,11 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
         auq(delEvents) {
                 pattern  = delPattern,
                 callback = function()
-                        if isFloatingWin() then
-                                if api.nvim_buf_is_valid(backdrop_bufnr) then
-                                        api.nvim_buf_delete(backdrop_bufnr, { force = true })
-                                end
-                        else
-                                if api.nvim_win_is_valid(win) then
-                                        api.nvim_win_close(win, true)
-                                end
+                        if isFloatingWin() and api.nvim_buf_is_valid(backdrop_bufnr) then
+                                api.nvim_buf_delete(backdrop_bufnr, { force = true })
+                        end
+                        if api.nvim_win_is_valid(win) then
+                                api.nvim_win_close(win, true)
                         end
                 end,
         }

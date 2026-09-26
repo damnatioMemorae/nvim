@@ -1,11 +1,10 @@
+local iter  = vim.iter
 local icons = Icon.Misc
 
-local function smol(symbol)
+local function format(symbol)
         local ref = symbol.references
         local cnt = symbol.stacked_count
-
-        return vim
-            .iter {
+        return iter {
                     { "", icons.definiton, "Def" },
                     { ref, "r", "Ref" },
                     { cnt > 0 and ("+%d"):format(cnt), "", "@define" },
@@ -23,11 +22,9 @@ return {
         event = "LspAttach",
         keys  = { { "<leader>os", Toggle.codeLens, desc = "LSP Codelens - Toggle" } },
         opts  = {
-                text_format    = smol,
-                vt_position    = "end_of_line",
-                -- vt_position    = "textwidth",
-                -- vt_position    = "above",
+                text_format    = format,
                 vt_priority    = 2000,
+                vt_position    = "end_of_line",
                 references     = { enabled = true, include_declaration = false },
                 definition     = { enabled = true },
                 implementation = { enabled = true },

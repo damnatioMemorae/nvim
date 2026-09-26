@@ -103,26 +103,22 @@ local function installOrUpdate(pack, version)
         local mode = version and ("updating to %s"):format(version) or "installing"
         local msg  = ("[%s] %s…"):format(pack.name, mode)
         notify(msg, "info", { id = "mason.install" })
-
         pack:install({ version = version }, function(success, error)
-                if success then
-                        mode = version and ("updated to %s"):format(version) or "installed"
-                        msg  = ("[%s] %s "):format(pack.name, mode)
-                        notify(msg, "info", { id = "mason.install" })
-                else
+                if not success then
                         mode = version and "update" or "install"
                         msg  = ("[%s] failed to %s: %s"):format(pack.name, mode, error)
                         notify(msg, "error", { id = "mason.install" })
                 end
+                mode = version and ("updated to %s"):format(version) or "installed"
+                msg  = ("[%s] %s "):format(pack.name, mode)
+                notify(msg, "info", { id = "mason.install" })
         end)
 end
 
 local function syncPackages()
         local mason_reg = require "mason-registry"
-
         mason_reg.refresh(function(ok, _)
                 assert(ok, "Could not refresh mason registry.")
-
                 iter(ensure_installed)
                     :each(function(packName)
                             if not mason_reg.has_package(packName) then
@@ -131,18 +127,15 @@ local function syncPackages()
                                     return
                             end
                             local pack = mason_reg.get_package(packName)
-                            if pack:is_installed() then
-                                    local latest_version = pack:get_latest_version()
-                                    local version        = pack:get_installed_version()
-                                    if latest_version ~= version then installOrUpdate(pack, latest_version) end
-                            else
-                                    installOrUpdate(pack)
+                            if not pack:is_installed() then
+                                    return installOrUpdate(pack)
                             end
+                            local latest_version = pack:get_latest_version()
+                            local version        = pack:get_installed_version()
+                            if latest_version ~= version then installOrUpdate(pack, latest_version) end
                     end)
-
                 assert(#ensure_installed > 10, "< 10 mason packages, aborting uninstalls.")
                 local installed_packages = mason_reg.get_installed_package_names()
-
                 iter(installed_packages)
                     :each(function(packName)
                             if vim.tbl_contains(ensure_installed, packName) then return end

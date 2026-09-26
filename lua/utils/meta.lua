@@ -141,8 +141,8 @@ local function keymapq(keymap)
                 auq "FileType" {
                         desc     = "User: plugin filetype-keymap",
                         pattern  = keymap.ft,
-                        callback = function(args)
-                                opts.buf = args.buf
+                        callback = function(ctx)
+                                opts.buf = ctx.buf
                                 set(mode, lhs, rhs, opts)
                         end,
                 }

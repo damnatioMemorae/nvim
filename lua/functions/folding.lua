@@ -8,17 +8,9 @@ local iter = vim.iter
 
 local T = require "utils.functional".matching.thunk
 
--- local _levels = {}
--- vim.api.nvim_create_autocmd("BufLeave", {
---         callback = function(args)
---                 _levels[args.buf] = vim.wo.foldlevel
---         end,
--- })
--- vim.api.nvim_create_autocmd("BufEnter", {
---         callback = function(args)
---                 vim.wo.foldlevel = _levels[args.buf] or 0
---         end,
--- })
+-- local levels = {}
+-- auq "BufLeave" { callback = function(ctx) levels[ctx.buf] = wo.foldlevel end }
+-- auq "BufEnter" { callback = function(ctx) wo.foldlevel = levels[ctx.buf] or 0 end }
 
 _linq "LspInlayHint" "FoldText"
 
@@ -40,14 +32,12 @@ end
 ---- OPERATIONS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local range = { 0, 9 }
-
 local function getMaxFoldLvl()
         return iter(fn.range(1, api.nvim_buf_line_count(0)))
             :enumerate()
             :map(function(lnum) return fn.foldlevel(lnum) end)
             :fold(0, math.max)
 end
-
 local function setFoldLvl(lvl)
         return function()
                 guard {
@@ -56,22 +46,18 @@ local function setFoldLvl(lvl)
                 }
         end
 end
-
 local function reduceFoldLvl()
         local lvl = tonumber(wo.foldlevel) or 0
         guard { lvl > 0, function() wo.foldlevel = lvl - 1 end }
 end
-
 local function increaseFoldLvl()
         local lvl = tonumber(wo.foldlevel) or 0
         guard { lvl < getMaxFoldLvl(), function() wo.foldlevel = lvl + 1 end }
 end
-
 local function closeTopLvl()
         cmd.normal { "zR", bang = true }
         cmd "%foldclose"
 end
-
 local function openTopLvl()
         cmd.normal { "zM", bang = true }
         cmd "%foldopen"
@@ -122,9 +108,9 @@ local function gotoPrevFold()
         local prev_lnum
         local prev_lnum_list = {}
         while cnt > 0 do
-                cmd [[keepj norm! zk]]
+                cmd "keepj norm! zk"
                 local t_lnum = getCurLnum()
-                cmd [[keepj norm! [z]]
+                cmd "keepj norm! z"
                 if t_lnum == getCurLnum() then
                         local fold_start_lnum = foldClosed(0, t_lnum)
                         if fold_start_lnum > 0 then
@@ -135,15 +121,11 @@ local function gotoPrevFold()
                 while cur_lnum > next_lnum do
                         t_lnum = next_lnum
                         table.insert(prev_lnum_list, next_lnum)
-                        cmd [[keepj norm! zj]]
+                        cmd "keepj norm! zj"
                         next_lnum = getCurLnum()
-                        if next_lnum == t_lnum then
-                                break
-                        end
+                        if next_lnum == t_lnum then break end
                 end
-                if #prev_lnum_list == 0 then
-                        break
-                end
+                if #prev_lnum_list == 0 then break end
                 if #prev_lnum_list < cnt then
                         cnt       = cnt - #prev_lnum_list
                         cur_lnum  = prev_lnum_list[1]
@@ -158,9 +140,7 @@ local function gotoPrevFold()
                 end
         end
         restView(0, view)
-        if prev_lnum then
-                cmd(("norm! %dgg_"):format(prev_lnum))
-        end
+        if prev_lnum then cmd(("norm! %dgg_"):format(prev_lnum)) end
 end
 
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -168,14 +148,14 @@ end
 local nxo = { "n", "x", "o" }
 kq
 ""
-    { "<S-Left>", "zM", desc = "Folds close all", mode = nxo }
-    { "<S-Right>", "zR", desc = "Folds open all", mode = nxo }
+    { "<S-Left>", closeTopLvl, desc = "Folds close all", mode = nxo }
+    { "<S-Right>", openTopLvl, desc = "Folds open all", mode = nxo }
     { "<Left>", "zc^", desc = "Fold close", mode = nxo }
     { "<Right>", "zo^", desc = "Fold open", mode = nxo }
     { "<Down>", "zj^", desc = "Fold next", mode = nxo }
     { "<Up>", gotoPrevFold, desc = "Fold prev", mode = nxo }
-    { "<M-Z>", reduceFoldLvl, desc = "Reduce Fold", mode = nxo }
-    { "<M-z>", increaseFoldLvl, desc = "Increase Fold", mode = nxo }
+    { "<M-Z>", reduceFoldLvl, desc = "Fold Reduce", mode = nxo }
+    { "<M-z>", increaseFoldLvl, desc = "Fold Increase", mode = nxo }
     { "<Esc>", "<Esc>zv", mode = "i" }
 
 iter { "1", "2", "3", "4", "5", "6", "7", "8", "9" }

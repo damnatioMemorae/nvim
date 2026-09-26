@@ -70,9 +70,9 @@ local function debounce(bufnr, lnum)
         end)
 end
 
-auq "CursorMoved" { callback = function(args) debounce(args.buf, api.nvim_win_get_cursor(0)[1]) end }
-auq "DiagnosticChanged" { callback = function(args)
-        if args.buf ~= api.nvim_get_current_buf() then return end
-        debounce(args.buf, api.nvim_win_get_cursor(0)[1])
+auq "CursorMoved" { callback = function(ctx) debounce(ctx.buf, api.nvim_win_get_cursor(0)[1]) end }
+auq "DiagnosticChanged" { callback = function(ctx)
+        if ctx.buf ~= api.nvim_get_current_buf() then return end
+        debounce(ctx.buf, api.nvim_win_get_cursor(0)[1])
 end }
-auq "BufLeave" { callback = function(args) clear(args.buf) end }
+auq "BufLeave" { callback = function(ctx) clear(ctx.buf) end }

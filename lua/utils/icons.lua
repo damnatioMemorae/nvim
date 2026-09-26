@@ -1,50 +1,40 @@
 local function isLoaded(iconProvider)
         local loaded, _ = pcall(require, iconProvider)
-
         return loaded
 end
 
-local function makeIcon(provider, type, category)
-        local _, module = pcall(require, provider)
-
-        if isLoaded(provider) and provider == "real-icons" then
-                local segment = module.segment(category, type)
-                local text    = segment.text
-                local hl      = segment.hl
-
-                return { text, hl }
-        elseif isLoaded(provider) and provider == "nvim-web-devicons" then
-                local segment = require "nvim-web-devicons".get_icon_color("*." .. type, type)
-                local text    = segment.icon
-                local hl      = segment.color
-
-                return { text, hl }
+---@alias IconResult { [1]: string, [2]: string }
+---@param provider "real-icons"|"nvim-web-devicons"
+---@return fun(type: string): fun(category?: "file"|"directory"|"extension"|"filetype"): any
+local function makeIcon(provider)
+        return function(type)
+                return function(category)
+                        local mod = isLoaded(provider) and require(provider) or nil
+                        return mod and match(provider) {
+                                ["real-icons"]        = function(_)
+                                        local i = mod.segment(category, type)
+                                        return { i.text, i.hl }
+                                end,
+                                ["nvim-web-devicons"] = function(_)
+                                        local i = mod.get_icon_color("*." .. type, type)
+                                        return { i.icon, i.colors }
+                                end,
+                        } or nil
+                end
         end
 end
 
+---@param bufnr integer
+---@param row integer
+---@param col integer
+---@param icon string
 local function renderIcon(bufnr, row, col, icon)
-        local _, module = pcall(require, "real-icons")
-
-        if isLoaded "real-icons" then
-                module.render(bufnr, row, col, icon)
-        end
+        local mod = isLoaded "real-icons" and require "real-icons" or nil
+        return mod and mod.render(bufnr, row, col, icon) or nil
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local M = {}
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
----@param provider string
----@param type string
----@param category? string
----@return table<string, string>
-function M.makeIcon(provider, type, category)
-        return makeIcon(provider, type, category)
-end
-
-function M.renderIcon(bufnr, row, col, icon)
-        renderIcon(bufnr, row, col, icon)
-end
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return M
+return {
+        makeIcon   = makeIcon,
+        renderIcon = renderIcon,
+}

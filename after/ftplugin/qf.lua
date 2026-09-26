@@ -21,13 +21,16 @@ cmd("resize " .. height(30))
 local function findListWindow()
         for _, win in ipairs(api.nvim_list_wins()) do
                 local info = fn.getwininfo(win)[1]
-                if info.loclist == 1 then
-                        g.mode = "l"
-                        return win, "ll"
-                elseif info.quickfix == 1 then
-                        g.mode = "c"
-                        return win, "qf"
-                end
+                match(1) {
+                        [info.quickfix] = function()
+                                g.mode = "c"
+                                return win, "qf"
+                        end,
+                        [info.loclist]  = function()
+                                g.mode = "l"
+                                return win, "ll"
+                        end,
+                }
         end
         return nil
 end

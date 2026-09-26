@@ -1,5 +1,4 @@
 ---@diagnostic disable: missing-parameter
-
 local bo     = vim.bo
 local fn     = vim.fn
 local ts     = vim.treesitter
@@ -8,14 +7,8 @@ local levels = vim.log.levels
 
 local T = require "utils.functional".matching.thunk
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local M = {}
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param msg string
-local function warn(msg)
-        vim.notify(msg, levels.WARN, { title = "Auto-template-string", icon = "󰅳" })
-end
+local function warn(msg) vim.notify(msg, levels.WARN) end
 
 ---@param strNode? TSNode
 ---@param insertAtCursor string
@@ -90,7 +83,7 @@ end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-function M.insertTemplateStr()
+local function insertTemplateStr()
         if fn.mode() ~= "i" then return warn "Only works in insert mode." end
         local update_func = FiletypeFuncs[bo.ft]
         if not update_func then return warn("Not configured for " .. bo.ft) end
@@ -100,4 +93,6 @@ function M.insertTemplateStr()
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return M
+return {
+        insertTemplateStr = insertTemplateStr,
+}
