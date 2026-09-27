@@ -14,6 +14,10 @@ local function auq(event)
         return function(opts) return autocmd(event, opts) end
 end
 
+local function cmq(name)
+        return function(opts) return function(command) return api.nvim_create_user_command(name, command, opts) end end
+end
+
 ---- HIGHLIGHT -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param name string
@@ -230,7 +234,7 @@ end
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-M.autocmds   = { auq = auq }
+M.autocmds   = { auq = auq, cmq = cmq }
 M.options    = { optq = optq }
 M.highlights = { hlDynLink = hlDynLink, hl = hl, linq = linq, _linq = _linq }
 M.keymaps    = { abbr = bufAbbr, bufq = bufq, keymapq = keymapq, pcmd = pcmd, kq = kq }

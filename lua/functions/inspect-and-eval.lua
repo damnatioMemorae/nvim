@@ -45,7 +45,7 @@ local function bufferInfo()
 end
 
 local function nodeAtCursor()
-        local config = { hlDuration = 1500, hlGroup = "Search", maxChildren = 4 }
+        local config   = { hlDuration = 1500, hlGroup = "Search", maxChildren = 4 }
         local ok, node = pcall(ts.get_node)
         if not (ok and node) then
                 vim.notify("No node under cursor", levels.DEBUG)

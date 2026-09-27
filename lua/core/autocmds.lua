@@ -15,26 +15,18 @@ local augroup = vim.api.nvim_create_augroup
 
 local T = require "utils.functional".matching.thunk
 
----- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local general = augroup("General Autocmds", { clear = true })
+local general        = augroup("General Autocmds", { clear = true })
+local FileType       = auq "FileType"
+local CmdLineChanged = auq "CmdlineChanged"
 
-auq "TermOpen" { -- TERMINAL
-        group    = general,
-        callback = function()
-                o.statuscolumn  = ""
-                opt_l.buflisted = false
-        end,
-}
-auq "BufEnter" { -- STOP COMMENT
-        group    = general,
-        callback = function() opt.formatoptions:remove { "c", "r", "o" } end,
-}
-auq "FileType" { -- JSON
+---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+FileType { -- JSON
         pattern = { "json", "jsonc", "json5" },
         group   = general,
         command = "setlocal conceallevel=0",
 }
-auq "FileType" { -- NOFILE
+FileType { -- NOFILE
         pattern  = "*",
         group    = general,
         callback = function(ctx)
@@ -47,6 +39,17 @@ auq "FileType" { -- NOFILE
                         end,
                 }
         end,
+}
+auq "TermOpen" { -- TERMINAL
+        group    = general,
+        callback = function()
+                o.statuscolumn  = ""
+                opt_l.buflisted = false
+        end,
+}
+auq "BufEnter" { -- STOP COMMENT
+        group    = general,
+        callback = function() opt.formatoptions:remove { "c", "r", "o" } end,
 }
 auq "VimResized" { -- RESIZE SPLITS
         desc    = "User: Automatically resize splits",
@@ -134,11 +137,11 @@ end
 
 ---- CMDLINE -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-auq "CmdlineChanged" { -- FUZZY COMPLETION
+CmdLineChanged { -- FUZZY COMPLETION
         pattern  = { ":", "/", "?", "v", "vimgrep" },
         callback = function() fn.wildtrigger() end,
 }
-auq "CmdlineChanged" { -- QUICKFIX LIVE GREP
+CmdLineChanged { -- QUICKFIX LIVE GREP
         group    = general,
         pattern  = ":",
         callback = function()
@@ -150,7 +153,7 @@ auq "CmdlineChanged" { -- QUICKFIX LIVE GREP
                 end
         end,
 }
-auq "CmdlineChanged" { -- COLORSCHEME LIVE PREVIEW
+CmdLineChanged { -- COLORSCHEME LIVE PREVIEW
         group    = general,
         pattern  = ":",
         callback = function()

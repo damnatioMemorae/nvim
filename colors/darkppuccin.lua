@@ -195,11 +195,11 @@ _linq --> colors.yellow,
 "CurSearch"
     "IncSearch"
     "Substitute"
+    "MCursor"
 
 ---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "MCursor" { link = "CurSearch" }
 h "Normal" { bg = colors.crust0 }
-h "NormalFloat" { bg = colors.mantle1 }
+h "NormalFloat" { bg = colors.base }
 h "NonText" { fg = colors.surface0 }
 h "Dimmed" { dim = true }
 -- h "Dimmed" { fg = colors.surface0 }

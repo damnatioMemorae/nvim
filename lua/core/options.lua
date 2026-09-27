@@ -13,7 +13,6 @@ optq -- G
 optq -- O
 "o"
     { "laststatus", 3 }
-    { "statusline", "%v:lua.statusline()" }
     { "cmdheight", 0 }
     { "cmdwinheight", 20 }
     { "showcmd", false }

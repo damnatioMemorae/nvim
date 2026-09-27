@@ -7,13 +7,13 @@ local api  = vim.api
 local cmd  = vim.cmd
 local lsp  = vim.lsp
 local iter = vim.iter
-local cmq  = function(name)
-        return function(opts)
-                return function(command)
-                        return api.nvim_create_user_command(name, command, opts)
-                end
-        end
-end
+
+cmq "SudoWrite" {} (function() -- SUDO WRITE
+        local tmp = vim.fn.tempname()
+        vim.cmd("write! " .. tmp)
+        vim.cmd("terminal sudo tee % < " .. tmp .. " > /dev/null")
+        vim.cmd "e!"
+end)
 
 cmq "Scratch" { desc = "Open a scratch buffer", nargs = 0 } (function() -- SCRATCH
         cmd "rightb 30new"

@@ -250,6 +250,11 @@ M.predicates   = {
         ltq   = function(x) return function(_) return _ <= x and _ end end, ---@param x number
         andq  = function(p) return function(_) return p[1](_) and p[2](_) end end,
         typq  = function(t) return function(x) return type(x) == t and x end end,
+        tblq  = function(x) return type(x) == "table" and x end,
+        numq  = function(x) return type(x) == "number" and x end,
+        strq  = function(x) return type(x) == "string" and x end,
+        booq  = function(x) return type(x) == "boolean" and x end,
+        funq  = function(x) return type(x) == "function" and x end,
         _nilq = function(_) return _ ~= nil and _ end, ---@param _ any
         nilq  = function(_) return _ == nil and _ end, ---@param _ any
         self  = function(_) return _ end, ---@param _ any

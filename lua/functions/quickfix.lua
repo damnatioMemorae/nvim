@@ -1,11 +1,12 @@
-local g    = vim.g
-local o    = vim.o
-local bo   = vim.bo
-local fn   = vim.fn
-local api  = vim.api
-local cmd  = vim.cmd
-local iter = vim.iter
-g.mode     = "c"
+local g         = vim.g
+local o         = vim.o
+local bo        = vim.bo
+local fn        = vim.fn
+local api       = vim.api
+local cmd       = vim.cmd
+local iter      = vim.iter
+local augroup   = api.nvim_create_augroup("quickfix", { clear = true })
+g.quickfix_mode = "c"
 
 local p = require "utils.functional".predicates
 local T = require "utils.functional".matching.thunk
@@ -21,7 +22,6 @@ linq
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local ns = api.nvim_create_namespace "QfList"
-
 local type_hilights = {
         E     = "DiagnosticSignError",
         W     = "DiagnosticSignWarn",
@@ -104,7 +104,6 @@ o.quickfixtextfunc = function(info)
                         { text,   "QfText" },
                 }
         end
-
         local ttt = iter(list.items)
             :map(function(item) return prep(item) end)
             :totable()
@@ -112,9 +111,25 @@ o.quickfixtextfunc = function(info)
         return getLines(ttt)
 end
 
+---- AUTOCMD -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+auq "QuickFixCmdPre" {
+        group    = augroup,
+        callback = function()
+                o.eventignore = "all"
+                o.lazyredraw  = true
+        end,
+}
+auq "QuickFixCmdPost" {
+        group    = augroup,
+        callback = function()
+                o.eventignore = ""
+                o.lazyredraw  = false
+        end,
+}
+
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local prefix = "silent " .. g.mode
 local jump   = function(dir)
         return function()
                 pcmd("l" .. dir)("c" .. dir)
@@ -125,6 +140,7 @@ end
 local item   = function(what)
         return function(fallback)
                 return function()
+                        local prefix = "silent " .. g.quickfix_mode
                         pcmd(prefix .. what)(prefix .. fallback)
                         cmd "normal! zv"
                 end
@@ -133,15 +149,16 @@ end
 local toggle = function(key, h, w)
         local function perc(_) return function(__) return math.floor(o[_] * __ * 0.01) end end
         return function()
+                local prefix   = "silent! " .. g.quickfix_mode
                 local split    = match(key) {
                         [p.lower] = { "", "resize " .. perc "lines" (h or 50) },
                         [p.upper] = { "wincmd L", "vertical resize " .. perc "columns" (w or 50) },
                 }
-                local list_win = match(g.mode) {
+                local list_win = match(g.quickfix_mode) {
                         c = function() return fn.getqflist { winid = true }.winid ~= 0 end,
                         l = function() return fn.getloclist(0, { winid = true }).winid ~= 0 end,
                 }
-                cmd(list_win and g.mode .. "close" or g.mode .. "open")
+                cmd(list_win and prefix .. "close" or prefix .. "open")
                 match(bo.buftype) {
                         quickfix = function()
                                 cmd(split[1])
@@ -157,14 +174,19 @@ bufq { "Q", jump "last", desc = "List last", ft = "qf" }
 iter { "q", "Q" }:each(function(_) keymapq { "<leader>" .. _, toggle(_, 30, 25), desc = "Toggle List" } end)
 kq
 ""
-    { "qd", pcmd(g.mode .. "expr []"), desc = "List clear" }
-    { "<M-Y>", pcmd(prefix .. "older"), desc = "List older" }
-    { "<M-y>", pcmd(prefix .. "newer"), desc = "List newer" }
+    { "qd", pcmd(g.quickfix_mode .. "expr []"), desc = "List clear" }
+    { "<M-Y>", pcmd("silent " .. g.quickfix_mode .. "older"), desc = "List older" }
+    { "<M-y>", pcmd("silent " .. g.quickfix_mode .. "newer"), desc = "List newer" }
     { "<M-U>", item "prev" "last", desc = "List item prev" }
     { "<M-u>", item "next" "first", desc = "List item next" }
     { "<M-I>", item "Nfile" "last", desc = "List file prev" }
     { "<M-i>", item "nfile" "first", desc = "List file next" }
-    { "<LocalLeader>q", Toggle.qfMode, desc = "Toggle List mode" }
+    { "<LocalLeader>q", Toggle.qfMode, desc = "Toggle List quickfix_mode" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 cmd "packadd cfilter"
+cmq "Filter" {} (function(opts)
+        local bang = ""
+        if opts.bang then bang = "!" end
+        cmd(string.format(g.quickfix_mode:upper() .. "filter%s %s", bang, opts.args))
+end)

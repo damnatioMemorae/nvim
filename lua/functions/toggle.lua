@@ -90,16 +90,27 @@ local function toggleConcealLvl()
         wo.conceallevel = wo.conceallevel == 0 and 2 or 0
         vim.notify(msg .. wo.conceallevel, levels.WARN)
 end
-local function toggleListMode(mode)
-        mode = mode or g.mode
-        match(mode) {
+local function toggleListMode()
+        match(g.quickfix_mode) {
                 [{ "quickfix", "c" }] = function()
-                        g.mode = "l"
+                        g.quickfix_mode = "l"
                         vim.notify("list: loclist", levels.WARN)
                 end,
                 [{ "loclist", "l" }]  = function()
-                        g.mode = "c"
+                        g.quickfix_mode = "c"
                         vim.notify("list: quickfix", levels.WARN)
+                end,
+        }
+end
+local function toggleFoldMode()
+        match(g.fold_mode) {
+                rec = function()
+                        g.fold_mode = "one"
+                        vim.notify("fold: single", levels.WARN)
+                end,
+                one = function()
+                        g.fold_mode = "rec"
+                        vim.notify("fold: recursive", levels.WARN)
                 end,
         }
 end
@@ -119,6 +130,7 @@ _G.Toggle = {
         codeLens    = toggleCodeLens,
         concealLvl  = toggleConcealLvl,
         diagnostics = toggleDiagnostics,
+        foldMode    = toggleFoldMode,
         indentLines = toggleIndentLines,
         inlayHints  = toggleInlayHints,
         qfMode      = toggleListMode,

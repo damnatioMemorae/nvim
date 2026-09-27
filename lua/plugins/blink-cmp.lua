@@ -153,6 +153,10 @@ local sources    = {
 }
 local keymap     = {
         preset        = "none",
+        ["<C-j>"]     = { "select_next", "fallback" },
+        ["<C-k>"]     = { "select_prev", "fallback" },
+        ["<C-Down>"]  = { "select_next", "fallback" },
+        ["<C-Up>"]    = { "select_prev", "fallback" },
         ["<Down>"]    = { "select_next", "fallback" },
         ["<Up>"]      = { "select_prev", "fallback" },
         ["<M-j>"]     = { "scroll_signature_down", "scroll_documentation_down" },

@@ -42,6 +42,13 @@ kq -- MOTIONS
     { "_", "0" }
     { "j", "gj", mode = nx }
     { "k", "gk", mode = nx }
+    { "<C-a>", function()
+            local node = vim.treesitter.get_node()
+            if node ~= nil then
+                    local row, col = node:end_()
+                    pcall(vim.api.nvim_win_set_cursor, 0, { row + 1, col })
+            end
+    end, desc = "jump to end of current treesitter node", mode = i }
 
 kq -- SEARCH
 ""
@@ -199,7 +206,6 @@ kq -- VISUAL MODE
     { "<C-v>", "ggVG", desc = "Select all" }
     { "<M-v>", "<cmd>normal! ojo<CR>", desc = "Select line above", mode = x }
     { "<M-V>", "<cmd>normal! oko<CR>", desc = "Select line below", mode = x }
-    { "<LocalLeader>v", "gv", desc = "Select last selected" }
     { "v", "<C-v>", desc = "`vv` starts visual block", mode = x }
     { "V", function()
             match(fn.mode()) {
@@ -237,7 +243,6 @@ kq -- CMDLINE
     { "<right>", "<Space><BS><Right>", desc = "Cmdline move right", mode = c, unique = true }
     { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
     { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
--- iter { "<Up>", "<Down>" }:each(function(_) keymapq { _, function() return fn.wildmenumode() ~= 0 and "<C-E>" .. _ or _ end } end)
 
 kq -- CMD EDIT
 ""

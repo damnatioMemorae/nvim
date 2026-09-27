@@ -54,9 +54,9 @@ local function symbolInfo(bufnr, client)
                        end, bufnr)
 end
 
+local LspTokenUpdate = auq "LspTokenUpdate"
 local function semanticTokens()
-        ---[[ GLOBAL SCOPE
-        auq "LspTokenUpdate" {
+        LspTokenUpdate {
                 callback = function(ctx)
                         local token = ctx.data.token
                         if  token.type == "variable"
@@ -69,10 +69,7 @@ local function semanticTokens()
                         end
                 end,
         }
-        --]]
-
-        ---[[ FUNCTION SCOPE
-        auq "LspTokenUpdate" {
+        LspTokenUpdate {
                 callback = function(ctx)
                         local token = ctx.data.token
                         if  token.type == "variable"
@@ -84,10 +81,7 @@ local function semanticTokens()
                         end
                 end,
         }
-        --]]
-
-        ---[[ CLASS SCOPE
-        auq "LspTokenUpdate" {
+        LspTokenUpdate {
                 callback = function(ctx)
                         local token = ctx.data.token
                         if  token.type == "constructor"
@@ -99,10 +93,7 @@ local function semanticTokens()
                         end
                 end,
         }
-        --]]
-
-        ---[[
-        auq "LspTokenUpdate" {
+        LspTokenUpdate {
                 callback = function(ctx)
                         local token = ctx.data.token
                         if  token.type == "cppType"
@@ -114,7 +105,6 @@ local function semanticTokens()
                         end
                 end,
         }
-        --]]
 end
 
 local command = {

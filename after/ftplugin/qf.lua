@@ -23,11 +23,11 @@ local function findListWindow()
                 local info = fn.getwininfo(win)[1]
                 match(1) {
                         [info.quickfix] = function()
-                                g.mode = "c"
+                                g.quickfix_mode = "c"
                                 return win, "qf"
                         end,
                         [info.loclist]  = function()
-                                g.mode = "l"
+                                g.quickfix_mode = "l"
                                 return win, "ll"
                         end,
                 }

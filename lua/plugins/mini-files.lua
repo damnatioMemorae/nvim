@@ -160,6 +160,7 @@ auq "User" { -- KEYMAPS
                     { lhs .. "x", uiOpen, buf = buf, desc = "OS open" }
                     { "@", yankPath, buf = buf, desc = "Yank path" }
                     { ".", toggleDotfiles, buf = buf, desc = "Toggle hidden files" }
+                    { "dd", '"_dd', buf = buf, desc = "Delete" }
                     { "<Up>", "<Up>", buf = buf, desc = "Move Up" }
                     { "<Down>", "<Down>", buf = buf, desc = "Move Down" }
                     { "<Left>", "<Left>", buf = buf, desc = "Move Left" }

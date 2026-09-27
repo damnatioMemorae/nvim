@@ -77,9 +77,20 @@ end
 
 ---- POPUP ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local _hover           = lsp.buf.hover
-local _signature_help  = lsp.buf.signature_help
-local _open_float      = diag.open_float
+local orig_hover       = lsp.buf.hover
+local orig_signature   = lsp.buf.signature_help
+local orig_open_float  = diag.open_float
+local signature        = { ---@diagnostic disable-line: unused-local
+        anchor_bias = "above",
+        border      = Border.Default.Normal,
+        title       = "",
+        title_pos   = "left",
+        relative    = "cursor",
+        height      = 1,
+        wrap        = true,
+        max_height  = math.floor(o.lines * 0.7),
+        max_width   = math.floor(o.columns * 0.6),
+}
 local hover            = {
         anchor_bias = "above",
         border      = Border.Default.Normal,
@@ -99,68 +110,38 @@ local float            = {
         severity_sort = true,
         source        = true,
 }
-lsp.buf.hover          = T(_hover, hover)
-lsp.buf.signature_help = T(_signature_help, hover)
-diag.open_float        = T(_open_float, float)
+lsp.buf.hover          = T(orig_hover, hover)
+lsp.buf.signature_help = T(orig_signature, hover)
+diag.open_float        = T(orig_open_float, float)
 
 ---- FUNCITONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local timer = uv.new_timer()
+local CursorHold      = auq "CursorHold"
+local CursorMoved     = auq "CursorMoved"
+local CompleteChanged = auq "CompleteChanged"
+local CursorHoldMoved = auq { "CursorHold", "CursorMoved" }
 
-local _lsp_augroup            = L(augroup, "LSP", { clear = true })
-local _hint_augroup           = L(augroup, "LSP inlay hints", { clear = false })
-local _doc_augroup            = L(augroup, "LSP document highlight", { clear = true })
-local _col_augroup            = L(augroup, "LSP document color", { clear = true })
-local _comp_augroup           = L(augroup, "LSP completion", { clear = true })
-local _compdoc_augroup        = L(augroup, "LSP completion doc", { clear = true })
-local _detatch_augroup        = L(augroup, "LSP detatch", { clear = true })
-local _auto_hover_augroup     = L(augroup, "LSP auto hover", { clear = true })
-local _on_type_format_augroup = L(augroup, "LSP detatch", { clear = true })
+local lsp_augroup            = L(augroup, "LSP", { clear = true })
+local hint_augroup           = L(augroup, "LSP inlay hints", { clear = false })
+local doc_augroup            = L(augroup, "LSP document highlight", { clear = true })
+local col_augroup            = L(augroup, "LSP document color", { clear = true })
+local comp_augroup           = L(augroup, "LSP completion", { clear = true })
+local compdoc_augroup        = L(augroup, "LSP completion doc", { clear = true }) ---@diagnostic disable-line: unused-local
+local detatch_augroup        = L(augroup, "LSP detatch", { clear = true }) ---@diagnostic disable-line: unused-local
+local auto_hover_augroup     = L(augroup, "LSP auto hover", { clear = true }) ---@diagnostic disable-line: unused-local
+local on_type_format_augroup = L(augroup, "LSP detatch", { clear = true })
 
-local function autoHover()
-        auq "CursorHold" {
-                desc     = "User: Show LSP hover doc automatically",
-                group    = _auto_hover_augroup(),
-                pattern  = "*",
-                callback = function()
-                        if not g.autoHover then return end
-                        local bufnr              = api.nvim_get_current_buf()
-                        local clients            = lsp.get_clients { bufnr = bufnr }
-                        local has_hover_provider = false
-                        for _, client in ipairs(clients) do
-                                if client and client.server_capabilities and client.server_capabilities.hoverProvider then
-                                        has_hover_provider = true
-                                        break
-                                end
-                        end
-                        if not has_hover_provider then return end
-                        local handler = function(err, result, _, _)
-                                if err or not result or not result.contents then return end
-                                local lines = lsp.util.convert_input_to_markdown_lines(result.contents)
-                                if vim.tbl_isempty(lines) then return end
-                                lsp.util.open_floating_preview(lines, "markdown", {
-                                        anchor_bias = "above",
-                                        border      = Border.Default.Normal,
-                                        title       = "",
-                                        title_pos   = "left",
-                                        relative    = "cursor",
-                                        wrap        = true,
-                                        max_height  = math.floor(o.lines * 0.7),
-                                        max_width   = math.floor(o.columns * 0.6),
-                                })
-                        end
-                        local params = lsp.util.make_position_params(0, "utf-32")
-                        lsp.buf_request(bufnr, "textDocument/hover", params, handler)
-                end,
-        }
-end
-
+---@param client vim.lsp.Client
+---@param _group string
+---@param bufnr integer
+---@param debounce integer
 local function compDoc(client, _group, bufnr, debounce) ---@diagnostic disable-line: unused-local
+        local timer = uv.new_timer()
         if not timer then vim.notify("Cannot create timer", levels.ERROR) end
-        auq "CompleteChanged" {
+        CompleteChanged {
                 desc     = "LSP completion documentation",
                 buffer   = bufnr,
-                group    = _comp_augroup(),
+                group    = comp_augroup(),
                 callback = function()
                         ---@cast timer uv.uv_timer_t
                         timer:stop()
@@ -197,8 +178,41 @@ local function compDoc(client, _group, bufnr, debounce) ---@diagnostic disable-l
         }
 end
 
----@param client vim.lsp.Client
----@param buf (`number`) [<abuf>]
+---@alias LspHandler fun(client: vim.lsp.Client, buf: number)
+---@type LspHandler
+local function autoHover(client, buf)
+        CursorHold {
+                desc     = "User: Show LSP hover doc automatically",
+                group    = auto_hover_augroup(),
+                pattern  = "*",
+                callback = function()
+                        if not g.autoHover then return end
+                        local has_hover_provider = false
+                        if g.inlayHints and client:supports_method "textDocument/hover" then
+                                has_hover_provider = true
+                        end
+                        if not has_hover_provider then return end
+                        local params = lsp.util.make_position_params(0, "utf-32")
+                        client:request("textDocument/hover", params, function(err, result, _, _)
+                                               if err or not result or not result.contents then return end
+                                               local lines = lsp.util.convert_input_to_markdown_lines(result.contents)
+                                               if vim.tbl_isempty(lines) then return end
+                                               lsp.util.open_floating_preview(lines, "markdown", {
+                                                       anchor_bias = "above",
+                                                       border      = Border.Default.Normal,
+                                                       title       = "",
+                                                       title_pos   = "left",
+                                                       relative    = "cursor",
+                                                       wrap        = true,
+                                                       max_height  = math.floor(o.lines * 0.7),
+                                                       max_width   = math.floor(o.columns * 0.6),
+                                               })
+                                       end, buf)
+                end,
+        }
+end
+
+---@type LspHandler
 local function completion(client, buf)
         local lsp_abbr_hl = {
                 Enum       = "@enum",
@@ -244,26 +258,24 @@ local function completion(client, buf)
         end
 end
 
----@param client vim.lsp.Client
----@param buf (`number`) [<abuf>]
+---@type LspHandler
 local function inlayHints(client, buf)
         if fn.has "nvim-0.10" == 1 and g.inlayHints and client:supports_method "textDocument/inlayHint" then
-                auq { "CursorHold", "CursorMoved" } {
-                        desc     = "LSP inlay hints",
-                        group    = _hint_augroup(),
+                CursorHoldMoved {
+                        desc     = "User: LSP inlay hints",
+                        group    = hint_augroup(),
                         buffer   = buf,
                         callback = function() lsp.inlay_hint.enable(false) end,
                 }
         end
 end
 
----@param client vim.lsp.Client
----@param buf (`number`) [<abuf>]
+---@type LspHandler
 local function documentColor(client, buf)
         if fn.has "nvim-0.12" == 1 and client:supports_method "textDocument/documentColor" then
-                auq { "CursorHold", "CursorMoved" } {
-                        desc     = "LSP document color",
-                        group    = _col_augroup(),
+                CursorHoldMoved {
+                        desc     = "User: LSP document color",
+                        group    = col_augroup(),
                         buffer   = buf,
                         -- callback = function() lsp.document_color.enable(true, nil, { style = "background" }) end,
                         callback = function() lsp.document_color.enable(false) end,
@@ -271,16 +283,15 @@ local function documentColor(client, buf)
         end
 end
 
----@param client vim.lsp.Client
----@param buf (`number`) [<abuf>]
+---@type LspHandler
 local function documentHighlight(client, buf)
         if fn.mode() ~= "i" and fn.has "nvim-0.11" == 1 and client:supports_method("textDocument/documentHighlight", 0) then
-                auq "CursorMoved" {
-                        desc     = "LSP Highlight symbol under cursor",
-                        group    = _doc_augroup(),
+                CursorMoved {
+                        desc     = "User: LSP Highlight symbol under cursor",
+                        group    = doc_augroup(),
                         buffer   = buf,
                         callback = function()
-                                ---@cast timer uv.uv_timer_t
+                                local timer = uv.new_timer() ---@cast timer uv.uv_timer_t
                                 timer:start(400, 0, vim.schedule_wrap(function()
                                         local row, col  = unpack(api.nvim_win_get_cursor(0))
                                         local node      = ts.get_node { pos = { row - 1, col } }
@@ -300,13 +311,12 @@ local function documentHighlight(client, buf)
         end
 end
 
----@param client vim.lsp.Client
----@param buf (`number`) [<abuf>]
+---@type LspHandler
 local function onTypeFormat(client, buf) ---@diagnostic disable-line: unused-local
         if fn.has "nvim-0.11" == 1 and client:supports_method("textDocument/documentHighlight", 0) then
-                auq "CursorMoved" {
-                        desc     = "LSP format while typing",
-                        group    = _on_type_format_augroup(),
+                CursorMoved {
+                        desc     = "User: LSP format while typing",
+                        group    = on_type_format_augroup(),
                         buffer   = buf,
                         callback = function() lsp.on_type_formatting.enable(true, { lient_id = client }) end,
                 }
@@ -332,7 +342,7 @@ local opts  = {
 
 auq "LspAttach" {
         desc     = "LSP stuff",
-        group    = _lsp_augroup(),
+        group    = lsp_augroup(),
         callback = function(ctx)
                 local client = L(function() return assert(lsp.get_client_by_id(ctx.data.client_id)) end)
                 iter(opts):each(function(func, enabled) if enabled then funcs[func](client(), ctx.buf) end end)
@@ -344,7 +354,7 @@ auq "LspAttach" {
 local jump = function(_) return function() diag.jump { count = _, float = false } end end
 local line = function()
         diag.config { virtual_lines = { current_line = true }, virtual_text = false }
-        auq "CursorMoved" {
+        CursorMoved {
                 group    = augroup("line-diagnostics", { clear = true }),
                 callback = function()
                         diag.config { virtual_lines = false, virtual_text = false }

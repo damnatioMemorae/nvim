@@ -25,9 +25,8 @@ end
 local function update(bufnr, lnum)
         if not api.nvim_buf_is_valid(bufnr) then return end
         clear(bufnr)
-
-        local line   = api.nvim_buf_get_lines(bufnr, lnum - 1, lnum, false)[1] or ""
-        local params = {
+        local line    = api.nvim_buf_get_lines(bufnr, lnum - 1, lnum, false)[1] or ""
+        local params  = {
                 textDocument = lsp.util.make_text_document_params(),
                 context      = { diagnostics = diag.get(bufnr, { lnum = lnum - 1 }) },
                 range        = {
@@ -35,19 +34,15 @@ local function update(bufnr, lnum)
                         ["end"] = { line = lnum - 1, character = #line },
                 },
         }
-
         local clients = vim.lsp.get_clients { bufnr = 0 }
-
         for _, client in ipairs(clients) do
                 if client:supports_method "textDocument/codeAction" then
                         lsp.buf_request_all(bufnr, "textDocument/codeAction", params, function(responses)
                                 vim.schedule(function()
                                         if not api.nvim_buf_is_valid(bufnr) then return end
                                         if bufnr ~= api.nvim_get_current_buf() then return end
-
                                         local current_lnum = api.nvim_win_get_cursor(0)[1]
                                         if current_lnum ~= lnum then return end
-
                                         for _, response in pairs(responses) do
                                                 if response.result and #response.result > 0 then
                                                         fn.sign_place(0, "CodeAction", "CodeAction", bufnr,
