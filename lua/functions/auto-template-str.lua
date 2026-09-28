@@ -5,7 +5,8 @@ local ts     = vim.treesitter
 local api    = vim.api
 local levels = vim.log.levels
 
-local T = require "utils.functional".matching.thunk
+local T  = require "utils.functional".matching.thunk
+local TT = function(a) return function(b) return T(b)(a) end end
 
 ---@param msg string
 local function warn(msg) vim.notify(msg, levels.WARN) end
@@ -41,9 +42,9 @@ local FiletypeFuncs = {}
 function FiletypeFuncs.lua(node)
         local transformer = function(nodeText) return "(" .. nodeText .. "):format()" end
         local node_type   = match(node.type()) {
-                string                               = T(node),
-                escape_sequence                      = T(node.parent():parent()),
-                [node.type():find "^string_content"] = T(node:parent()),
+                string                               = TT(node),
+                escape_sequence                      = TT(node.parent():parent()),
+                [node.type():find "^string_content"] = TT(node:parent()),
         }
         updateNode(node_type, "%s", transformer, "nodeEnd", 12)
 end
@@ -52,9 +53,9 @@ end
 function FiletypeFuncs.python(node)
         local transformer = function(nodeText) return "f" .. nodeText end
         local node_type   = match(node.type()) {
-                string                        = T(node),
-                escape_sequence               = T(node.parent():parent()),
-                [node.type():find "^string_"] = T(node:parent()),
+                string                        = TT(node),
+                escape_sequence               = TT(node.parent():parent()),
+                [node.type():find "^string_"] = TT(node:parent()),
         }
         updateNode(node_type, "{}", transformer, nil, 2)
 end
@@ -63,8 +64,8 @@ end
 function FiletypeFuncs.javascript(node)
         local transformer = function(nodeText) return "`" .. nodeText:sub(2, -2) .. "`" end
         local node_type   = match(node.type()) {
-                [{ "string", "template_string" }]          = T(node),
-                [{ "string_fragment", "escape_sequence" }] = T(node:parent()),
+                [{ "string", "template_string" }]          = TT(node),
+                [{ "string_fragment", "escape_sequence" }] = TT(node:parent()),
         }
         updateNode(node_type, "${}", transformer, nil, 2)
 end
@@ -75,8 +76,8 @@ FiletypeFuncs.typescript = FiletypeFuncs.javascript
 function FiletypeFuncs.swift(node)
         local transformer = function(nodeText) return nodeText end
         local node_type   = match(node.type()) {
-                line_srt_text       = T(node),
-                line_string_literal = T(node),
+                line_srt_text       = TT(node),
+                line_string_literal = TT(node),
         }
         updateNode(node_type, "\\()", transformer, nil, 2)
 end

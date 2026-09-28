@@ -1,19 +1,18 @@
-local g       = vim.g
-local v       = vim.v
-local o       = vim.o
-local bo      = vim.bo
-local fn      = vim.fn
-local fs      = vim.fs
-local ts      = vim.treesitter
-local uv      = vim.uv
-local wo      = vim.wo
-local api     = vim.api
-local cmd     = vim.cmd
-local lsp     = vim.lsp
-local diag    = vim.diagnostic
-local iter    = vim.iter
-local levels  = vim.log.levels
-local augroup = api.nvim_create_augroup
+local g      = vim.g
+local v      = vim.v
+local o      = vim.o
+local bo     = vim.bo
+local fn     = vim.fn
+local fs     = vim.fs
+local ts     = vim.treesitter
+local uv     = vim.uv
+local wo     = vim.wo
+local api    = vim.api
+local cmd    = vim.cmd
+local lsp    = vim.lsp
+local diag   = vim.diagnostic
+local iter   = vim.iter
+local levels = vim.log.levels
 
 local nano = require "functions.nano-plugins"
 local L    = require "utils.functional".matching.eval
@@ -110,9 +109,9 @@ local float            = {
         severity_sort = true,
         source        = true,
 }
-lsp.buf.hover          = T(orig_hover, hover)
-lsp.buf.signature_help = T(orig_signature, hover)
-diag.open_float        = T(orig_open_float, float)
+lsp.buf.hover          = T(orig_hover)(hover)
+lsp.buf.signature_help = T(orig_signature)(hover)
+diag.open_float        = T(orig_open_float)(float)
 
 ---- FUNCITONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -121,15 +120,16 @@ local CursorMoved     = auq "CursorMoved"
 local CompleteChanged = auq "CompleteChanged"
 local CursorHoldMoved = auq { "CursorHold", "CursorMoved" }
 
-local lsp_augroup            = L(augroup, "LSP", { clear = true })
-local hint_augroup           = L(augroup, "LSP inlay hints", { clear = false })
-local doc_augroup            = L(augroup, "LSP document highlight", { clear = true })
-local col_augroup            = L(augroup, "LSP document color", { clear = true })
-local comp_augroup           = L(augroup, "LSP completion", { clear = true })
-local compdoc_augroup        = L(augroup, "LSP completion doc", { clear = true }) ---@diagnostic disable-line: unused-local
-local detatch_augroup        = L(augroup, "LSP detatch", { clear = true }) ---@diagnostic disable-line: unused-local
-local auto_hover_augroup     = L(augroup, "LSP auto hover", { clear = true }) ---@diagnostic disable-line: unused-local
-local on_type_format_augroup = L(augroup, "LSP detatch", { clear = true })
+local augroup                = T(api.nvim_create_augroup)
+local lsp_augroup            = augroup("LSP", { clear = true })
+local hint_augroup           = augroup("LSP inlay hints", { clear = false })
+local doc_augroup            = augroup("LSP document highlight", { clear = true })
+local col_augroup            = augroup("LSP document color", { clear = true })
+local comp_augroup           = augroup("LSP completion", { clear = true })
+local compdoc_augroup        = augroup("LSP completion doc", { clear = true }) ---@diagnostic disable-line: unused-local
+local detatch_augroup        = augroup("LSP detatch", { clear = true }) ---@diagnostic disable-line: unused-local
+local auto_hover_augroup     = augroup("LSP auto hover", { clear = true }) ---@diagnostic disable-line: unused-local
+local on_type_format_augroup = augroup("LSP detatch", { clear = true })
 
 ---@param client vim.lsp.Client
 ---@param _group string

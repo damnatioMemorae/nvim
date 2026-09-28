@@ -70,9 +70,9 @@ end
 ---@return any
 local function winCall(winid, f)
         return match(winid) {
-                [api.nvim_get_current_win()] = T(f),
-                [0]                          = T(f),
-                _                            = T(api.nvim_win_call, winid, f),
+                [api.nvim_get_current_win()] = T(f)(),
+                [0]                          = T(f)(),
+                _                            = T(api.nvim_win_call)(winid, f),
         }
 end
 

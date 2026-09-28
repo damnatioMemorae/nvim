@@ -42,27 +42,28 @@ local function getLines(ttt)
         return lines
 end
 local function shortPath(path)
-        local sep       = string.sub(package.config, 1, 1)
-        local as_raw    = { "nvim$" }
-        local fmod      = curry(fn.fnamemodify, 2)(path)
-        local name      = match(fmod ":.") {
-                [p.self] = T(fmod, ":~"),
-                _        = T(),
+        local sep         = string.sub(package.config, 1, 1)
+        local as_raw      = { "nvim$" }
+        local fmod        = curry(fn.fnamemodify, 2)(path)
+        local name        = match(fmod ":.") {
+                [p.self] = T(fmod) ":~",
+                _        = T()(),
         }
-        local is_raw    = function(str)
+        local is_raw      = function(str)
                 for _, pattern in ipairs(as_raw) do
                         if string.match(str, pattern) then return true end
                 end
                 return false
         end
-        local parts     = vim.split(name, sep, { trimempty = true })
-        local shortened = iter(parts)
+        local parts       = vim.split(name, sep, { trimempty = true })
+        local strcharpart = T(fn.strcharpart)
+        local shortened   = iter(parts)
             :enumerate()
             :map(function(i, part)
                     return guard {
                             is_raw(part) or i == 1 or i == #parts, T(part),
-                            string.match(part, "^%."), T(fn.strcharpart, part, 0, 2),
-                            T(fn.strcharpart, part, 0, 1) }
+                            string.match(part, "^%."), strcharpart(part, 0, 2),
+                            strcharpart(part, 0, 1) }
             end)
             :totable()
         return table.concat(shortened, sep)
@@ -80,8 +81,8 @@ end
 o.quickfixtextfunc = function(info)
         local what = { id = info.id, items = 1, qfbufnr = 1 }
         local list = match(info.quickfix) {
-                [1] = T(fn.getqflist, what),
-                _   = T(fn.getloclist, info.winid, what),
+                [1] = T(fn.getqflist)(what),
+                _   = T(fn.getloclist)(info.winid, what),
         }
         local prep = function(_)
                 local hl      = type_hilights[_.type]
@@ -89,11 +90,11 @@ o.quickfixtextfunc = function(info)
                 local text    = _.text:gsub("^%s+", "")
                 local lnum    = _.lnum > 0 and _.lnum .. ":" or ""
                 local prefix  = _.type ~= "" and _.type .. ":" or ""
-                local current = api.nvim_get_current_buf
+                local current = api.nvim_get_current_buf()
                 local bufname = fn.bufname(_.bufnr)
                 local fname   = _.lnum > 0 and match(_.bufnr) {
-                        [current()] = { "[" .. shortPath(bufname) .. "]:", "Special" },
-                        _           = { shortPath(bufname) .. ":", type_hilights[_.type] or "QfFilename" },
+                        [current] = { "[" .. shortPath(bufname) .. "]:", "Special" },
+                        _         = { shortPath(bufname) .. ":", type_hilights[_.type] or "QfFilename" },
                 } or nil
                 return {
                         { prefix, hl },

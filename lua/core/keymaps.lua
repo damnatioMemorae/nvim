@@ -263,15 +263,15 @@ kq -- CMD EDIT
 do -- CMD SPLIT
         local function splti(mode)
                 return function()
-                        local command   = L(fn.getcmdline)
-                        local shell_cmd = command():match "^!%s*(.*)"
+                        local command   = L(fn.getcmdline)()
+                        local shell_cmd = command:match "^!%s*(.*)"
                         if shell_cmd then
-                                command = L(string.format, "%s terminal %s", mode, shell_cmd)
+                                command = L(string.format)("%s terminal %s", mode, shell_cmd)
                         end
-                        if not command():match("^%s*" .. vim.pesc(mode) .. "%s+") then
-                                command = L(string.format, "%s %s", mode, command())
+                        if not command:match("^%s*" .. vim.pesc(mode) .. "%s+") then
+                                command = L(string.format)("%s %s", mode, command)
                         end
-                        return "<C-\\>e" .. fn.string(command()) .. "<CR><CR>"
+                        return "<C-\\>e" .. fn.string(command) .. "<CR><CR>"
                 end
         end
 

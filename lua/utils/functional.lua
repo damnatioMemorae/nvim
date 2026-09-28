@@ -58,27 +58,29 @@ end
 ---- PATTERN MATCHING ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param f function|any
----@param ... any
-local function eval(f, ...)
+local function eval(f)
         if type(f) ~= "function" then return function() return f end end
-        local args = { ... }
-        local res
-        return function()
+        return function(...)
+                local res
+                local args = { ... }
                 if res == nil then res = { f(unpack(args)) } end
                 return unpack(res)
         end
 end
 
 ---@param f function|any
----@param ... any
-local function thunk(f, ...)
+---@return fun(...: any): any
+local function thunk(f)
         if type(f) ~= "function" then return function() return f end end
-        local args = { ... }
-        return function() return f(unpack(args)) end
+        return function(...)
+                local args = { ... }
+                return function() return f(unpack(args)) end
+        end
 end
 
 ---@param val any
 ---@param pat any
+---@return any
 local function matches(val, pat)
         if type(pat) == "function" then return val == pat(val) end
         if type(pat) == "table" then
@@ -90,8 +92,9 @@ local function matches(val, pat)
         return val == pat
 end
 
+---@type fun(act: function, val: any): any
 ---@param act function
----@param val any
+---@return any
 local function execute(act, val)
         if type(act) == "function" then return act(val) end
         return act
@@ -145,7 +148,8 @@ end
 
 ---- LISTS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
----@type fun(t1: table): fun(t2: table): table
+---@param dst table
+---@return fun(src: table): table
 local function extl(dst)
         return function(src)
                 for i = 1, #src do table.insert(dst, src[i]) end
@@ -242,6 +246,8 @@ M.combinators  = {
         end,
 }
 M.predicates   = {
+        allof = function() end,
+        same  = function() end,
         gt    = function(x) return function(_) return _ > x and _ end end, ---@param x number
         lt    = function(x) return function(_) return _ < x and _ end end, ---@param x number
         eq    = function(x) return function(_) return _ == x and _ end end, ---@param x number
@@ -263,12 +269,9 @@ M.predicates   = {
 }
 M.matching     = {
         eval  = eval,
-        thunk = thunk,
         match = match,
+        thunk = thunk,
 }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 setmetatable(M, {
         __call = function(self)
                 for _, group in pairs(self) do

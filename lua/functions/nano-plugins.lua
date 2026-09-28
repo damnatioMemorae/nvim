@@ -42,8 +42,8 @@ end
 local function playRecording(reg)
         return function()
                 match(fn.getreg(reg)) {
-                        [""] = T(vim.notify, "There is no recording.", levels.WARN, { title = "Recording" }),
-                        _    = T(cmd.normal, { "@" .. reg, bang = true }),
+                        [""] = T(vim.notify)("There is no recording.", levels.WARN, { title = "Recording" }),
+                        _    = T(cmd)("normal! @" .. reg),
                 }
         end
 end
@@ -108,10 +108,11 @@ local function camelSnakeLspRename()
         local level         = levels.WARN
         local msg           = "Neither snake_case nor camelCase: " .. cword
         local title         = "LSP Rename"
+        local rename        = T(lsp.buf.rename)
         guard {
-                cword:find(snake_pattern), T(lsp.buf.rename, camel_cased),
-                cword:find(camel_pattern), T(lsp.buf.rename, snake_cased),
-                T(vim.notify, msg, level, { title = title }),
+                cword:find(snake_pattern), rename(camel_cased),
+                cword:find(camel_pattern), rename(snake_cased),
+                T(vim.notify)(msg, level, { title = title }),
         }
 end
 
@@ -121,13 +122,13 @@ local function smartDuplicate()
         local row, col   = unpack(api.nvim_win_get_cursor(0))
         local line       = api.nvim_get_current_line()
         local target_col = ("---@param"):find "%-%-%-@%w+ " or line:find "[:=] " or col
-        local gsub       = function(...) return line:gsub(...) end
+        local gsub       = T(function(...) return line:gsub(...) end)
         local com        = match(bo.filetype) {
-                javascript = T(gsub, "^(%s*)if(.+{)$", "%1} else if%2"),
-                python     = T(gsub, "^(%s*)if( .*:)$", "%1elif%2"),
-                lua        = T(gsub, "^(%s*)if( .* then)$", "%1elseif%2"),
-                zsh        = T(gsub, "^(%s*)if( .* then)$", "%1elif%2"),
-                css        = T(gsub, "(%a+):", {
+                javascript = gsub("^(%s*)if(.+{)$", "%1} else if%2"),
+                python     = gsub("^(%s*)if( .*:)$", "%1elif%2"),
+                lua        = gsub("^(%s*)if( .* then)$", "%1elseif%2"),
+                zsh        = gsub("^(%s*)if( .* then)$", "%1elif%2"),
+                css        = gsub("(%a+):", {
                         top    = "bottom:",
                         bottom = "top:",
                         right  = "left:",
@@ -137,10 +138,10 @@ local function smartDuplicate()
                         width  = "height:",
                         height = "width:",
                 }),
-                markdown   = T(gsub, "^(%s*)(%d+)%. ", function(indent, num)
+                markdown   = gsub("^(%s*)(%d+)%. ", function(indent, num)
                         return indent .. tonumber(num) + 1 .. ". "
                 end),
-                _          = T(gsub, "^(%s*)(%d+)%. ", function(indent, num)
+                _          = gsub("^(%s*)(%d+)%. ", function(indent, num)
                         return indent .. tonumber(num) + 1 .. ". "
                 end),
         }
@@ -232,7 +233,7 @@ end
 local function teleSend(mode)
         local content = match(mode) {
                 text = makeText,
-                file = T(fn.expand, "%:p"),
+                file = T(fn.expand) "%:p",
         }
         return function(_) return send(mode, _ or content) end
 end

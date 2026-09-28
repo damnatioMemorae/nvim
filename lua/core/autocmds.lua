@@ -124,7 +124,7 @@ do -- VIRTUAL EDIT & MODES
                         }
                         match(new) {
                                 i = function() pos = get(0) end,
-                                n = T(pcall, set, 0, pos),
+                                n = T(pcall)(set, 0, pos),
                         }
                         opt.virtualedit = match(fn.mode()) {
                                 [{ "i" }]        = "block",
@@ -226,9 +226,10 @@ auq "FocusGained" {
                             return acc
                     end)
                 if #closed == 0 then return end
+                local notify = T(vim.notify)
                 match(#closed) {
-                        [1] = T(vim.notify, closed[1], nil, { title = "Buffer closed" }),
-                        _   = T(vim.notify("- " .. table.concat(closed, "\n- "), nil, { title = "Buffers closed" })),
+                        [1] = notify(closed[1], nil, { title = "Buffer closed" }),
+                        _   = notify("- " .. table.concat(closed, "\n- "), nil, { title = "Buffers closed" }),
                 }
                 vim.schedule(function()
                         if api.nvim_buf_get_name(0) ~= "" then return end
