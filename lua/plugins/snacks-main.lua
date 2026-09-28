@@ -39,8 +39,8 @@ local picker = {
         formats    = { file = { filename_only = true } },
         layout     = { preset = "dropdown" },
         win        = {
-                preview = { ["<C-p>"] = { "toggle_preview", mode = { "i", "n" } } },
-                list    = { ["<C-p>"] = { "toggle_preview", mode = { "i", "n" } } },
+                preview = { ["<M-p>"] = { "toggle_preview", mode = { "i", "n" } } },
+                list    = { ["<M-p>"] = { "toggle_preview", mode = { "i", "n" } } },
                 input   = {
                         keys = {
                                 ["<a-s>"] = { "flash", mode = { "n", "i" } },
@@ -52,7 +52,7 @@ local picker = {
                                 ["K"]     = { "preview_scroll_up", mode = { "i", "n" } },
                                 ["H"]     = { "preview_scroll_left", mode = { "i", "n" } },
                                 ["L"]     = { "preview_scroll_right", mode = { "i", "n" } },
-                                ["<C-p>"] = { "toggle_preview", mode = { "i", "n" } },
+                                ["<M-p>"] = { "toggle_preview", mode = { "i", "n" } },
                         },
                 },
         },

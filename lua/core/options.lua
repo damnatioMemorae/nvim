@@ -96,7 +96,7 @@ optq -- O
     { "list", true }
     { "mouse", "a" }
     { "mousemoveevent", true }
-    { "shell", "zsh" }
+    { "shell", "fish" }
     { "termsync", false }
     { "timeoutlen", 500 }
     { "undofile", true }

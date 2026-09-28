@@ -88,8 +88,8 @@ local signature        = { ---@diagnostic disable-line: unused-local
         relative    = "cursor",
         height      = 1,
         wrap        = true,
-        max_height  = math.floor(o.lines * 0.7),
-        max_width   = math.floor(o.columns * 0.6),
+        max_height  = math.floor(o.lines * 0.5),
+        max_width   = math.floor(o.columns * 0.5),
 }
 local hover            = {
         anchor_bias = "above",
@@ -98,8 +98,8 @@ local hover            = {
         title_pos   = "left",
         relative    = "cursor",
         wrap        = true,
-        max_height  = math.floor(o.lines * 0.7),
-        max_width   = math.floor(o.columns * 0.6),
+        max_height  = math.floor(o.lines * 0.5),
+        max_width   = math.floor(o.columns * 0.5),
 }
 local float            = {
         anchor_bias   = "below",
