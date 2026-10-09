@@ -10,9 +10,8 @@ local env = vim.env
 
 require "snacks"
 
-linq
-"SnacksPicker"
-    { "", "Normal" }
+hlq "SnacksPicker"
+{ "", "Normal" }
     { "Col", "SnacksPickerRow" }
     { "Dir", "Comment" }
     { "Border", "Border" }
@@ -229,7 +228,7 @@ return {
                 profiler  = {
                         autocmds = true,
                         startup  = { event = "CmdlineLeave" },
-                        globals  = { "kq", "auq", "req", "linq", "_linq", "match" },
+                        globals  = {},
                 },
                 win       = {
                         border = Border.Default.Normal,

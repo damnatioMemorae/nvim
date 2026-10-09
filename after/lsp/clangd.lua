@@ -4,9 +4,11 @@ local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
 
+local T = require "utils.luq".applicators.thunk
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local function ourceHeader(bufnr, client)
+local function sourceHeader(bufnr, client)
         local method_name = "textDocument/switchSourceHeader"
         ---@diagnostic disable-next-line:param-type-mismatch
         if not client or not client:supports_method(method_name) then
@@ -180,11 +182,8 @@ return {
                 end
         end,
         on_attach       = function(client, buf)
-                local comm = api.nvim_buf_create_user_command
-                comm(buf, "ClangdSwitchSourceHeader", function() ourceHeader(buf, client) end,
-                     { desc = "Switch source/header" })
-                comm(buf, "ClangdSymbolInfo", function() symbolInfo(buf, client) end,
-                     { desc = "Show symbol info" })
+                bcmq(buf) "ClangdSourceHeader" (T(sourceHeader)(buf, client)) { desc = "Switch source/header" }
+                bcmq(buf) "ClangdSymbolInfo" (T(symbolInfo)(buf, client)) { desc = "Show symbol info" }
                 semanticTokens()
         end,
 }

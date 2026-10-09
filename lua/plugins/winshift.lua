@@ -1,6 +1,5 @@
-linq
-"Winshift"
-    { "Normal", "NormalFloat" }
+hlq "Winshift"
+{ "Normal", "NormalFloat" }
     { "FoldColumn", "NormalFloat" }
     { "SignColumn", "NormalFloat" }
     { "LineNr", "LineNr" }

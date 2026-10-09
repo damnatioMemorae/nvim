@@ -10,7 +10,7 @@ local function makeIcon(provider)
         return function(type)
                 return function(category)
                         local mod = isLoaded(provider) and require(provider) or nil
-                        return mod and match(provider) {
+                        return mod and case(provider) {
                                 ["real-icons"]        = function(_)
                                         local i = mod.segment(category, type)
                                         return { i.text, i.hl }

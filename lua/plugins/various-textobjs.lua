@@ -26,15 +26,15 @@ return {
                 { "av",       to "value" "outer",                  mode = xo,  desc = "outer value" },
                 { "ik",       to "key" "inner",                    mode = xo,  desc = "inner key" },
                 { "ak",       to "key" "outer",                    mode = xo,  desc = "outer key" },
-                { "n",        to "nearEoL" (),                     mode = xo,  desc = "near EoL" },
+                { "n",        to "nearEoL" "",                     mode = xo,  desc = "near EoL" },
                 { "iQ",       to "doubleSquareBrackets" "inner",   mode = xo,  desc = "inner doubleSquareBrackets" },
                 { "aQ",       to "doubleSquareBrackets" "outer",   mode = xo,  desc = "outer doubleSquareBrackets" },
-                { "rp",       to "restOfParagraph" (),             mode = "o", desc = "rest of paragraph" },
-                { "ri",       to "restOfIndentation" (),           mode = "o", desc = "rest of indentation" },
+                { "rp",       to "restOfParagraph" "",             mode = "o", desc = "rest of paragraph" },
+                { "ri",       to "restOfIndentation" "",           mode = "o", desc = "rest of indentation" },
                 { "rg",       "G",                                 mode = "o", desc = "rest of buffer" },
-                { "L",        to "url" (),                         mode = "o", desc = "URL" },
+                { "L",        to "url" "",                         mode = "o", desc = "URL" },
                 { "#",        to "cssColor" "outer",               mode = xo,  desc = "outer color" },
-                { ".",        to "emoji" (),                       mode = xo,  desc = "outer color" },
+                { ".",        to "emoji" "",                       mode = xo,  desc = "outer color" },
                 { "ii",       to "indentation" ("inner", "inner"), mode = xo,  desc = "inner indent" },
                 { "ai",       to "indentation" ("outer", "outer"), mode = xo,  desc = "outer indent" },
                 { "aj",       to "indentation" ("outer", "inner"), mode = xo,  desc = "top-border indent" },
@@ -93,7 +93,7 @@ return {
                 { -- OPEN URL (FORWARD SEEKING)
                         "<LocalLeader>x",
                         function()
-                                to "url" ()
+                                to "url" ""
                                 if not fn.mode():find "v" then
                                         return cmd.normal "gx"
                                 end

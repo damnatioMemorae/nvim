@@ -5,16 +5,17 @@ local levels = vim.log.levels
 
 local xo  = { "x", "o" }
 local nxo = { "n", "x", "o" }
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function addDocstring()
         require "nvim-treesitter-textobjects.move".goto_previous_start("@function.outer", "textobjects")
-        match(bo.filetype) {
+        case(bo.filetype) {
                 lua = function()
                         local line       = api.nvim_win_get_cursor(0)[1]
                         local indent     = api.nvim_get_current_line():match "^%s*"
                         local param_line = api.nvim_get_current_line():match "function.*%((.*)%)$"
-                        if nilq(param_line) then return end
+                        if param_line == nil then return end
                         local params       = vim.split(param_line, ", ?")
                         local luadoc_lines = vim
                             .iter(params)

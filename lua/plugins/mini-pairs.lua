@@ -9,7 +9,7 @@ end
 
 return {
         "nvim-mini/mini.pairs",
-        event   = "InsertEnter",
+        event   = "BufReadPost",
         version = false,
         opts    = {
                 modes    = { insert = true, command = false, terminal = false },

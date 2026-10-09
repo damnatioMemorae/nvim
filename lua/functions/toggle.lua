@@ -11,7 +11,7 @@ local kinds = Icon.Kinds
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function notify(msg, state)
-        local args = match(state) {
+        local args = case(state) {
                 Enabled  = { msg .. "Enabled", levels.WARN },
                 Disabled = { msg .. "Disabled", levels.ERROR },
                 _        = { msg, levels.WARN },
@@ -91,7 +91,7 @@ local function toggleConcealLvl()
         vim.notify(msg .. wo.conceallevel, levels.WARN)
 end
 local function toggleListMode()
-        match(g.quickfix_mode) {
+        case(g.quickfix_mode) {
                 [{ "quickfix", "c" }] = function()
                         g.quickfix_mode = "l"
                         vim.notify("list: loclist", levels.WARN)
@@ -103,7 +103,7 @@ local function toggleListMode()
         }
 end
 local function toggleFoldMode()
-        match(g.fold_mode) {
+        case(g.fold_mode) {
                 rec = function()
                         g.fold_mode = "one"
                         vim.notify("fold: single", levels.WARN)

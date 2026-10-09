@@ -15,8 +15,8 @@ local iter   = vim.iter
 local levels = vim.log.levels
 
 local nano = require "functions.nano-plugins"
-local L    = require "utils.functional".matching.eval
-local T    = require "utils.functional".matching.thunk
+local L    = require "utils.luq".applicators.eval
+local T    = require "utils.luq".applicators.thunk
 
 ---- DIAGNOSTICS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -354,9 +354,8 @@ local line = function()
         }
 end
 
-kq
-""
-    { "<leader>k", line, desc = "Diagnostic Lines" }
+kmq
+{ "<leader>k", line, desc = "Diagnostic Lines" }
     { "<leader>ok", Toggle.autoHover, desc = "Auto Hover Toggle" }
     { "J", lsp.buf.signature_help, desc = "Signature Help" }
     { "K", lsp.buf.hover, desc = "Hover Documentation", unique = false }

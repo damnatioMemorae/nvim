@@ -33,8 +33,8 @@ local function plusPlusMinusMinus(sign)
         api.nvim_win_set_cursor(0, { row, col + diff })
 end
 
-bufq { "+", function() plusPlusMinusMinus "+" end, mode = "i", desc = "i++  i = i + 1" }
-bufq { "-", function() plusPlusMinusMinus "-" end, mode = "i", desc = "i--  i = i - 1" }
+bkmq { "+", function() plusPlusMinusMinus "+" end, mode = "i", desc = "i++  i = i + 1" }
+bkmq { "-", function() plusPlusMinusMinus "-" end, mode = "i", desc = "i--  i = i - 1" }
 
 ---- AUTO-COMMA FOR TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -53,7 +53,7 @@ auq "TextChangedI" {
 
 ---- YANK MODULE NAME ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bufq { "<leader>ym", function()
+bkmq { "<leader>ym", function()
         local abs_path = api.nvim_buf_get_name(0)
         local rel_path = abs_path:sub(#(uv.cwd()) + 2)
         local module   = rel_path:gsub("%.lua$", ""):gsub("^lua/", ""):gsub("/", "."):gsub("%.init$", "")

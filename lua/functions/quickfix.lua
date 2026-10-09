@@ -5,15 +5,14 @@ local fn        = vim.fn
 local api       = vim.api
 local cmd       = vim.cmd
 local iter      = vim.iter
-local augroup   = api.nvim_create_augroup("quickfix", { clear = true })
 g.quickfix_mode = "c"
 
-local p = require "utils.functional".predicates
-local T = require "utils.functional".matching.thunk
+local q = require "utils.luq".matching.patterns
+local T = require "utils.luq".applicators.thunk
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-linq
+hlq
 "Qf"
     { "LineNr", "String" }
     { "Match", "CurSearch" }
@@ -45,8 +44,8 @@ local function shortPath(path)
         local sep         = string.sub(package.config, 1, 1)
         local as_raw      = { "nvim$" }
         local fmod        = curry(fn.fnamemodify, 2)(path)
-        local name        = match(fmod ":.") {
-                [p.self] = T(fmod) ":~",
+        local name        = case(fmod ":.") {
+                [q.self] = T(fmod) ":~",
                 _        = T()(),
         }
         local is_raw      = function(str)
@@ -80,7 +79,7 @@ local function applyHighlights(bufnr, ttt)
 end
 o.quickfixtextfunc = function(info)
         local what = { id = info.id, items = 1, qfbufnr = 1 }
-        local list = match(info.quickfix) {
+        local list = case(info.quickfix) {
                 [1] = T(fn.getqflist)(what),
                 _   = T(fn.getloclist)(info.winid, what),
         }
@@ -92,7 +91,7 @@ o.quickfixtextfunc = function(info)
                 local prefix  = _.type ~= "" and _.type .. ":" or ""
                 local current = api.nvim_get_current_buf()
                 local bufname = fn.bufname(_.bufnr)
-                local fname   = _.lnum > 0 and match(_.bufnr) {
+                local fname   = _.lnum > 0 and case(_.bufnr) {
                         [current] = { "[" .. shortPath(bufname) .. "]:", "Special" },
                         _         = { shortPath(bufname) .. ":", type_hilights[_.type] or "QfFilename" },
                 } or nil
@@ -111,23 +110,6 @@ o.quickfixtextfunc = function(info)
         vim.schedule(function() applyHighlights(list.qfbufnr, ttt) end)
         return getLines(ttt)
 end
-
----- AUTOCMD -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-auq "QuickFixCmdPre" {
-        group    = augroup,
-        callback = function()
-                o.eventignore = "all"
-                o.lazyredraw  = true
-        end,
-}
-auq "QuickFixCmdPost" {
-        group    = augroup,
-        callback = function()
-                o.eventignore = ""
-                o.lazyredraw  = false
-        end,
-}
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -151,16 +133,16 @@ local toggle = function(key, h, w)
         local function perc(_) return function(__) return math.floor(o[_] * __ * 0.01) end end
         return function()
                 local prefix   = "silent! " .. g.quickfix_mode
-                local split    = match(key) {
-                        [p.lower] = { "", "resize " .. perc "lines" (h or 50) },
-                        [p.upper] = { "wincmd L", "vertical resize " .. perc "columns" (w or 50) },
+                local split    = case(key) {
+                        [q.lower] = { "", "resize " .. perc "lines" (h or 50) },
+                        [q.upper] = { "wincmd L", "vertical resize " .. perc "columns" (w or 50) },
                 }
-                local list_win = match(g.quickfix_mode) {
+                local list_win = case(g.quickfix_mode) {
                         c = function() return fn.getqflist { winid = true }.winid ~= 0 end,
                         l = function() return fn.getloclist(0, { winid = true }).winid ~= 0 end,
                 }
                 cmd(list_win and prefix .. "close" or prefix .. "open")
-                match(bo.buftype) {
+                case(bo.buftype) {
                         quickfix = function()
                                 cmd(split[1])
                                 cmd(split[2])
@@ -170,12 +152,11 @@ local toggle = function(key, h, w)
         end
 end
 
-bufq { "qq", jump "first", desc = "List 1st", ft = "qf" }
-bufq { "Q", jump "last", desc = "List last", ft = "qf" }
+bkmq { "qq", jump "first", desc = "List 1st", ft = "qf" }
+bkmq { "Q", jump "last", desc = "List last", ft = "qf" }
 iter { "q", "Q" }:each(function(_) keymapq { "<leader>" .. _, toggle(_, 30, 25), desc = "Toggle List" } end)
-kq
-""
-    { "qd", pcmd(g.quickfix_mode .. "expr []"), desc = "List clear" }
+kmq
+{ "qd", pcmd(g.quickfix_mode .. "expr []"), desc = "List clear" }
     { "<M-Y>", pcmd("silent " .. g.quickfix_mode .. "older"), desc = "List older" }
     { "<M-y>", pcmd("silent " .. g.quickfix_mode .. "newer"), desc = "List newer" }
     { "<M-U>", item "prev" "last", desc = "List item prev" }
@@ -186,8 +167,8 @@ kq
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 cmd "packadd cfilter"
-cmq "Filter" {} (function(opts)
+cmq "Filter" (function(opts)
         local bang = ""
         if opts.bang then bang = "!" end
         cmd(string.format(g.quickfix_mode:upper() .. "filter%s %s", bang, opts.args))
-end)
+end) {}

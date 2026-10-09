@@ -12,19 +12,19 @@ local function identifyGoDir(customArgs, onComplete)
                                 res = res .. customArgs.custom_subdir
                         end
                         onComplete(res)
-                else
-                        vim.schedule(function()
-                                vim.notify(
-                                        ("[gopls] identify " .. customArgs.envvar_id .. " dir cmd failed with code %d: %s\n%s")
-                                        :format(
-                                                output.code,
-                                                vim.inspect(cmd),
-                                                output.stderr
-                                        )
-                                )
-                        end)
-                        onComplete(nil)
+                        return
                 end
+                vim.schedule(function()
+                        vim.notify(
+                                ("[gopls] identify " .. customArgs.envvar_id .. " dir cmd failed with code %d: %s\n%s")
+                                :format(
+                                        output.code,
+                                        vim.inspect(cmd),
+                                        output.stderr
+                                )
+                        )
+                end)
+                onComplete(nil)
         end)
 end
 

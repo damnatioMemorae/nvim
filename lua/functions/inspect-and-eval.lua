@@ -9,6 +9,8 @@ local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local function bufferInfo()
         local pseudo_tilde  = "∼"
         local clients       = lsp.get_clients { bufnr = 0 }
@@ -64,7 +66,7 @@ local function nodeAtCursor()
         local start_row, start_col = node:start()
         local end_row, end_col     = node:end_()
         local ns                   = api.nvim_create_namespace "node-highlight"
-        match(start_row) {
+        case(start_row) {
                 end_row = function()
                         api.nvim_buf_add_highlight(0, ns, config.hlGroup, start_row, start_col, end_col)
                 end,
@@ -116,7 +118,7 @@ local function evalNvimLua()
                 local out   = fn.luaeval(input)
                 vim.notify(vim.inspect(out), level, opts)
         end
-        match(fn.mode()) {
+        case(fn.mode()) {
                 n = function() ui.input({ prompt = "", win = { ft = "lua" } }, eval) end,
                 _ = function()
                         cmd.normal { '"zy', bang = true }
@@ -131,7 +133,7 @@ local function runFile()
         local filepath    = api.nvim_buf_get_name(0)
         local has_shebang = api.nvim_buf_get_lines(0, 0, 1, false)[1]:find "^#!"
         if filepath:find "nvim" then
-                return match(ft) { [{ "lua", "sh" }] = cmd "source" }
+                return case(ft) { [{ "lua", "sh" }] = cmd "source" }
         end
         if not has_shebang then
                 return vim.notify("File has no shebang", levels.WARN)

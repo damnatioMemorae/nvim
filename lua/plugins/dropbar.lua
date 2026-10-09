@@ -1,6 +1,5 @@
-linq
-"Dropbar"
-    { "Hover", "Visual" }
+hlq "Dropbar"
+{ "Hover", "Visual" }
     { "FzfMatch", "Special" }
     { "CurrentContext", "Visual" }
     { "Preview", "PmenuSbar" }

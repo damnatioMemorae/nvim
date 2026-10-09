@@ -1,7 +1,6 @@
 return {
         "Mirsmog/real-icons.nvim",
         event = "BufReadPost",
-        build = ":RealIconsInstallPack material",
         opts  = {
                 pack         = "datapack",
                 packs        = {
@@ -14,7 +13,6 @@ return {
                 integrations = {
                         oil           = true,
                         fzf_lua       = false,
-                        mini_files    = true,
                         snacks_picker = true,
                 },
         },

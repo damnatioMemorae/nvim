@@ -6,6 +6,8 @@ local ts   = vim.treesitter
 local error_query = ts.query.parse("query", "[(ERROR)(MISSING)] @a")
 local namespace   = api.nvim_create_namespace "treesitter.diagnostics"
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 --- @param ctx vim.api.keyset.create_autocmd.callback_args
 local function diagnose(ctx)
         if not diag.is_enabled { bufnr = ctx.buf } then return end

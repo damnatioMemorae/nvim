@@ -2,8 +2,8 @@ local cmd  = vim.cmd
 local lsp  = vim.lsp
 local iter = vim.iter
 
-local p = require "utils.functional".predicates
-local I = require "utils.functional".combinators.I
+local q  = require "utils.luq".matching.patterns
+local id = require "utils.luq".functions.id
 
 local function getActiveParamIndex(_signature)
         local line          = vim.api.nvim_get_current_line()
@@ -15,7 +15,7 @@ local function getActiveParamIndex(_signature)
         local depth = 0
         local count = 0
         for char in args:gmatch "." do
-                match(char) {
+                case(char) {
                         [{ "(", "[", "{" }] = function() depth = depth + 1 end,
                         [{ ")", "]", "}" }] = function() depth = depth - 1 end,
                         [","]               = function() if depth == 0 then count = count + 1 end end,
@@ -25,9 +25,9 @@ local function getActiveParamIndex(_signature)
 end
 
 local function getParamLabel(param, sig)
-        return match(param.label) {
-                [p.strq] = I,
-                [p.tblq] = function(_) return sig.label:sub(_[1] + 1, _[2]) end,
+        return case(param.label) {
+                [q.strq] = id,
+                [q.tblq] = function(_) return sig.label:sub(_[1] + 1, _[2]) end,
         } or ""
 end
 

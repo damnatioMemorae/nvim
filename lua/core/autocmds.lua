@@ -13,7 +13,7 @@ local opt_l   = vim.opt_local
 local iter    = vim.iter
 local augroup = vim.api.nvim_create_augroup
 
-local T = require "utils.functional".matching.thunk
+local T = require "utils.luq".applicators.thunk
 
 local general        = augroup("General Autocmds", { clear = true })
 local FileType       = auq "FileType"
@@ -30,7 +30,7 @@ FileType { -- NOFILE
         pattern  = "*",
         group    = general,
         callback = function(ctx)
-                match(bo[ctx.buf].buftype) {
+                case(bo[ctx.buf].buftype) {
                         nofile = function()
                                 opt_l.number         = false
                                 opt_l.relativenumber = false
@@ -40,13 +40,13 @@ FileType { -- NOFILE
                 }
         end,
 }
-auq "TermOpen" { -- TERMINAL
-        group    = general,
-        callback = function()
-                o.statuscolumn  = ""
-                opt_l.buflisted = false
-        end,
-}
+-- auq "TermOpen" { -- TERMINAL
+--         group    = general,
+--         callback = function()
+--                 o.statuscolumn  = ""
+--                 opt_l.buflisted = false
+--         end,
+-- }
 auq "BufEnter" { -- STOP COMMENT
         group    = general,
         callback = function() opt.formatoptions:remove { "c", "r", "o" } end,
@@ -77,6 +77,23 @@ auq "TextYankPost" { -- HIGHLIGHT ON YANK
         group    = general,
         callback = function() vim.hl.hl_op { higroup = "Visual", timeout = 150 } end,
 }
+auq { "WinEnter", "FileType" } { -- FIX BACKDROP UNDERLINE
+        desc     = "User: FIX underlines for backdrop",
+        group    = general,
+        callback = function(ctx)
+                local ft = ctx.match
+                if ctx.event == "WinEnter" or ft == "snacks_input" or ft == "DressingInput" then
+                        vim.defer_fn(function()
+                                             local change = bo.buftype == "" and "underline" or "none"
+                                             cmd.highlight("@markup.link.url gui=" .. change)
+                                             cmd.highlight("@markup.link.url.markdown_inline gui=" .. change)
+                                             cmd.highlight("@string.special.url.comment gui=" .. change)
+                                             cmd.highlight("@string.special.url.html gui=" .. change)
+                                             cmd.highlight("Underlined gui=" .. change)
+                                     end, 1)
+                end
+        end,
+}
 auq { "BufWinEnter", "FileType" } { -- BACKDROP
         desc     = "User: Add backdrop to floating windows",
         group    = general,
@@ -93,7 +110,7 @@ auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
                 local ns  = api.nvim_create_namespace "current_line_symbol"
                 api.nvim_buf_clear_namespace(buf, ns, 0, -1)
                 api.nvim_buf_set_extmark(buf, ns, cur[1] - 1, -1, {
-                        virt_text     = { { "󱞣", "Comment" } },
+                        virt_text     = { { "󰘌", "Comment" } },
                         virt_text_pos = "eol",
                 })
         end,
@@ -119,14 +136,14 @@ do -- VIRTUAL EDIT & MODES
                 callback = function(ctx)
                         local modes    = vim.split(ctx.match, ":")
                         local old, new = modes[1], modes[2]
-                        match(old) {
+                        case(old) {
                                 [{ "i", "n", "nt" }] = function() pos = get(0) end,
                         }
-                        match(new) {
+                        case(new) {
                                 i = function() pos = get(0) end,
                                 n = T(pcall)(set, 0, pos),
                         }
-                        opt.virtualedit = match(fn.mode()) {
+                        opt.virtualedit = case(fn.mode()) {
                                 [{ "i" }]        = "block",
                                 [{ "v", "V" }]   = "none",
                                 [{ "n", "\22" }] = "all",
@@ -178,7 +195,7 @@ do -- REPEAT LAST MOTION
                         end
                 end,
         }
-        kq "" { key, function()
+        kmq { key, function()
                 vim.schedule(function()
                         if last then api.nvim_feedkeys(last.keys or last.lhs, last.keys and "n" or "m", false) end
                 end)
@@ -227,7 +244,7 @@ auq "FocusGained" {
                     end)
                 if #closed == 0 then return end
                 local notify = T(vim.notify)
-                match(#closed) {
+                case(#closed) {
                         [1] = notify(closed[1], nil, { title = "Buffer closed" }),
                         _   = notify("- " .. table.concat(closed, "\n- "), nil, { title = "Buffers closed" }),
                 }

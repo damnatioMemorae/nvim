@@ -1,6 +1,5 @@
-linq
-"TinyInlineDiagnosticVirtualText"
-    { "Error", "DiagnosticVirtualTextError" }
+hlq "TinyInlineDiagnosticVirtualText"
+{ "Error", "DiagnosticVirtualTextError" }
     { "Warn", "DiagnosticVirtualTextWarn" }
     { "Info", "DiagnosticVirtualTextInfo" }
     { "Hint", "DiagnosticVirtualTextHint" }

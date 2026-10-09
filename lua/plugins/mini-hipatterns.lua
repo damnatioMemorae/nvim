@@ -1,6 +1,5 @@
-linq
-"MiniHipatterns"
-    { "Fixme", "@comment.error" }
+hlq "MiniHipatterns"
+{ "Fixme", "@comment.error" }
     { "Hack", "@comment.warning" }
     { "Todo", "@comment.todo" }
     { "Hint", "@comment.hint" }

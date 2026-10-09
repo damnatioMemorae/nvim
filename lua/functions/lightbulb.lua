@@ -4,7 +4,6 @@ local api  = vim.api
 local lsp  = vim.lsp
 local diag = vim.diagnostic
 
-local hl   = "DiagnosticHint"
 local icon = Icon.Misc.lightbulb
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -14,7 +13,7 @@ fn.sign_define("CodeAction", {
         texthl = "CodeActionSign",
 })
 
-_linq(hl) "CodeActionSign"
+hlDyn "CodeActionSign" "DiagnosticHint"
 
 local function clear(bufnr)
         if api.nvim_buf_is_valid(bufnr) then

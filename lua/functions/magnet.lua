@@ -9,8 +9,8 @@ local cmd    = vim.cmd
 local iter   = vim.iter
 local levels = vim.log.levels
 
-local p = require "utils.functional".predicates
-local I = require "utils.functional".combinators.I
+local q = require "utils.luq".matching.patterns
+local I = require "utils.luq".combinators.I
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -32,7 +32,7 @@ end
 ---@return string
 local function fmtPathForStatusbar(path)
         local current = fs.basename(api.nvim_buf_get_name(0))
-        local name    = match(fs.basename(path)) {
+        local name    = case(fs.basename(path)) {
                 [current] = function(_) return fs.basename(fs.dirname(path)) .. "/" .. _ end,
                 _         = I,
         }
@@ -109,8 +109,8 @@ end
 
 local function gotoAltFile()
         if bo.buftype ~= "" then return notify("Cannot do that in special buffer.", "warn") end
-        match(getAltBuffer() or getAltOldfile()) {
-                [p._nilq] = function(_) cmd.edit(_) end,
+        case(getAltBuffer() or getAltOldfile()) {
+                [q._nilq] = function(_) cmd.edit(_) end,
                 _         = function() notify("No alt-buffer or oldfile available.", "warn") end,
         }
 end
@@ -118,7 +118,7 @@ end
 local function gotoMostChangedFile()
         local tgt, errmsg = getMostChangedFile()
         if errmsg then return notify(errmsg, "warn") end
-        match(tgt) {
+        case(tgt) {
                 [api.nvim_buf_get_name(0)] = function() notify("Already at the most changed file.", "trace") end,
                 _                          = function(_) cmd.edit(_) end,
         }
@@ -138,7 +138,7 @@ auq { "BufEnter", "FocusGained" } {
 local function mostChangedFileStatusbar()
         local tgt = b.magnetMostChangedFile
         if not tgt then return "" end
-        match(tgt) {
+        case(tgt) {
                 [api.nvim_buf_get_name(0)]            = "",
                 [{ getAltBuffer(), getAltOldfile() }] = "",
         }

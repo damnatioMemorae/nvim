@@ -1,6 +1,5 @@
-linq
-"TreesitterContext"
-    { "", "Pmenu" }
+hlq "TreesitterContext"
+{ "", "Pmenu" }
     { "LineNumber", "CursorLineNr" }
 
 return {

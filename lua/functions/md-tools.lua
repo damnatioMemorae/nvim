@@ -53,7 +53,7 @@ local function wrap(startWrap, endWrap)
                     or (use_big_word and vim.startswith(insert, startWrap:rep(2)))
                 if should_undo then insert = use_big_word and text:sub(2, -2) or text end
         end
-        match(mode) {
+        case(mode) {
                 n = function()
                         local word_arg = startWrap == "`" and "W" or "w"
                         cmd.normal { '"_ci' .. word_arg .. insert, bang = true }
@@ -104,7 +104,7 @@ local function autoBullet(key)
         local line       = api.nvim_get_current_line()
         local empty_list = ((continued ~= "") and vim.trim(indent .. continued) == vim.trim(line))
             or line:match "^%s*%d+%. $"
-        match(key) {
+        case(key) {
                 [{ "o", "O" }] = function(_)
                         if _ == "O" then row = row - 1 end
                         api.nvim_buf_set_lines(0, row, row, false, { continued })
@@ -137,22 +137,22 @@ local function followMdlinkOrWikilink()
                 local _, mdlink_end = partial_line:find(mdlink_pattern)
                 local _, wiki_end   = partial_line:find(wikilink_pattern)
                 local _, url_end    = partial_line:find(url_pattern)
-                if     mdlink_end
-                and    (col <= idx + mdlink_end)
-                and    (mdlink_end < (wiki_end or math.huge))
-                and    (mdlink_end < (url_end or math.huge))
-                then
-                        mdlink = partial_line:match(mdlink_pattern)
-                        break
-                elseif wiki_end and (col <= idx + wiki_end) and (wiki_end < (url_end or math.huge)) then
-                        wikilink = partial_line:match(wikilink_pattern)
-                        break
-                elseif url_end and (col <= idx + url_end) then
-                        url = partial_line:match(url_pattern)
-                        break
+                local link_end      = math.min(
+                        mdlink_end or math.huge,
+                        wiki_end or math.huge,
+                        url_end or math.huge
+                )
+                if link_end == math.huge then break end
+                if col <= idx + link_end then
+                        if link_end == mdlink_end then
+                                mdlink = partial_line:match(mdlink_pattern)
+                        elseif link_end == wiki_end then
+                                wikilink = partial_line:match(wikilink_pattern)
+                        else
+                                url = partial_line:match(url_pattern)
+                        end
                 end
-                if not (mdlink_end or wiki_end or url_end) then break end
-                idx = idx + math.min(mdlink_end or math.huge, wiki_end or math.huge, url_end or math.huge)
+                idx = idx + link_end
         end
         local max_forward = 10
         local total_lines = api.nvim_buf_line_count(0)
@@ -168,7 +168,7 @@ local function followMdlinkOrWikilink()
                 local wiki_start   = line:find(wikilink_pattern)
                 local url_start    = line:find(url_pattern)
                 local closest      = math.min(mdlink_start or math.huge, wiki_start or math.huge, url_start or math.huge)
-                match(closest) {
+                case(closest) {
                         [mdlink_start] = function() mdlink = line:match(mdlink_pattern) end,
                         [wiki_start]   = function() wikilink = line:match(wikilink_pattern) end,
                         [url_start]    = function() url = line:match(url_pattern) end,
@@ -197,7 +197,7 @@ local function cycle(type)
         local lnum, col = unpack(api.nvim_win_get_cursor(0))
         local cur_line  = api.nvim_get_current_line()
         local updated
-        match(type) {
+        case(type) {
                 list = function()
                         updated = cur_line:gsub("^(%s*)([%d.*+-]+ )", function(indent, list)
                                 local is_task = cur_line:find "^%s*[*+-] %[[ x-]%] "

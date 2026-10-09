@@ -19,7 +19,7 @@ function M.setupReplaceModeHelpersForComments()
                 desc     = "User: uppercase the line when leaving replace mode on a comment",
                 pattern  = "r:*",
                 callback = function(ctx)
-                        match(bo[ctx.buf].ft) {
+                        case(bo[ctx.buf].ft) {
                                 [config.ignoreReplaceModeHelpers] = function() end,
                                 _                                 = function()
                                         local line      = api.nvim_get_current_line()
@@ -35,7 +35,7 @@ function M.setupReplaceModeHelpersForComments()
                 desc     = "User: automatically enter replace mode at label position",
                 pattern  = "*:r",
                 callback = function(ctx)
-                        match(bo[ctx.buf].ft) {
+                        case(bo[ctx.buf].ft) {
                                 [config.ignoreReplaceModeHelpers] = function() end,
                                 _                                 = function()
                                         local line      = api.nvim_get_current_line()
@@ -71,7 +71,7 @@ function M.commentHr(replaceModeLabel)
         if not vim.list_contains(config.formatterWantsPadding, bo.ft) then
                 hr_with_comment = hr_with_comment:gsub(" ", config.hrChar)
         end
-        local full = match(bo.ft) {
+        local full = case(bo.ft) {
                 markdown = "---",
                 _        = indent .. hr_with_comment,
         }
@@ -99,11 +99,11 @@ end
 ---@param where? "eol"|"above"|"below"
 function M.addComment(where)
         assert(bo.commentstring ~= "", "Comment string not set for " .. bo.ft)
-        local lnum = match(where) {
+        local lnum = case(where) {
                 above = function() return api.nvim_win_get_cursor(0)[1] - 1 end,
                 _     = function() return api.nvim_win_get_cursor(0)[1] end,
         }
-        match(where) {
+        case(where) {
                 [{ "above", "below" }] = function()
                         api.nvim_buf_set_lines(0, lnum, lnum, true, { "" })
                         api.nvim_win_set_cursor(0, { lnum + 1, 0 })

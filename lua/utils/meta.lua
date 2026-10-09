@@ -1,87 +1,13 @@
-local v       = vim.v
-local fs      = vim.fs
-local api     = vim.api
-local set     = vim.keymap.set
-local levels  = vim.log.levels
-local autocmd = vim.api.nvim_create_autocmd
+local v      = vim.v
+local fs     = vim.fs
+local api    = vim.api
+local cmd    = vim.cmd
+local set    = vim.keymap.set
+local iter   = vim.iter
+local levels = vim.log.levels
 
-require "utils.functional" ()
-
----- AUTOCMD -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
----@type fun(event: vim.api.keyset.events): fun(opts: vim.api.keyset.create_autocmd)
-local function auq(event)
-        return function(opts) return autocmd(event, opts) end
-end
-
-local function cmq(name)
-        return function(opts) return function(cmd) return api.nvim_create_user_command(name, cmd, opts) end end
-end
-
-local function bcmq(buf)
-        return function(name)
-                return function(opts)
-                        return function(cmd)
-                                return api.nvim_buf_create_user_command(buf, name, cmd, opts)
-                        end
-                end
-        end
-end
-
----- HIGHLIGHT -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
----@param name string
----@return fun(link: string)
-local function hlLink(name)
-        return function(link) api.nvim_set_hl(0, name, { link = link }) end
-end
-
----@param name string
----@return fun(link: string)
-local function hlDynLink(name)
-        return function(link)
-                hlLink(name)(link)
-                auq "ColorScheme" { callback = function() hlLink(name)(link) end }
-        end
-end
-
----@type fun(key: string): fun(acc: table): fun(value: table)
-local function linq(prefix)
-        local function step(acc)
-                return function(link)
-                        when(link == nil)(acc)
-                        hlDynLink(concat "" (prefix)(link[1]))(link[2])
-                        return step(fold { acc, link })
-                end
-        end
-        return step {}
-end
-
----@type fun(key: string): fun(acc: table): fun(value: table)
-local function _linq(link)
-        local function step(acc)
-                return function(name)
-                        when(name == nil)(acc)
-                        hlDynLink(name)(concat "" (link) "")
-                        return step(fold { acc, name })
-                end
-        end
-        return step {}
-end
-
----@param a string
-local function hl(a)
-        local lhs = a[1]
-        local rhs = a[2]
-        if type(rhs) == "string" then
-                api.nvim_set_hl(0, lhs, { link = rhs })
-        end
-        if type(rhs) == "table" then
-                local fg = rhs[1] or nil
-                local bg = rhs[2] or nil
-                api.nvim_set_hl(0, lhs, { fg = fg, bg = bg })
-        end
-end
+require "utils.luq" ()
+local q = require "utils.luq".matching.patterns
 
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -103,6 +29,96 @@ local function optq(scope)
                         when(opt == nil)(acc)
                         option(scope) { opt[1], opt[2] }
                         return step(fold { acc, opt })
+                end
+        end
+        return step {}
+end
+
+---- HIGHLIGHT -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+---@param name string
+---@return fun(opts: table|string)
+local function hl(name)
+        return function(opts)
+                case(opts) {
+                        [q.strq] = function(_) api.nvim_set_hl(0, name, { link = _ }) end,
+                        [q.tblq] = function(_) api.nvim_set_hl(0, name, _) end,
+                }
+        end
+end
+
+---@param name string
+---@return fun(opts: table|string)
+local function hlDyn(name)
+        return function(opts)
+                hl(name)(opts)
+                auq "ColorScheme" { callback = function() hl(name)(opts) end }
+        end
+end
+
+---@param prefix string
+---@return fun(h: table< string|table >)
+local function hlq(prefix)
+        local function step(acc)
+                return function(h)
+                        when(h == nil)(acc)
+                        hlDyn(prefix .. h[1])(h[2])
+                        return step(fold { acc, h })
+                end
+        end
+        return step {}
+end
+
+---@param link string
+---@return fun(name: string|nil): fun(name: string|nil): ...
+local function _linq(link)
+        local function step(acc)
+                return function(name)
+                        when(name == nil)(acc)
+                        hlDyn(name)(concat "" (link) "")
+                        return step(fold { acc, name })
+                end
+        end
+        return step {}
+end
+
+---- MODULES -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+---@param modname string
+---@return any ...
+local function safeRequire(modname)
+        local success, errmsg = pcall(require, modname)
+        if success then return end
+        local msg = ("Error loading `%s`: %s"):format(modname, errmsg)
+        vim.defer_fn(function()
+                             vim.notify(msg, levels.ERROR, { timeout = false })
+                     end, 1000)
+        return errmsg
+end
+
+---@alias LazyMod { [1]: vim.api.keyset.events, [2]: string|string[]? }
+---@param modname string
+---@return fun(lazy?: LazyMod)
+local function lazyReq(modname)
+        return function(lazy)
+                if lazy[1] == nil then return safeRequire(modname) end
+                auq(lazy[1]) {
+                        pattern  = lazy[2],
+                        once     = true,
+                        callback = function() safeRequire(modname) end,
+                }
+        end
+end
+
+---@alias ReqModname string|{ [1]: string, [2]: vim.api.keyset.events, [3]: string|string[] }
+---@param dir string
+---@return fun(modname: ReqModname)
+local function req(dir)
+        local function step(acc)
+                return function(modname)
+                        when(modname == nil)(acc)
+                        lazyReq(concat "." (dir)(modname[1] or modname)) { modname[2], modname[3] }
+                        return step(fold { acc, modname })
                 end
         end
         return step {}
@@ -140,18 +156,7 @@ local function keymapq(keymap)
                              end, 1000)
                 return
         end
-        if not keymap.ft then
-                if opts.unique == nil and opts.buf == nil then
-                        opts.unique = true
-                end
-                local success, _ = pcall(set, mode, lhs, rhs, opts)
-                if success then return end
-                local modes = type(mode) == "table" and table.concat(mode, ", ") or mode
-                local msg   = ("[%s] %s %s"):format(modes, lhs, source)
-                vim.defer_fn(function()
-                                     vim.notify(msg, levels.WARN, { title = "Duplicate keymap" })
-                             end, 1000)
-        else
+        if keymap.ft then
                 auq "FileType" {
                         desc     = "User: plugin filetype-keymap",
                         pattern  = keymap.ft,
@@ -160,11 +165,23 @@ local function keymapq(keymap)
                                 set(mode, lhs, rhs, opts)
                         end,
                 }
+                return
         end
+        if opts.unique == nil and opts.buf == nil then
+                opts.unique = true
+        end
+        if pcall(set, mode, lhs, rhs, opts) then return end
+        local modes = type(mode) == "table"
+            and table.concat(mode, ", ")
+            or mode
+        local msg   = ("[%s] %s %s"):format(modes, lhs, source)
+        vim.defer_fn(function()
+                             vim.notify(msg, levels.WARN, { title = "Duplicate keymap" })
+                     end, 1000)
 end
 
 ---@return fun(km: MyConfig.Keymap)
-local function kq()
+local function kmq()
         local function step(acc)
                 return function(km)
                         when(km == nil)(acc)
@@ -176,7 +193,7 @@ local function kq()
 end
 
 ---@param keymap MyConfig.Keymap
-local function bufq(keymap)
+local function bkmq(keymap)
         keymap.buf = 0
         keymapq(keymap)
 end
@@ -191,75 +208,30 @@ end
 ---@return fun(fallback: string)
 local function pcmd(command)
         return function(fallback)
-                local ok = pcall(vim.cmd, command) ---@diagnostic disable-line: param-type-mismatch
-                if not ok then
-                        pcall(vim.cmd, fallback) ---@diagnostic disable-line: param-type-mismatch
-                end
+                local ok = pcall(cmd, command) ---@diagnostic disable-line: param-type-mismatch
+                if not ok then pcall(cmd, fallback) end ---@diagnostic disable-line: param-type-mismatch
         end
-end
-
----- MODULES -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
----@param modname string
----@return any ...
-local function safeRequire(modname)
-        local success, errmsg = pcall(require, modname)
-        if success then return end
-        local msg = ("Error loading `%s`: %s"):format(modname, errmsg)
-        vim.defer_fn(function()
-                             vim.notify(msg, levels.ERROR, { title = "User config", timeout = false })
-                     end, 1000)
-        return errmsg
-end
-
----@alias LazyMod { [1]: vim.api.keyset.events, [2]: string|string[]? }
----@param modname string
----@return fun(lazy?: LazyMod)
-local function lazyReq(modname)
-        return function(lazy)
-                if lazy[1] == nil then return safeRequire(modname) end
-                auq(lazy[1]) {
-                        pattern  = lazy[2],
-                        once     = true,
-                        callback = function() safeRequire(modname) end,
-                }
-        end
-end
-
----@alias ReqModname string|{ [1]: string, [2]: vim.api.keyset.events, [3]: string|string[] }
----@param dir string
----@return fun(modname: ReqModname)
-local function req(dir)
-        local function step(acc)
-                return function(modname)
-                        when(modname == nil)(acc)
-                        lazyReq(concat "." (dir)(modname[1] or modname)) { modname[2], modname[3] }
-                        return step(fold { acc, modname })
-                end
-        end
-        return step {}
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-M.autocmds   = { auq = auq, cmq = cmq, bcmq = bcmq }
-M.options    = { optq = optq }
-M.highlights = { hlDynLink = hlDynLink, hl = hl, linq = linq, _linq = _linq }
-M.keymaps    = { abbr = bufAbbr, bufq = bufq, keymapq = keymapq, pcmd = pcmd, kq = kq }
-M.modules    = {
-        req         = req,
-        lazyReq     = lazyReq,
-        safeRequire = safeRequire,
+M.commands   = {
+        ---@alias Cmd string|fun(args: vim.api.keyset.create_user_command.command_args)
+        auq  = curry(api.nvim_create_autocmd, 2), ---@type fun(event: vim.api.keyset.events): fun(opts: vim.api.keyset.create_autocmd)
+        cmq  = curry(api.nvim_create_user_command, 3), ---@type fun(name: string): fun(cmd: Cmd): fun(opts?: vim.api.keyset.user_command)
+        bcmq = curry(api.nvim_buf_create_user_command, 4), ---@type fun(buf: integer): fun(name: string): fun(cmd: any): fun(opts?: vim.api.keyset.user_command)
 }
+M.options    = { optq = optq }
+M.highlights = { hl = hl, hlDyn = hlDyn, hlq = hlq, _linq = _linq }
+M.keymaps    = { abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
+M.modules    = { req = req, lazyReq = lazyReq, safeRequire = safeRequire }
 setmetatable(M, {
         __call = function(self)
                 for _, group in pairs(self) do
                         if type(group) == "table" then
-                                for key, value in pairs(group) do
-                                        rawset(_G, key, value)
-                                end
+                                iter(group):each(function(key, val) rawset(_G, key, val) end)
                         end
                 end
         end,

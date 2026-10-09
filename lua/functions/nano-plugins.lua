@@ -9,8 +9,8 @@ local lsp    = vim.lsp
 local iter   = vim.iter
 local levels = vim.log.levels
 
-local p = require "utils.functional".predicates
-local T = require "utils.functional".matching.thunk
+local q = require "utils.luq".matching.patterns
+local T = require "utils.luq".applicators.thunk
 
 ---- MACRO ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -19,32 +19,35 @@ local T = require "utils.functional".matching.thunk
 local function startOrStopRecording(toggleKey, reg)
         return function()
                 assert(#toggleKey == 1, "toggleKey must be a single character")
-                local not_recording = fn.reg_recording()
-                local prev_macro    = fn.getreg(reg)
-                local macro         = fn.getreg(reg):sub(1, -(#toggleKey + 1))
-                if not_recording == "" then
+                local not_recording = fn.reg_recording() == ""
+                if not_recording then
                         cmd.normal { "q" .. reg, bang = true }
                         return
                 end
+                local prev_macro = fn.getreg(reg)
                 cmd.normal { "q", bang = true }
+                local macro = fn.getreg(reg):sub(1, -(#toggleKey + 1))
                 if macro ~= "" then
                         fn.setreg(reg, macro)
                         local msg = fn.keytrans(macro)
-                        vim.notify(msg, levels.TRACE, { title = "Recorded" })
-                        return
+                        vim.notify(msg, levels.TRACE, { title = "Recorded", icon = "󰃽" })
+                else
+                        fn.setreg(reg, prev_macro)
+                        vim.notify("Aborted.", levels.TRACE, { title = "Recording", icon = "󰃾" })
                 end
-                fn.setreg(reg, prev_macro)
-                vim.notify("Aborted", levels.TRACE, { title = "Recording" })
         end
 end
 
 ---@param reg string vim register (single letter)
 local function playRecording(reg)
         return function()
-                match(fn.getreg(reg)) {
-                        [""] = T(vim.notify)("There is no recording.", levels.WARN, { title = "Recording" }),
-                        _    = T(cmd)("normal! @" .. reg),
-                }
+                local has_recording = fn.getreg(reg) ~= ""
+                if has_recording then
+                        cmd.normal { "@" .. reg, bang = true }
+                else
+                        local msg = "There is no recording."
+                        vim.notify(msg, levels.WARN, { title = "Recording", icon = "󰃾" })
+                end
         end
 end
 
@@ -88,9 +91,9 @@ end
 -- UPPER -> lower -> Title -> UPPER -> …
 local function toggleWordCasing()
         local prev_cursor = api.nvim_win_get_cursor(0)
-        local command     = match(fn.expand "<cword>") {
-                [p.upper] = "guiw",
-                [p.lower] = "guiwgewgUl",
+        local command     = case(fn.expand "<cword>") {
+                [q.upper] = "guiw",
+                [q.lower] = "guiwgewgUl",
                 _         = "gUiw",
         }
         cmd.normal { command, bang = true }
@@ -123,7 +126,7 @@ local function smartDuplicate()
         local line       = api.nvim_get_current_line()
         local target_col = ("---@param"):find "%-%-%-@%w+ " or line:find "[:=] " or col
         local gsub       = T(function(...) return line:gsub(...) end)
-        local com        = match(bo.filetype) {
+        local com        = case(bo.filetype) {
                 javascript = gsub("^(%s*)if(.+{)$", "%1} else if%2"),
                 python     = gsub("^(%s*)if( .*:)$", "%1elif%2"),
                 lua        = gsub("^(%s*)if( .* then)$", "%1elseif%2"),
@@ -166,7 +169,7 @@ local function formatWithFallback()
         guard {
                 #lsp.get_clients { method = "textDocument/formatting", bufnr = 0 } > 0,
                 function()
-                        match(bo.ft) { markdown = function() cmd "silent update! %q":format(api.nvim_buf_get_name(0)) end }
+                        case(bo.ft) { markdown = function() cmd "silent update! %q":format(api.nvim_buf_get_name(0)) end }
                         lsp.buf.format()
                 end, function()
                 cmd [[% substitute_\s\+$__e]]
@@ -201,7 +204,7 @@ end
 ---- TELEGRAM SEND -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function send(mode, content)
-        local args = match(mode) {
+        local args = case(mode) {
                 file = { "telegram-send", "--file" },
                 text = { "telegram-send", "--format", "markdown" },
         }
@@ -231,7 +234,7 @@ end
 
 ---@param mode "file"|"text"
 local function teleSend(mode)
-        local content = match(mode) {
+        local content = case(mode) {
                 text = makeText,
                 file = T(fn.expand) "%:p",
         }

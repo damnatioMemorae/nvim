@@ -9,9 +9,8 @@ local icons = Icon.Misc
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-linq
-"Mason"
-    { "Error", "DiagnosticError" }
+hlq "Mason"
+{ "Error", "DiagnosticError" }
     { "Muted", "Comment" }
     { "Highlight", "DiagnosticError" }
     { "HighlightSecondary", "Structure" }

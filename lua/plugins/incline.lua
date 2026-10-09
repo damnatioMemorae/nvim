@@ -31,7 +31,7 @@ end
 local function diagnostics(props)
         local counts = { error = 0, warn = 0, hint = 0 }
         iter(diag.get(props.buf)):map(function(diagnostic)
-                match(diagnostic.severity) {
+                case(diagnostic.severity) {
                         [1] = function() counts.error = counts.error + 1 end,
                         [2] = function() counts.warn = counts.warn + 1 end,
                         [4] = function() counts.hint = counts.hint + 1 end,

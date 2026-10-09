@@ -4,11 +4,7 @@ local cmd = vim.cmd
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-if os.getenv "DISPLAY" ~= nil or os.getenv "WAYLAND_DISPLAY" ~= nil then
-        cmd.colorscheme "darkppuccin"
-else
-        cmd.colorscheme "industry"
-end
+cmd "colorscheme darkppuccin"
 
 g.mapleader              = " "
 g.maplocalleader         = ","

@@ -4,6 +4,7 @@ req
     { "make-diagnostics", "QuickFixCmdPre" }
     { "statuscol", "BufReadPost" }
     { "quickfix", "BufReadPost" }
+    { "terminal", "BufReadPost" }
     { "folding", "BufReadPost" }
     { "fuzzy", "CmdlineEnter" }
     { "lightbulb", "LspAttach" }

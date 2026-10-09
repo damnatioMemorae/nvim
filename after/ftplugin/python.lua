@@ -37,7 +37,7 @@ abbr "function" "def"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bufq { "g/", function()
+bkmq { "g/", function()
         cmd.normal { '"zyi"vi"', bang = true }
 
         local flag_in_line = api.nvim_get_current_line():match "re%.([MIDSUA])"
@@ -51,10 +51,10 @@ bufq { "g/", function()
         }
         require "rip-substitute.open-at-regex101".open(data)
 end, mode = "n", desc = "Open in regex101" }
-bufq { "<M-s>", function()
+bkmq { "<M-s>", function()
         lsp.buf.code_action { context = { only = { "source.fixAll.ruff" } }, apply = true } ---@diagnostic disable-line: assign-type-mismatch,missing-fields
         vim.defer_fn(lsp.buf.format, 50)
 end, mode = "n", desc = "Fixall & Format" }
-bufq { "<leader>ci", function()
+bkmq { "<leader>ci", function()
         lsp.buf.code_action { filter = function(a) return a.title:find "import" ~= nil end, apply = true }
 end, mode = "n", desc = "Import word under cursor" }

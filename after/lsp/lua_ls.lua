@@ -2,7 +2,7 @@ local fn  = vim.fn
 local uv  = vim.uv
 local env = vim.env
 
-local modules = { "utils.functional", "utils.meta" }
+local modules = { "utils.luq", "utils.meta" }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local style         = {

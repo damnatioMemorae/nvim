@@ -31,19 +31,19 @@ abbr "->" "→"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bufq { "<leader>cu", md "addTitleToUrl" (), desc = "Add title to URL" }
+bkmq { "<leader>cu", md "addTitleToUrl" (), desc = "Add title to URL" }
 
-bufq { "o", md "autoBullet" "o", desc = "Auto-bullet o" }
-bufq { "O", md "autoBullet" "O", desc = "Auto-bullet O" }
-bufq { "<CR>", md "autoBullet" "<CR>", mode = "i", desc = "Auto-bullet <CR>" }
+bkmq { "o", md "autoBullet" "o", desc = "Auto-bullet o" }
+bkmq { "O", md "autoBullet" "O", desc = "Auto-bullet O" }
+bkmq { "<CR>", md "autoBullet" "<CR>", mode = "i", desc = "Auto-bullet <CR>" }
 
--- bufq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
--- bufq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }
+-- bkmq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
+-- bkmq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }
 
 local mode = { "n", "x", "i" }
-bufq { "<M-t>", md "cycle" "list", desc = "Cyclelist types", mode = mode }
-bufq { "<C-a>", md "cycle" "task", desc = "Cycle  task states", mode = mode }
-bufq { "<M-u>", md "wrap" "link", desc = "Link", mode = mode }
-bufq { "<M-s>", md "wrap" "**", desc = "Bold", mode = mode }
-bufq { "<M-i>", md "wrap" "_", desc = "Italic", mode = mode }
-bufq { "<M-e>", md "wrap" "`", desc = "Inline code", mode = mode }
+bkmq { "<M-t>", md "cycle" "list", desc = "Cyclelist types", mode = mode }
+bkmq { "<C-a>", md "cycle" "task", desc = "Cycle  task states", mode = mode }
+bkmq { "<M-u>", md "wrap" "link", desc = "Link", mode = mode }
+bkmq { "<M-s>", md "wrap" "**", desc = "Bold", mode = mode }
+bkmq { "<M-i>", md "wrap" "_", desc = "Italic", mode = mode }
+bkmq { "<M-e>", md "wrap" "`", desc = "Inline code", mode = mode }

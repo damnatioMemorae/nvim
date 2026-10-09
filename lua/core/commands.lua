@@ -8,42 +8,45 @@ local cmd  = vim.cmd
 local lsp  = vim.lsp
 local iter = vim.iter
 
-cmq "SudoWrite" {} (function() -- SUDO WRITE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+cmq "SudoWrite" (function() -- SUDO WRITE
         local tmp = vim.fn.tempname()
         vim.cmd("write! " .. tmp)
         vim.cmd("terminal sudo tee % < " .. tmp .. " > /dev/null")
         vim.cmd "e!"
-end)
+end) {}
 
-cmq "Scratch" { desc = "Open a scratch buffer", nargs = 0 } (function() -- SCRATCH
+cmq "Scratch" (function() -- SCRATCH
         cmd "rightb 30new"
         local buf = api.nvim_get_current_buf()
         iter { filetype = "scratch", buftype = "nofile", bufhidden = "wipe", swapfile = false, modifiable = true }
             :enumerate()
             :map(function(name, value) api.nvim_set_option_value(name, value, { buf = buf }) end)
-end)
+end) { desc = "Open a scratch buffer", nargs = 0 }
 
-cmq "LspCapabilities" { -- LSP CAPABILITIES
-        nargs    = 1,
-        complete = function()
-                return vim
-                    .iter(lsp.get_clients { bufnr = 0 })
-                    :map(function(client) return client.name end)
-                    :totable()
-        end } (function(ctx)
-            local client  = lsp.get_clients { name = ctx.args }[1]
-            local new_buf = api.nvim_create_buf(true, true)
-            local info    = {
-                    config              = client.config,
-                    capabilities        = client.capabilities,
-                    server_capabilities = client.server_capabilities,
-            }
-            api.nvim_buf_set_lines(new_buf, 0, -1, false, vim.split(vim.inspect(info), "\n"))
-            api.nvim_buf_set_name(new_buf, client.name .. " capabilities")
-            bo[new_buf].filetype = "lua"
-            cmd.buffer(new_buf)
-            keymapq { "n", "q", cmd.bdelete, buffer = new_buf }
-    end)
+cmq "LspCapabilities" (function(ctx) -- LSP CAPABILITIES
+        local client  = lsp.get_clients { name = ctx.args }[1]
+        local new_buf = api.nvim_create_buf(true, true)
+        local info    = {
+                config              = client.config,
+                capabilities        = client.capabilities,
+                server_capabilities = client.server_capabilities,
+        }
+        api.nvim_buf_set_lines(new_buf, 0, -1, false, vim.split(vim.inspect(info), "\n"))
+        api.nvim_buf_set_name(new_buf, client.name .. " capabilities")
+        bo[new_buf].filetype = "lua"
+        cmd.buffer(new_buf)
+        keymapq { "n", "q", cmd.bdelete, buffer = new_buf }
+end) {
+            nargs    = 1,
+            complete = function()
+                    return vim
+                        .iter(lsp.get_clients { bufnr = 0 })
+                        :map(function(client) return client.name end)
+                        :totable()
+            end,
+    }
 
 do -- RUN ON SAVE
         local current_job = nil
@@ -89,9 +92,9 @@ do -- RUN ON SAVE
                         end,
                 }
         end
-        cmq "AutoRun" {} (function()
+        cmq "AutoRun" (function()
                 local pattern = fn.input "Pattern: "
                 local task    = vim.split(fn.input "Command: ", " ")
                 attachToBuf(pattern, task)
-        end)
+        end) {}
 end

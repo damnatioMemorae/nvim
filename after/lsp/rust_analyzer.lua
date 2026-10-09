@@ -68,12 +68,12 @@ return {
                                         end
                                 end
                                 onDir(cargo_workspace_root or cargo_crate_dir)
-                        else
-                                vim.schedule(function()
-                                        vim.notify(("[rust_analyzer] cmd failed with code %d: %s\n%s"):format(
-                                                output.code, cmd, output.stderr))
-                                end)
+                                return
                         end
+                        vim.schedule(function()
+                                vim.notify(("[rust_analyzer] cmd failed with code %d: %s\n%s"):format(
+                                        output.code, cmd, output.stderr))
+                        end)
                 end)
         end,
         capabilities = { experimental = { serverStatusNotification = true } },

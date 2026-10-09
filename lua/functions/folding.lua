@@ -6,11 +6,11 @@ local wo    = vim.wo
 local api   = vim.api
 local cmd   = vim.cmd
 local iter  = vim.iter
-g.fold_mode = "one"
+g.fold_mode = "rec"
 
-local T = require "utils.functional".matching.thunk
+local T = require "utils.luq".applicators.thunk
 
-_linq "LspInlayHint" "FoldText"
+hlDyn "FoldText" "LspInlayHint"
 
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ o.foldtext = function()
             :gsub("^%s*", "")
             :gsub("\t", string.rep(" ", o.tabstop))
         local content = { first .. " ... ", "FoldText" }
-        return match(indent) {
+        return case(indent) {
                 [""] = { { indent }, content },
                 _    = { { indent }, content },
         }
@@ -55,7 +55,7 @@ end
 local function oc(a)
         return function(b)
                 return function()
-                        match(g.fold_mode) {
+                        case(g.fold_mode) {
                                 rec = function() cmd("normal! " .. a) end,
                                 one = function() cmd("normal! " .. b) end,
                         }
@@ -69,7 +69,7 @@ end
 ---@param f fun(): any
 ---@return any
 local function winCall(winid, f)
-        return match(winid) {
+        return case(winid) {
                 [api.nvim_get_current_win()] = T(f)(),
                 [0]                          = T(f)(),
                 _                            = T(api.nvim_win_call)(winid, f),
@@ -152,9 +152,8 @@ end
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local mode = { "n", "x" }
-kq
-""
-    { "<LocalLeader>v", Toggle.foldMode, desc = "Toggle Fold mode" }
+kmq
+{ "<LocalLeader>v", Toggle.foldMode, desc = "Toggle Fold mode" }
     { "<S-Left>", "zM", desc = "Folds close all", mode = mode }
     { "<S-Right>", "zR", desc = "Folds open all", mode = mode }
     { "<Left>", oc "zC^" "zc^", desc = "Fold close", mode = mode }

@@ -186,9 +186,8 @@ local signature  = {
         window  = { direction_priority = { "n", "s" }, scrollbar = false, show_documentation = false },
 }
 
-linq
-"BlinkCmp"
-    { "KindClass", "@lsp.type.class" }
+hlq "BlinkCmp"
+{ "KindClass", "@lsp.type.class" }
     { "KindColor", "DevIconDss" }
     { "KindConstant", "@constant" }
     { "KindConstructor", "@constructor" }

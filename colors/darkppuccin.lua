@@ -7,9 +7,7 @@ local api = vim.api
 ---@param name string
 ---@return fun(opts: vim.api.keyset.highlight)
 local function h(name)
-        return function(opts)
-                api.nvim_set_hl(0, name, opts)
-        end
+        return function(opts) api.nvim_set_hl(0, name, opts) end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -54,8 +52,8 @@ M.colors = {
         base               = "#1e1e2e",
         mantle0            = "#191927",
         mantle1            = "#14141f",
-        crust1             = "#11111b",
         crust0             = "#0e0e16",
+        crust1             = "#11111b",
         teal_transparent   = "#273741",
         sky_transparent    = "#29383c",
         green_transparent  = "#2c3932",
@@ -85,38 +83,57 @@ g.terminal_color_background = colors.crust0
 g.terminal_color_foreground = colors.text
 
 ---- COMMENTS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "@comment.todo" { fg = colors.crust0, bg = colors.rosewater, italic = true, bold = true } -- TODO:
-h "@comment.note" { fg = colors.crust0, bg = colors.blue, italic = true, bold = true }      -- NOTE: XXX:
-h "@comment.hint" { fg = colors.crust0, bg = colors.sky, italic = true, bold = true }       -- HINT: WIP:
-h "@comment.warning" { fg = colors.crust0, bg = colors.yellow, italic = true, bold = true } -- WARNING:
-h "@comment.error" { fg = colors.crust0, bg = colors.red, italic = true, bold = true }      -- FIXME:
-h "@comment.code" { fg = colors.teal, bg = colors.base, italic = false, bold = false }      -- `code`
-h "@comment.url" { link = "@markup.link.url" }                                              -- https://google.com
-h "@comment.bold" { fg = colors.surface2, bold = true }                                     -- BOLD
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local comment = hlq "@comment."
+comment
+{ "todo", { fg = colors.crust0, bg = colors.rosewater, italic = true, bold = true } }     -- TODO:
+    { "note", { fg = colors.crust0, bg = colors.blue, italic = true, bold = true } }      -- NOTE: XXX:
+    { "hint", { fg = colors.crust0, bg = colors.sky, italic = true, bold = true } }       -- HINT: WIP:
+    { "warning", { fg = colors.crust0, bg = colors.yellow, italic = true, bold = true } } -- WARNING:
+    { "error", { fg = colors.crust0, bg = colors.red, italic = true, bold = true } }      -- FIXME:
+    { "code", { fg = colors.teal, bg = colors.base, italic = false, bold = false } }      -- `code`
+    { "url", { link = "@markup.link.url" } }                                              -- https://google.com
+    { "bold", { fg = colors.surface2, bold = true } }                                     -- BOLD
 
 ---- DIANGOSTICS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "DiagnosticError" { fg = colors.red }
-h "DiagnosticWarn" { fg = colors.yellow }
-h "DiagnosticInfo" { fg = colors.sky }
-h "DiagnosticHint" { fg = colors.teal }
-h "DiagnosticOk" { fg = colors.green }
 
-h "DiagnosticUnderlineError" { bg = colors.mantle0 }
-h "DiagnosticUnderlineWarn" { bg = colors.mantle0 }
-h "DiagnosticUnderlineInfo" { bg = colors.mantle0 }
-h "DiagnosticUnderlineHint" { bg = colors.mantle0 }
-h "DiagnosticUnderlineOk" { bg = colors.mantle0 }
+local Diagnostic = hlq "Diagnostic"
+Diagnostic
+{ "Error", { fg = colors.red } }
+    { "Warn", { fg = colors.yellow } }
+    { "Info", { fg = colors.sky } }
+    { "Hint", { fg = colors.teal } }
+    { "Ok", { fg = colors.green } }
 
-h "DiagnosticVirtualTextError" { fg = colors.red, bg = colors.red_transparent }
-h "DiagnosticVirtualTextWarn" { fg = colors.yellow, bg = colors.yellow_transparent }
-h "DiagnosticVirtualTextInfo" { fg = colors.sky, bg = colors.sky_transparent }
-h "DiagnosticVirtualTextHint" { fg = colors.teal, bg = colors.teal_transparent }
-h "DiagnosticVirtualTextOk" { fg = colors.green, bg = colors.green_transparent }
+local DiagnosticSign = hlq "DiagnosticSign"
+DiagnosticSign
+{ "Error", { fg = colors.red } }
+    { "Warn", { fg = colors.yellow } }
+    { "Info", { fg = colors.sky } }
+    { "Hint", { fg = colors.teal } }
+    { "Ok", { fg = colors.green } }
 
-h "SymbolDef" { fg = colors.spark, bg = colors.crust0 }
-h "SymbolRef" { fg = colors.red, bg = colors.crust0 }
-h "SymbolImp" { fg = colors.teal, bg = colors.crust0 }
+local DiagnosticUnderline = hlq "DiagnosticUnderline"
+DiagnosticUnderline
+{ "Error", { bg = colors.mantle0 } }
+    { "Warn", { bg = colors.mantle0 } }
+    { "Info", { bg = colors.mantle0 } }
+    { "Hint", { bg = colors.mantle0 } }
+    { "Ok", { bg = colors.mantle0 } }
+
+local DiagnosticVirtualText = hlq "DiagnosticVirtualText"
+DiagnosticVirtualText
+{ "Error", { fg = colors.red, bg = colors.red_transparent } }
+    { "Warn", { fg = colors.yellow, bg = colors.yellow_transparent } }
+    { "Info", { fg = colors.sky, bg = colors.sky_transparent } }
+    { "Hint", { fg = colors.teal, bg = colors.teal_transparent } }
+    { "Ok", { fg = colors.green, bg = colors.green_transparent } }
+
+local Symbol = hlq "Symbol"
+Symbol
+{ "Def", { fg = colors.spark, bg = colors.crust0 } }
+    { "Ref", { fg = colors.red, bg = colors.crust0 } }
+    { "Imp", { fg = colors.teal, bg = colors.crust0 } }
 
 h "DiagnosticUnnecessary" { link = "Dimmed" }
 h "DiagnosticDeprecated" { strikethrough = true }
@@ -294,11 +311,16 @@ _linq --> Visual
     "LspSignatureActiveParameter"
 
 ---- PMENU ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "Pmenu" { bg = colors.mantle1 }
-h "PmenuDoc" { bg = colors.base }
-h "PmenuMatch" { fg = colors.yellow }
-h "FloatShadow" { bg = colors.surface1, blend = 80 }
-h "FloatShadowThrough" { bg = colors.surface1, blend = 100 }
+local Pmenu = hlq "Pmenu"
+Pmenu
+{ "", { bg = colors.mantle1 } }
+    { "Doc", { bg = colors.base } }
+    { "Match", { fg = colors.yellow } }
+
+local FloatShadow = hlq "FloatShadow"
+FloatShadow
+{ "", { bg = colors.surface1, blend = 80 } }
+    { "Through", { bg = colors.surface1, blend = 100 } }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq --> colors.crust1
@@ -325,22 +347,24 @@ _linq --> Pmenu
     "PmenuShadowThrough"
 
 ---- SYNTAX --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "Conditional" { fg = colors.sapphire, italic = true }
-h "Identifier" { fg = colors.lavender }
-h "Delimiter" { fg = colors.surface2 }
-h "Operator" { fg = colors.sapphire }
-h "Comment" { fg = colors.surface2 }
-h "Function" { fg = colors.ivory }
-h "Constant" { fg = colors.peach }
-h "Keyword" { fg = colors.yellow, italic = true }
-h "Special" { fg = colors.pink }
-h "PreProc" { fg = colors.pink }
-h "String" { fg = colors.green }
-h "Type" { fg = colors.mauve }
-h "Conceal" { fg = "NONE", bg = "NONE" }
-h "Statement" { fg = colors.red }
-h "Error" { fg = colors.red }
-h "Label" { fg = colors.red }
+hlq
+""
+    { "Conditional", { fg = colors.sapphire, italic = true } }
+    { "Identifier", { fg = colors.lavender } }
+    { "Delimiter", { fg = colors.surface2 } }
+    { "Operator", { fg = colors.sapphire } }
+    { "Comment", { fg = colors.surface2 } }
+    { "Function", { fg = colors.ivory } }
+    { "Constant", { fg = colors.peach } }
+    { "Keyword", { fg = colors.yellow, italic = true } }
+    { "Special", { fg = colors.pink } }
+    { "PreProc", { fg = colors.pink } }
+    { "String", { fg = colors.green } }
+    { "Type", { fg = colors.mauve } }
+    { "Conceal", { fg = "NONE", bg = "NONE" } }
+    { "Statement", { fg = colors.red } }
+    { "Error", { fg = colors.red } }
+    { "Label", { fg = colors.red } }
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq --> colors.sapphire

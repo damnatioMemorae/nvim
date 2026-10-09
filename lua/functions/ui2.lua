@@ -172,7 +172,7 @@ end
 
 messages.set_pos = function(tgt)
         orig_set_pos(tgt)
-        match(tgt) {
+        case(tgt) {
                 pager  = overridePagerWin,
                 dialog = overrideDialogWin,
                 msg    = overrideMsgWin,

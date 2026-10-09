@@ -3,9 +3,11 @@ local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
 
+local T = require "utils.luq".applicators.thunk
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local function switchSourceHeader(bufnr)
+local function sourceHeader(bufnr)
         local method_name = "textDocument/switchSourceHeader"
         local client      = lsp.get_clients { bufnr = bufnr, name = "clangd" }[1]
         if not client then
@@ -115,13 +117,8 @@ return {
                         client.offset_encoding = initResult.offsetEncoding
                 end
         end,
-        on_attach    = function(_, bufnr)
-                api.nvim_buf_create_user_command(bufnr, "LspClangdSwitchSourceHeader", function()
-                                                         switchSourceHeader(bufnr)
-                                                 end, { desc = "Switch between source/header" })
-
-                api.nvim_buf_create_user_command(bufnr, "LspClangdShowSymbolInfo", function()
-                                                         symbolInfo()
-                                                 end, { desc = "Show symbol info" })
+        on_attach    = function(client, buf)
+                bcmq(buf) "ClangdSourceHeader" (T(sourceHeader)(buf)) { desc = "Switch source/header" }
+                bcmq(buf) "ClangdSymbolInfo" (T(symbolInfo)(buf, client)) { desc = "Show symbol info" }
         end,
 }

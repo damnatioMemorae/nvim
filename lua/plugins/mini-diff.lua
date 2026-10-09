@@ -1,6 +1,5 @@
-linq
-"MiniDiff"
-    { "OverAdd", "DiffAdd" }
+hlq "MiniDiff"
+{ "OverAdd", "DiffAdd" }
     { "OverChange", "DiffChange" }
     { "OverDelete", "DiffDelete" }
     { "OverContext", "DiffText" }

@@ -7,12 +7,13 @@ local api    = vim.api
 local cmd    = vim.cmd
 local levels = vim.log.levels
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local border_width  = 1
 local show_dotfiles = true
 
-linq
-"MiniFiles"
-    { "TitleFocused", "Directory" }
+hlq "MiniFiles"
+{ "TitleFocused", "Directory" }
     { "Title", "Directory" }
     { "Normal", "Normal" }
     { "Border", "Normal" }
@@ -67,11 +68,10 @@ local function uiOpen()
         ui.open(require "mini.files".get_fs_entry().path)
 end
 local function prefix(fsEntry)
-        local icon_dir = Icon.kinds.Folder .. " "
-        if fsEntry.fs_type == "directory" then
-                return icon_dir, "MiniFilesDirectory"
-        end
-        return require "mini.files".default_prefix(fsEntry)
+        if not fsEntry or not fsEntry.path then return "", "" end
+        local is_dir = fsEntry.fs_type == "directory"
+        local icon   = require "utils.icons".makeIcon "real-icons" (fsEntry.path)(is_dir and "directory" or "file")
+        return icon[1], icon[2]
 end
 local function setMark(id, path, desc)
         require "mini.files".set_bookmark(id, path, { desc = desc })
@@ -108,7 +108,8 @@ local function layout(args, width, height)
         end
 end
 
-auq "User" { -- MARKS
+local User = auq "User"
+User { -- MARKS
         pattern  = "MiniFilesExplorerOpen",
         callback = function()
                 require "utils.misc".addBackdrop("User", "MiniFilesExplorerClose")
@@ -125,12 +126,12 @@ auq "User" { -- MARKS
                 setMark("~", "~",                                      "Home directory")
         end,
 }
-auq "User" { -- BORDER
+User { -- BORDER
         pattern  = "MiniFilesWindowOpen",
         callback = function(ctx)
                 local win_id = ctx.data.win_id
                 local config = api.nvim_win_get_config(ctx.data.win_id)
-                local border = match(border_width) {
+                local border = case(border_width) {
                         [1] = Border.Default.Normal,
                         _   = Border.Default.None,
                 }
@@ -138,15 +139,15 @@ auq "User" { -- BORDER
                 api.nvim_win_set_config(win_id, config)
         end,
 }
-auq "User" { -- LAYOUT
+User { -- LAYOUT
         pattern  = "MiniFilesWindowUpdate",
         callback = function(ctx) layout(ctx, 60, 30) end,
 }
-auq "User" { -- CONFIRM
+User { -- CONFIRM
         pattern  = "MiniFilesExplorerClose",
         callback = function() fn.confirm = fn.confirm end,
 }
-auq "User" { -- KEYMAPS
+User { -- KEYMAPS
         pattern  = "MiniFilesBufferCreate",
         callback = function(ctx)
                 local buf = ctx.data.buf_id
@@ -154,11 +155,10 @@ auq "User" { -- KEYMAPS
                 mapSplit(buf, "<M-s>", "belowright horizontal")
                 mapSplit(buf, "<M-v>", "belowright vertical")
                 mapSplit(buf, "<M-t>", "tab")
-                kq
-                ""
-                    { lhs .. "~", setCwd, buf = buf, desc = "Set cwd" }
+                kmq
+                { lhs .. "~", setCwd, buf = buf, desc = "Set cwd" }
                     { lhs .. "x", uiOpen, buf = buf, desc = "OS open" }
-                    { "@", yankPath, buf = buf, desc = "Yank path" }
+                    { lhs .. "y", yankPath, buf = buf, desc = "Yank path" }
                     { ".", toggleDotfiles, buf = buf, desc = "Toggle hidden files" }
                     { "dd", '"_dd', buf = buf, desc = "Delete" }
                     { "<Up>", "<Up>", buf = buf, desc = "Move Up" }
@@ -175,8 +175,8 @@ auq "User" { -- KEYMAPS
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "nvim-mini/mini.files",
-        keys   = { { "<leader>e", open }, { "<leader>E", current } },
-        opts   = {
+        keys = { { "<leader>e", open }, { "<leader>E", current } },
+        opts = {
                 content  = { filter = nil, highlight = nil, prefix = prefix, sort = nil },
                 mappings = {
                         close       = "q",
@@ -200,10 +200,4 @@ return {
                 },
                 windows  = { max_number = 2, preview = true, width_focus = 60, width_preview = 60 },
         },
-        config = function(_, opts)
-                require "mini.files".setup(opts)
-                if pcall(require, "real-icons.integrations.mini_files") then
-                        require "real-icons.integrations.mini_files".opts()
-                end
-        end,
 }
