@@ -46,33 +46,21 @@ local ensure_installed = {
         "clang-format",
 
         ---- WEB ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "vtsls",
         "html-lsp",
         "json-lsp",
         "superhtml",
-        "intelephense",
         "prettier",
         "prettierd",
 
-        ---- ODIN --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "ols",
-
-        ---- GO ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "gopls",
-
-        ---- RUST --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "rust-analyzer",
-
         ---- LUA ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "lua-language-server",
-        "local-lua-debugger-vscode",
         "vim-language-server",
+        "lua-language-server",
 
         ---- HASKELL -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-        "haskell-language-server",
-        "fourmolu",
-        "ormolu",
         "hlint",
+        "ormolu",
+        "fourmolu",
+        -- "haskell-language-server",
 
         ---- MISC --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         "fish-lsp",
@@ -86,74 +74,71 @@ local ensure_installed = {
 local function notify(msg, level, opts)
         if not opts then opts = {} end
         opts.title = "Mason"
-        opts.icon  = ""
-        vim.schedule(function() vim.notify(msg, levels[level:upper()], opts) end)
+        opts.icon  = Icon.Misc.package
+        vim.schedule (function() vim.notify (msg, levels[level:upper ()], opts) end)
 end
 
 local function enableLsps()
-        local installed_packs  = require "mason-registry".get_installed_packages()
-        local lsp_config_names = iter(installed_packs)
-            :fold({}, function(acc, pack)
-                    table.insert(acc, pack.spec.neovim and pack.spec.neovim.lspconfig)
+        local installed_packs  = require "mason-registry".get_installed_packages ()
+        local lsp_config_names = iter (installed_packs)
+            :fold ({}, function(acc, pack)
+                    table.insert (acc, pack.spec.neovim and pack.spec.neovim.lspconfig)
                     return acc
             end)
-        lsp.enable(lsp_config_names)
+        lsp.enable (lsp_config_names)
 end
 
 ---@param pack { name: string, install: function }
 ---@param version? string
 local function installOrUpdate(pack, version)
-        local mode = version and ("updating to %s"):format(version) or "installing"
-        local msg  = ("[%s] %s…"):format(pack.name, mode)
-        notify(msg, "info", { id = "mason.install" })
-        pack:install({ version = version }, function(success, error)
+        local mode = version and ("updating to %s"):format (version) or "installing"
+        local msg  = ("[%s] %s…"):format (pack.name, mode)
+        notify (msg, "info", { id = "mason.install" })
+        pack:install ({ version = version }, function(success, error)
                 if not success then
                         mode = version and "update" or "install"
-                        msg  = ("[%s] failed to %s: %s"):format(pack.name, mode, error)
-                        notify(msg, "error", { id = "mason.install" })
+                        msg  = ("[%s] failed to %s: %s"):format (pack.name, mode, error)
+                        notify (msg, "error", { id = "mason.install" })
                 end
-                mode = version and ("updated to %s"):format(version) or "installed"
-                msg  = ("[%s] %s "):format(pack.name, mode)
-                notify(msg, "info", { id = "mason.install" })
+                mode = version and ("updated to %s"):format (version) or "installed"
+                msg  = ("[%s] %s "):format (pack.name, mode)
+                notify (msg, "info", { id = "mason.install" })
         end)
 end
 
 local function syncPackages()
         local mason_reg = require "mason-registry"
-        mason_reg.refresh(function(ok, _)
-                assert(ok, "Could not refresh mason registry.")
-                iter(ensure_installed)
-                    :each(function(packName)
-                            if not mason_reg.has_package(packName) then
-                                    local msg = ("No package [%s] available."):format(packName)
-                                    vim.notify(msg, vim.log.levels.WARN, { title = "mason" })
+        mason_reg.refresh (function(ok, _)
+                assert (ok, "Could not refresh mason registry.")
+                iter (ensure_installed)
+                    :each (function(packName)
+                            if not mason_reg.has_package (packName) then
+                                    local msg = ("No package [%s] available."):format (packName)
+                                    vim.notify (msg, vim.log.levels.WARN, { title = "mason" })
                                     return
                             end
-                            local pack = mason_reg.get_package(packName)
-                            if not pack:is_installed() then
-                                    return installOrUpdate(pack)
-                            end
-                            local latest_version = pack:get_latest_version()
-                            local version        = pack:get_installed_version()
-                            if latest_version ~= version then installOrUpdate(pack, latest_version) end
+                            local pack = mason_reg.get_package (packName)
+                            if not pack:is_installed () then return installOrUpdate (pack) end
+                            local latest_version = pack:get_latest_version ()
+                            local version        = pack:get_installed_version ()
+                            if latest_version ~= version then installOrUpdate (pack, latest_version) end
                     end)
-                assert(#ensure_installed > 10, "< 10 mason packages, aborting uninstalls.")
-                local installed_packages = mason_reg.get_installed_package_names()
-                iter(installed_packages)
-                    :each(function(packName)
-                            if vim.tbl_contains(ensure_installed, packName) then return end
-                            mason_reg.get_package(packName):uninstall({}, function(success, error)
+                assert (#ensure_installed > 10, "< 10 mason packages, aborting uninstalls.")
+                local installed_packages = mason_reg.get_installed_package_names ()
+                iter (installed_packages)
+                    :each (function(packName)
+                            if vim.tbl_contains (ensure_installed, packName) then return end
+                            mason_reg.get_package (packName):uninstall ({}, function(success, error)
                                     local lvl = success and "info" or "error"
-                                    local msg = success and ("[%s] uninstalled."):format(packName)
-                                        or ("[%s] failed to uninstall: %s"):format(packName, error)
-                                    notify(msg, lvl)
+                                    local msg = success and ("[%s] uninstalled."):format (packName)
+                                        or ("[%s] failed to uninstall: %s"):format (packName, error)
+                                    notify (msg, lvl)
                             end)
                     end)
         end)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "mason-org/mason.nvim",
         event  = "BufReadPre",
@@ -171,7 +156,7 @@ return {
                                 package_uninstalled = icons.package_uninstalled,
                         },
                         keymaps  = {
-                                apply_language_filter = "f",
+                                apply_language_filter = "F",
                                 uninstall_package     = "x",
                                 toggle_help           = "?",
                                 toggle_package_expand = "<Tab>",
@@ -179,9 +164,9 @@ return {
                 },
         },
         config = function(_, opts)
-                env.npm_config_cache = env.HOME .. "/.cache/npm"
-                require "mason".setup(opts)
-                enableLsps()
-                vim.defer_fn(syncPackages, 1000)
+                env.npm_config_cache = env.HOME.."/.cache/npm"
+                require "mason".setup (opts)
+                enableLsps ()
+                vim.defer_fn (syncPackages, 1000)
         end,
 }

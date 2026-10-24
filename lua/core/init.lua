@@ -10,7 +10,7 @@ g.mapleader              = " "
 g.maplocalleader         = ","
 g.backdrop_wins          = { "dropbar_menu", "Glance", "rip-substitute", "terminal" }
 g.loaded_nvim_dir_plugin = 1
-g.nproc                  = tonumber(fn.system { "nproc" }) - 1
+g.nproc                  = tonumber (fn.system { "nproc" }) - 1
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

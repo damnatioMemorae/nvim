@@ -4,7 +4,7 @@ local api = vim.api
 local last_title = nil
 local last_hl    = "Normal"
 local win_hl     = "PmenuDoc"
-local hl_str     = "Normal:" .. win_hl .. ",FloatBorder:" .. win_hl
+local hl_str     = "Normal:"..win_hl..",FloatBorder:"..win_hl
 local border     = Border.Default.Normal
 
 local ui2          = require "vim._core.ui2"
@@ -100,27 +100,27 @@ local skip_messages = {
 }
 
 local function normalizedContent(src)
-        if type(src) ~= "table" then
-                return tostring(src or "")
+        if type (src) ~= "table" then
+                return tostring (src or "")
         end
-        return table.concat(vim
-                .iter(src)
-                :map(function(chunk)
-                        return type(chunk) == "table" and chunk[2] or nil
+        return table.concat (vim
+                .iter (src)
+                :map (function(chunk)
+                        return type (chunk) == "table" and chunk[2] or nil
                 end)
-                :totable())
+                :totable ())
 end
 
 local function overrideMsgWin()
         local win = ui2.wins and ui2.wins.msg
-        if not (win and api.nvim_win_is_valid(win)) then
+        if not (win and api.nvim_win_is_valid (win)) then
                 return
         end
-        if api.nvim_win_get_config(win).hide then
+        if api.nvim_win_get_config (win).hide then
                 return
         end
-        pcall(api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall(api.nvim_win_set_config, win, {
+        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
+        pcall (api.nvim_win_set_config, win, {
                 relative  = "editor",
                 anchor    = "NE",
                 row       = 2,
@@ -134,15 +134,15 @@ end
 
 local function overridePagerWin()
         local win = ui2.wins and ui2.wins.pager
-        if not (win and api.nvim_win_is_valid(win)) then
+        if not (win and api.nvim_win_is_valid (win)) then
                 return
         end
-        if api.nvim_win_get_config(win).hide then
+        if api.nvim_win_get_config (win).hide then
                 return
         end
-        local height = api.nvim_win_get_height(win)
-        pcall(api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall(api.nvim_win_set_config, win, {
+        local height = api.nvim_win_get_height (win)
+        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
+        pcall (api.nvim_win_set_config, win, {
                 border    = border,
                 height    = height,
                 style     = "minimal",
@@ -153,15 +153,15 @@ end
 
 local function overrideDialogWin()
         local win = ui2.wins and ui2.wins.dialog
-        if not (win and api.nvim_win_is_valid(win)) then
+        if not (win and api.nvim_win_is_valid (win)) then
                 return
         end
-        if api.nvim_win_get_config(win).hide then
+        if api.nvim_win_get_config (win).hide then
                 return
         end
-        local height = api.nvim_win_get_height(win)
-        pcall(api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall(api.nvim_win_set_config, win, {
+        local height = api.nvim_win_get_height (win)
+        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
+        pcall (api.nvim_win_set_config, win, {
                 border    = border,
                 height    = height,
                 style     = "minimal",
@@ -171,8 +171,8 @@ local function overrideDialogWin()
 end
 
 messages.set_pos = function(tgt)
-        orig_set_pos(tgt)
-        case(tgt) {
+        orig_set_pos (tgt)
+        case (tgt) {
                 pager  = overridePagerWin,
                 dialog = overrideDialogWin,
                 msg    = overrideMsgWin,
@@ -185,15 +185,15 @@ messages.msg_show = function(kind, content, replaceLast, history, append, id, tr
                 return
         end
 
-        local msg = normalizedContent(content)
+        local msg = normalizedContent (content)
 
         if vim
-        .iter(skip_messages)
-        :any(function(pat)
-                return msg:find(pat) ~= nil
+        .iter (skip_messages)
+        :any (function(pat)
+                return msg:find (pat) ~= nil
         end) then
                 return
         end
 
-        o_msg_show(kind, content, replaceLast, history, append, id, trigger)
+        o_msg_show (kind, content, replaceLast, history, append, id, trigger)
 end

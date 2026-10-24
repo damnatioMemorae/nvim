@@ -63,14 +63,14 @@ local format        = {
         ["space_after_comma"]                            = "true",
         ["space_after_comment_dash"]                     = "false",
         ["space_around_assign_operator"]                 = "true",
-        ["space_around_concat_operator"]                 = "true",
+        ["space_around_concat_operator"]                 = "false",
         ["space_around_logical_operator"]                = "true",
         ["space_around_math_operator"]                   = "true",
         ["space_around_table_append_operator"]           = "false",
         ["space_around_table_field_list"]                = "true",
         ["space_before_attribute"]                       = "false",
         ["space_before_closure_open_parenthesis"]        = "false",
-        ["space_before_function_call_open_parenthesis"]  = "false",
+        ["space_before_function_call_open_parenthesis"]  = "true",
         ["space_before_function_call_single_arg"]        = "true",
         ["space_before_function_open_parenthesis"]       = "false",
         ["space_before_inline_comment"]                  = "1",
@@ -111,7 +111,8 @@ local format        = {
 
         ["ignore_space_after_colon"]                 = "false",
         ["remove_call_expression_list_finish_comma"] = "false",
-        ["end_statement_with_semicolon"]             = "keep",
+        -- ["end_statement_with_semicolon"]             = "same_line",
+        ["end_statement_with_semicolon"]             = "replace_with_new_line",
 }
 local builtin       = {
         ["basic"]       = "enable",
@@ -138,22 +139,22 @@ local nvim_libs     = { env.VIMRUNTIME, "${3rd}/luv/library", "${3rd}/busted/lib
 
 local function makeGlob(libs)
         return function(prepend)
-                local globs = vim.deepcopy(prepend or {})
-                for _, mod in ipairs(libs) do
-                        for _, group in pairs(require(mod)) do
-                                vim.list_extend(globs, vim.tbl_keys(group))
+                local globs = vim.deepcopy (prepend or {})
+                for _, mod in ipairs (libs) do
+                        for _, group in pairs (require (mod)) do
+                                vim.list_extend (globs, vim.tbl_keys (group))
                         end
                 end
                 return globs
         end
 end
 local function onInit(client)
-        local path = uv.cwd()
+        local path = uv.cwd ()
 
         if path == fn.stdpath "config" then
-                client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua, {
+                client.config.settings.Lua = vim.tbl_deep_extend ("force", client.config.settings.Lua, {
                         workspace       = { library = nvim_libs, ignoreDir = "templates" },
-                        diagnostics     = { globals = makeGlob(modules) { "Snacks" } },
+                        diagnostics     = { globals = makeGlob (modules) { "Snacks" } },
                         groupFileStatus = { luadoc = "Any", conventions = "Any" },
                 })
         end
@@ -164,7 +165,7 @@ return {
         cmd          = { "lua-language-server" },
         filetypes    = { "lua" },
         root_markers = fn.has "nvim-0.11.3" == 1 and { root_markers1, root_markers2, { ".git" } }
-            or vim.list_extend(vim.list_extend(root_markers1, root_markers2), { ".git" }),
+            or vim.list_extend (vim.list_extend (root_markers1, root_markers2), { ".git" }),
         settings     = {
                 Lua = {
                         completion    = {

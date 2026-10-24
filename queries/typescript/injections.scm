@@ -1,4 +1,4 @@
- ; extends
+;extends
 
 ((comment) @injection.language
         (template_string

@@ -5,7 +5,7 @@ local opt_l = vim.opt_local
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-diag.enable(false, { bufnr = 0 })
+diag.enable (false, { bufnr = 0 })
 opt_l.wrap          = true
 opt_l.colorcolumn   = ""
 opt_l.statuscolumn  = ""

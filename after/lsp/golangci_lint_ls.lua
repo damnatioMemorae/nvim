@@ -35,13 +35,13 @@ return {
                 -- version using `go version -m $(which golangci-lint) | grep '^\smod'`.
                 if vim.fn.executable "go" == 1 then
                         local exe     = vim.fn.exepath "golangci-lint"
-                        local version = vim.system { "go", "version", "-m", exe }:wait()
-                        v1            = string.match(version.stdout, "\tmod\tgithub.com/golangci/golangci%-lint\t")
-                        v2            = string.match(version.stdout, "\tmod\tgithub.com/golangci/golangci%-lint/v2\t")
+                        local version = vim.system { "go", "version", "-m", exe }:wait ()
+                        v1            = string.match (version.stdout, "\tmod\tgithub.com/golangci/golangci%-lint\t")
+                        v2            = string.match (version.stdout, "\tmod\tgithub.com/golangci/golangci%-lint/v2\t")
                 end
                 if not v1 and not v2 then
-                        local version = vim.system { "golangci-lint", "version" }:wait()
-                        v1            = string.match(version.stdout, "version v?1%.")
+                        local version = vim.system { "golangci-lint", "version" }:wait ()
+                        v1            = string.match (version.stdout, "version v?1%.")
                 end
                 if v1 then
                         config.init_options.command = { "golangci-lint", "run", "--out-format", "json" }

@@ -15,8 +15,8 @@ local _style = {
 local root_markers1 = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc" }
 local root_markers2 = { ".luacheckrc", ".stylua.toml", "stylua.toml", "selene.toml", "selene.yml" }
 
-local mason = vim.fn.stdpath "data" .. "/mason/bin"
-local _lazy = vim.fn.stdpath "data" .. "/lazy"
+local mason = vim.fn.stdpath "data".."/mason/bin"
+local _lazy = vim.fn.stdpath "data".."/lazy"
 local _libs = { vim.env.VIMRUNTIME, "${3rd}/luv/library", "${3rd}/busted/library" }
 
 ---@type vim.lsp.Config
@@ -24,7 +24,7 @@ return {
         cmd          = { "emmylua_ls" },
         filetypes    = { "lua" },
         root_markers = vim.fn.has "nvim-0.11.3" == 1 and { root_markers1, root_markers2, { ".git" } }
-            or vim.list_extend(vim.list_extend(root_markers1, root_markers2), { ".git" }),
+            or vim.list_extend (vim.list_extend (root_markers1, root_markers2), { ".git" }),
         settings     = {
                 emmylua = {
                         completion     = {
@@ -55,7 +55,7 @@ return {
                         hover          = { enable = true, customDetail = 255 },
                         format         = {
                                 externalTool = {
-                                        program = mason .. "/emmylua-codeformat",
+                                        program = mason.."/emmylua-codeformat",
                                         args    = {
                                                 "-",
                                                 "-i",

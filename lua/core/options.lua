@@ -30,7 +30,7 @@ optq -- O
     { "winminwidth", 5 }
     { "inccommand", "split" }
     { "pumblend", 0 }
-    { "shortmess", "tF" .. "TIcC" .. "as" .. "WoO" .. "Sl" }
+    { "shortmess", "tFTIcCasWoOSl" }
     { "incsearch", true }
     { "scrolloff", 99 }
     { "showmode", false }
@@ -66,7 +66,7 @@ optq -- OPT
 
 optq -- G
 "g"
-    { "projectsDir", vim.env.HOME .. "/deeznuts/" }
+    { "projectsDir", vim.env.HOME.."/deeznuts/" }
     { "localRepos", vim.fs.normalize "$HOME/deeznuts/" }
     { "codeLens", true }
     { "inlayHints", true }

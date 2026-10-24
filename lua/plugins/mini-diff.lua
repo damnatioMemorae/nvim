@@ -14,7 +14,7 @@ return {
         version = false,
         event   = "BufReadPost",
         init    = function() vim.o.signcolumn = "yes:1" end,
-        keys    = { { "<leader>g", function() require "mini.diff".toggle_overlay() end } },
+        keys    = { { "<leader>g", function() require "mini.diff".toggle_overlay () end } },
         opts    = {
                 delay   = { text_change = 0 },
                 view    = {

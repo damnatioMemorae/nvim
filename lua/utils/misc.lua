@@ -10,20 +10,20 @@ local api = vim.api
 ---@param intColor number
 ---@return string
 local function parseHex(intColor)
-        return string.format("#%x", intColor)
+        return string.format ("#%x", intColor)
 end
 
 ---@param name string
 ---@param fallback? table
 ---@return table
 local function getHl(name, fallback)
-        if fn.hlexists(name) then
-                local group = api.nvim_get_hl(0, { name = name })
+        if fn.hlexists (name) then
+                local group = api.nvim_get_hl (0, { name = name })
                 local fg    = group.fg
                 local bg    = group.bg
                 return {
-                        fg = fg == nil and "NONE" or parseHex(fg),
-                        bg = bg == nil and "NONE" or parseHex(bg),
+                        fg = fg == nil and "NONE" or parseHex (fg),
+                        bg = bg == nil and "NONE" or parseHex (bg),
                 }
         end
         return fallback or {}
@@ -32,8 +32,8 @@ end
 ---- BACKDROP ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function isFloatingWin()
-        local win = api.nvim_get_current_win()
-        return api.nvim_win_get_config(win).relative ~= ""
+        local win = api.nvim_get_current_win ()
+        return api.nvim_win_get_config (win).relative ~= ""
 end
 
 ---@param delEvents? vim.api.keyset.events|vim.api.keyset.events[]
@@ -43,9 +43,9 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
         delPattern           = delPattern or nil
         backdropLevel        = backdropLevel or g.backdrop
         local backdrop_name  = "Backdrop"
-        local zindex         = api.nvim_win_get_config(api.nvim_get_current_win()).zindex
-        local backdrop_bufnr = api.nvim_create_buf(false, true)
-        local win            = api.nvim_open_win(backdrop_bufnr, false, {
+        local zindex         = api.nvim_win_get_config (api.nvim_get_current_win ()).zindex
+        local backdrop_bufnr = api.nvim_create_buf (false, true)
+        local win            = api.nvim_open_win (backdrop_bufnr, false, {
                 relative  = "editor",
                 row       = 0,
                 col       = 0,
@@ -55,20 +55,20 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
                 style     = "minimal",
                 zindex    = zindex - 10,
         })
-        api.nvim_set_hl(0, backdrop_name, { bg = "#000000" })
-        wo[win].winhighlight        = "Normal:" .. backdrop_name
+        api.nvim_set_hl (0, backdrop_name, { bg = "#000000" })
+        wo[win].winhighlight        = "Normal:"..backdrop_name
         wo[win].winblend            = backdropLevel
         bo[backdrop_bufnr].buftype  = "nofile"
         bo[backdrop_bufnr].filetype = "backdrop"
         vim.cmd "redraw"
-        auq(delEvents) {
+        auq (delEvents) {
                 pattern  = delPattern,
                 callback = function()
-                        if isFloatingWin() and api.nvim_buf_is_valid(backdrop_bufnr) then
-                                api.nvim_buf_delete(backdrop_bufnr, { force = true })
+                        if isFloatingWin () and api.nvim_buf_is_valid (backdrop_bufnr) then
+                                api.nvim_buf_delete (backdrop_bufnr, { force = true })
                         end
-                        if api.nvim_win_is_valid(win) then
-                                api.nvim_win_close(win, true)
+                        if api.nvim_win_is_valid (win) then
+                                api.nvim_win_close (win, true)
                         end
                 end,
         }

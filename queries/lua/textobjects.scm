@@ -1,4 +1,4 @@
-; extends
+;extends
 
 (function_call name:(_) @call.caller)
 (function_declaration name:(_) @function.name)

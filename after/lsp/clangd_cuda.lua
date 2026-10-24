@@ -3,7 +3,7 @@ local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
 
-local T = require "utils.luq".applicators.thunk
+local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -11,54 +11,54 @@ local function sourceHeader(bufnr)
         local method_name = "textDocument/switchSourceHeader"
         local client      = lsp.get_clients { bufnr = bufnr, name = "clangd" }[1]
         if not client then
-                return vim.notify(("method %s is not supported by any servers active on the current buffer"):format(
+                return vim.notify (("method %s is not supported by any servers active on the current buffer"):format (
                         method_name))
         end
-        local params = lsp.util.make_text_document_params(bufnr)
+        local params = lsp.util.make_text_document_params (bufnr)
         ---@diagnostic disable-next-line: unknown-diag-code
         ---@diagnostic disable-next-line: param-type-not-match, param-type-mismatch
-        client.request(method_name, params, function(err, result)
-                               if err then
-                                       error(tostring(err))
-                               end
-                               if not result then
-                                       vim.notify "corresponding file cannot be determined"
-                                       return
-                               end
-                               cmd.edit(vim.uri_to_fname(result))
-                       end, bufnr)
+        client.request (method_name, params, function(err, result)
+                                if err then
+                                        error (tostring (err))
+                                end
+                                if not result then
+                                        vim.notify "corresponding file cannot be determined"
+                                        return
+                                end
+                                cmd.edit (vim.uri_to_fname (result))
+                        end, bufnr)
 end
 
 local function symbolInfo()
-        local bufnr         = api.nvim_get_current_buf()
+        local bufnr         = api.nvim_get_current_buf ()
         local clangd_client = lsp.get_clients { bufnr = bufnr, name = "clangd" }[1]
         ---@diagnostic disable-next-line: unknown-diag-code
         ---@diagnostic disable-next-line: param-type-not-match, missing-parameter, param-type-mismatch
         if not clangd_client or not clangd_client.supports_method "textDocument/symbolInfo" then
-                return vim.notify("Clangd client not found", levels.ERROR)
+                return vim.notify ("Clangd client not found", levels.ERROR)
         end
-        local win    = api.nvim_get_current_win()
-        local params = lsp.util.make_position_params(win, clangd_client.offset_encoding)
+        local win    = api.nvim_get_current_win ()
+        local params = lsp.util.make_position_params (win, clangd_client.offset_encoding)
         ---@diagnostic disable-next-line: unknown-diag-code
         ---@diagnostic disable-next-line: param-type-not-match, param-type-mismatch
-        clangd_client.request("textDocument/symbolInfo", params, function(err, res)
-                                      if err or #res == 0 then
-                                              -- Clangd always returns an error, there is not reason to parse it
-                                              return
-                                      end
-                                      local container = string.format("container: %s", res[1].containerName) ---@type string
-                                      local name      = string.format("name: %s", res[1].name) ---@type string
-                                      lsp.util.open_floating_preview({ name, container }, "", {
-                                              height    = 2,
-                                              width     = math.max(string.len(name), string.len(container)),
-                                              focusable = false,
-                                              focus     = false,
-                                              border    = Border.Default.Normal,
-                                              title     = "Symbol Info",
-                                      })
-                                      ---@diagnostic disable-next-line: unknown-diag-code
-                                      ---@diagnostic disable-next-line: param-type-not-match, param-type-mismatch
-                              end, bufnr)
+        clangd_client.request ("textDocument/symbolInfo", params, function(err, res)
+                                       if err or #res == 0 then
+                                               -- Clangd always returns an error, there is not reason to parse it
+                                               return
+                                       end
+                                       local container = string.format ("container: %s", res[1].containerName) ---@type string
+                                       local name      = string.format ("name: %s", res[1].name) ---@type string
+                                       lsp.util.open_floating_preview ({ name, container }, "", {
+                                               height    = 2,
+                                               width     = math.max (string.len (name), string.len (container)),
+                                               focusable = false,
+                                               focus     = false,
+                                               border    = Border.Default.Normal,
+                                               title     = "Symbol Info",
+                                       })
+                                       ---@diagnostic disable-next-line: unknown-diag-code
+                                       ---@diagnostic disable-next-line: param-type-not-match, param-type-mismatch
+                               end, bufnr)
 end
 
 return {
@@ -118,7 +118,7 @@ return {
                 end
         end,
         on_attach    = function(client, buf)
-                bcmq(buf) "ClangdSourceHeader" (T(sourceHeader)(buf)) { desc = "Switch source/header" }
-                bcmq(buf) "ClangdSymbolInfo" (T(symbolInfo)(buf, client)) { desc = "Show symbol info" }
+                bcmq (buf) "ClangdSourceHeader" (T (sourceHeader) (buf)) { desc = "Switch source/header" }
+                bcmq (buf) "ClangdSymbolInfo" (T (symbolInfo) (buf, client)) { desc = "Show symbol info" }
         end,
 }

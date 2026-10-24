@@ -7,12 +7,12 @@ local function format(symbol)
         return iter {
                     { "", icons.definiton, "Def" },
                     { ref, "r", "Ref" },
-                    { cnt > 0 and ("+%d"):format(cnt), "", "@define" },
+                    { cnt > 0 and ("+%d"):format (cnt), "", "@define" },
             }
-            :filter(function(i) return i[1] end)
-            :fold({}, function(acc, i)
+            :filter (function(i) return i[1] end)
+            :fold ({}, function(acc, i)
                     if #acc > 0 then acc[#acc + 1] = { "", "NonText" } end
-                    acc[#acc + 1] = { " " .. i[2] .. i[1], i[3]:match "^@" and i[3] or "Symbol" .. i[3] }
+                    acc[#acc + 1] = { " "..i[2]..i[1], i[3]:match "^@" and i[3] or "Symbol"..i[3] }
                     return acc
             end)
 end

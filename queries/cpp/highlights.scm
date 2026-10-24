@@ -1,4 +1,4 @@
-; extends
+;extends
 
 ((placeholder_type_specifier) @type.builtin.cpp
         (#eq? @keyword.return "auto")

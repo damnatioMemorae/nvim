@@ -5,26 +5,26 @@ local std_lib   = nil
 ---@param onComplete fun(dir: string | nil)
 local function identifyGoDir(customArgs, onComplete)
         local cmd = { "go", "env", customArgs.envvar_id }
-        vim.system(cmd, { text = true }, function(output)
-                local res = vim.trim(output.stdout or "")
+        vim.system (cmd, { text = true }, function(output)
+                local res = vim.trim (output.stdout or "")
                 if output.code == 0 and res ~= "" then
                         if customArgs.custom_subdir and customArgs.custom_subdir ~= "" then
-                                res = res .. customArgs.custom_subdir
+                                res = res..customArgs.custom_subdir
                         end
-                        onComplete(res)
+                        onComplete (res)
                         return
                 end
-                vim.schedule(function()
-                        vim.notify(
-                                ("[gopls] identify " .. customArgs.envvar_id .. " dir cmd failed with code %d: %s\n%s")
-                                :format(
+                vim.schedule (function()
+                        vim.notify (
+                                ("[gopls] identify "..customArgs.envvar_id.." dir cmd failed with code %d: %s\n%s")
+                                :format (
                                         output.code,
-                                        vim.inspect(cmd),
+                                        vim.inspect (cmd),
                                         output.stderr
                                 )
                         )
                 end)
-                onComplete(nil)
+                onComplete (nil)
         end)
 end
 
@@ -34,7 +34,7 @@ local function getStdLibDir()
                 return std_lib
         end
 
-        identifyGoDir({ envvar_id = "GOROOT", custom_subdir = "/src" }, function(dir)
+        identifyGoDir ({ envvar_id = "GOROOT", custom_subdir = "/src" }, function(dir)
                 if dir then
                         std_lib = dir
                 end
@@ -48,7 +48,7 @@ local function getModCacheDir()
                 return mod_cache
         end
 
-        identifyGoDir({ envvar_id = "GOMODCACHE" }, function(dir)
+        identifyGoDir ({ envvar_id = "GOMODCACHE" }, function(dir)
                 if dir then
                         mod_cache = dir
                 end
@@ -59,19 +59,19 @@ end
 ---@param fname string
 ---@return string?
 local function getRootDir(fname)
-        if mod_cache and fname:sub(1, #mod_cache) == mod_cache then
+        if mod_cache and fname:sub (1, #mod_cache) == mod_cache then
                 local clients = vim.lsp.get_clients { name = "gopls" }
                 if #clients > 0 then
                         return clients[#clients].config.root_dir
                 end
         end
-        if std_lib and fname:sub(1, #std_lib) == std_lib then
+        if std_lib and fname:sub (1, #std_lib) == std_lib then
                 local clients = vim.lsp.get_clients { name = "gopls" }
                 if #clients > 0 then
                         return clients[#clients].config.root_dir
                 end
         end
-        return vim.fs.root(fname, "go.work") or vim.fs.root(fname, "go.mod") or vim.fs.root(fname, ".git")
+        return vim.fs.root (fname, "go.work") or vim.fs.root (fname, "go.mod") or vim.fs.root (fname, ".git")
 end
 
 return {
@@ -79,11 +79,11 @@ return {
         filetypes    = { "go", "gomod", "gowork", "gotmpl", "gosum", "gohtmltmpl", "gotexttmpl" },
         ---[[
         root_dir     = function(bufnr, onDir)
-                local fname = vim.api.nvim_buf_get_name(bufnr)
-                getModCacheDir()
-                getStdLibDir()
+                local fname = vim.api.nvim_buf_get_name (bufnr)
+                getModCacheDir ()
+                getStdLibDir ()
                 -- see: https://github.com/neovim/nvim-lspconfig/issues/804
-                onDir(getRootDir(fname))
+                onDir (getRootDir (fname))
         end,
         --]]
         capabilities = {

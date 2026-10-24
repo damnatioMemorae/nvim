@@ -12,13 +12,13 @@ local ignore_patterns = {
 }
 
 o.findfunc = function(text, _)
-        local files  = fn.glob("**/*", true, true)
+        local files  = fn.glob ("**/*", true, true)
         local result = {}
-        for _, f in ipairs(files) do
-                if fn.isdirectory(f) == 0 then
+        for _, f in ipairs (files) do
+                if fn.isdirectory (f) == 0 then
                         local skip = false
-                        for _, pat in ipairs(ignore_patterns) do
-                                if f:match(pat) then
+                        for _, pat in ipairs (ignore_patterns) do
+                                if f:match (pat) then
                                         skip = true
                                         break
                                 end
@@ -28,5 +28,5 @@ o.findfunc = function(text, _)
                         end
                 end
         end
-        return fn.matchfuzzy(result, text)
+        return fn.matchfuzzy (result, text)
 end

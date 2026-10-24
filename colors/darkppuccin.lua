@@ -7,7 +7,7 @@ local api = vim.api
 ---@param name string
 ---@return fun(opts: vim.api.keyset.highlight)
 local function h(name)
-        return function(opts) api.nvim_set_hl(0, name, opts) end
+        return function(opts) api.nvim_set_hl (0, name, opts) end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -232,6 +232,7 @@ h "Backdrop" { bg = "#000000" }
 h "FoldTextInner" { fg = colors.surface2 }
 h "StatusLine" { bg = colors.mantle0 }
 h "QfText" { fg = colors.subtext0 }
+h "Title" { fg = colors.teal }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq --> Special
@@ -267,7 +268,6 @@ _linq --> colors.surface0
 "Visual"
     "ColorColumn"
     "CursorColumn"
-    "LspReferenceText"
     "QuickFixLine"
     "SnippetTabstop"
     "SnippetTabstopActive"
@@ -302,13 +302,6 @@ _linq --> NonText
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 h "LspInlayHint" { fg = colors.surface2, bg = colors.base }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-_linq --> Visual
-"LspReferenceText"
-    "LspReferenceRead"
-    "LspReferenceTarget"
-    "LspReferenceWrite"
-    "LspSignatureActiveParameter"
 
 ---- PMENU ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local Pmenu = hlq "Pmenu"
@@ -439,7 +432,6 @@ _linq --> colors.green
 
 _linq --> colors.pink
 "Special"
-    "Title"
     "Character"
     "SpecialKey"
     "Tag"

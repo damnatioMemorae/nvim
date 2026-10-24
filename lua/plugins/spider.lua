@@ -2,7 +2,7 @@ local nx  = { "n", "x" }
 local nxo = { "n", "x", "o" }
 
 local function move(motion)
-        return "<cmd>lua require('spider').motion('" .. motion .. "')<CR>"
+        return "<cmd>lua require('spider').motion('"..motion.."')<CR>"
 end
 
 return {

@@ -6,8 +6,8 @@ return {
         cmd       = { "ols" },
         filetypes = { "odin" },
         root_dir  = function(bufnr, onDir)
-                local fname = api.nvim_buf_get_name(bufnr)
-                onDir(util.root_pattern("ols.json", ".git", "*.odin")(fname))
+                local fname = api.nvim_buf_get_name (bufnr)
+                onDir (util.root_pattern ("ols.json", ".git", "*.odin") (fname))
         end,
         settings  = {
                 enable_format                           = true,

@@ -1,23 +1,22 @@
----@param increment boolean
----@param g? boolean
 local function dial(increment, g)
         return function()
-                local mode      = vim.fn.mode(true)
+                local mode      = vim.fn.mode (true)
                 local is_visual = mode == "v" or mode == "V" or mode == "\22"
-                local func      = (increment and "inc" or "dec") ..
-                    (g and "_g" or "_") .. (is_visual and "visual" or "normal")
+                local func      = (increment and "inc" or "dec")..
+                    (g and "_g" or "_")..(is_visual and "visual" or "normal")
                 local group     = vim.g.dials_by_ft[vim.bo.filetype] or "default"
-                return require "dial.map"[func](group)
+                return require "dial.map"[func] (group)
         end
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "monaqa/dial.nvim",
         keys   = {
-                { "<C-a>",  dial(true),        expr = true, desc = "Dial increment", mode = { "n", "x" } },
-                { "<C-x>",  dial(false),       expr = true, desc = "Dial decrement", mode = { "n", "x" } },
-                { "g<C-a>", dial(true, true),  expr = true, desc = "Dial increment", mode = { "n", "x" } },
-                { "g<C-x>", dial(false, true), expr = true, desc = "Dial decrement", mode = { "n", "x" } },
+                { "<C-a>",  dial (true),        expr = true, desc = "Dial increment", mode = { "n", "x" } },
+                { "<C-x>",  dial (false),       expr = true, desc = "Dial decrement", mode = { "n", "x" } },
+                { "g<C-a>", dial (true, true),  expr = true, desc = "Dial increment", mode = { "n", "x" } },
+                { "g<C-x>", dial (false, true), expr = true, desc = "Dial decrement", mode = { "n", "x" } },
         },
         opts   = function()
                 local augend                     = require "dial.augend"
@@ -43,6 +42,7 @@ return {
                 local on_off_capitalized         = augend.constant.new { elements = { "On", "Off" }, word = true, cyclic = true }
                 local enable_disable             = augend.constant.new { elements = { "enable", "disable" }, word = true, cyclic = true }
                 local enable_disable_capitalized = augend.constant.new { elements = { "Enable", "Disable" }, word = true, cyclic = true }
+                local toggle_block_comment       = augend.constant.new { elements = { "--[[", "---[[" }, word = false, cyclic = true }
                 -- local case                         = augend.case.new({ types = { "camelCase", "PascalCase", "kebab-case", "snake_case", "SCREAMING_SNAKE_CASE" }, cyclic = true })
                 return {
                         dials_by_ft = {
@@ -81,6 +81,7 @@ return {
                                         on_off_capitalized,
                                         enable_disable,
                                         enable_disable_capitalized,
+                                        toggle_block_comment,
                                 },
                                 only_in_visual = {
                                         augend.constant.alias.alpha,
@@ -100,12 +101,12 @@ return {
                 }
         end,
         config = function(_, opts)
-                for name, group in pairs(opts.groups) do
+                for name, group in pairs (opts.groups) do
                         if name ~= "default" then
-                                vim.list_extend(group, opts.groups.default)
+                                vim.list_extend (group, opts.groups.default)
                         end
                 end
-                require "dial.config".augends:register_group(opts.groups)
+                require "dial.config".augends:register_group (opts.groups)
                 vim.g.dials_by_ft = opts.dials_by_ft
         end,
 }

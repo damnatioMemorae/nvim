@@ -3,7 +3,12 @@ return {
         version = false,
         event   = "BufReadPost",
         opts    = {
-                custom_surroundings    = nil,
+                custom_surroundings    = {
+                        ["-"] = {
+                                input  = { "-" },
+                                output = { left = "--".."[[", right = "--".."]]" },
+                        },
+                },
                 highlight_duration     = 1000,
                 n_lines                = 80,
                 silent                 = true,
@@ -12,8 +17,8 @@ return {
                 mappings               = {
                         add            = "ss",
                         delete         = "sd",
-                        highlight      = "sh",
-                        replace        = "sr",
+                        highlight      = "",
+                        replace        = "sS",
                         update_n_lines = "sn",
                         suffix_last    = "h",
                         suffix_next    = "l",

@@ -4,8 +4,6 @@ hlq "TinyInlineDiagnosticVirtualText"
     { "Info", "DiagnosticVirtualTextInfo" }
     { "Hint", "DiagnosticVirtualTextHint" }
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "rachartier/tiny-inline-diagnostic.nvim",
         event    = "LspAttach",
@@ -43,7 +41,7 @@ return {
                 },
         },
         config   = function(_, opts)
-                require "tiny-inline-diagnostic".setup(opts)
+                require "tiny-inline-diagnostic".setup (opts)
                 vim.diagnostic.config { virtual_text = false }
         end,
 }

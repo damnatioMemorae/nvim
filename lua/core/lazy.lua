@@ -9,18 +9,18 @@ local levels = vim.log.levels
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local lazypath = fn.stdpath "data" .. "/lazy/lazy.nvim"
-if not uv.fs_stat(lazypath) then
+local lazypath = fn.stdpath "data".."/lazy/lazy.nvim"
+if not uv.fs_stat (lazypath) then
         local repo = "https://github.com/folke/lazy.nvim.git"
         local args = { "git", "clone", "--filter=blob:none", "--branch=stable", repo, lazypath }
-        local out  = vim.system(args):wait()
+        local out  = vim.system (args):wait ()
         if out.code == 0 then return end
-        api.nvim_echo({ { "Failed to clone lazy.nvim:\n" .. out.stderr, "ErrorMsg" } }, true, {})
-        fn.getchar()
-        os.exit(1)
+        api.nvim_echo ({ { "Failed to clone lazy.nvim:\n"..out.stderr, "ErrorMsg" } }, true, {})
+        fn.getchar ()
+        os.exit (1)
 end
 
-opt.runtimepath:prepend(lazypath)
+opt.runtimepath:prepend (lazypath)
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -42,15 +42,15 @@ require "lazy".setup {
                         ["<localleader>t"] = false,
                         ["<localleader>i"] = false,
                         ["gi"]             = { function(plug)
-                                local url    = plug.url:gsub("%.git$", "")
-                                local line   = api.nvim_get_current_line()
+                                local url    = plug.url:gsub ("%.git$", "")
+                                local line   = api.nvim_get_current_line ()
                                 local issue  = line:match "#(%d+)"
-                                local commit = line:match(("%x"):rep(6) .. "+")
+                                local commit = line:match (("%x"):rep (6).."+")
                                 if issue then
-                                        ui.open(url .. "/issues/" .. issue)
+                                        ui.open (url.."/issues/"..issue)
                                 end
                                 if commit then
-                                        ui.open(url .. "/commit/" .. commit)
+                                        ui.open (url.."/commit/"..commit)
                                 end
                         end, desc = "Open issue/commit" },
                 },
@@ -101,20 +101,20 @@ local function checkForDuplicateKeys()
                         already_mapped[mode][lhs] = true
                         return
                 end
-                local msg = ("Duplicate keymap: %s (%s)"):format(lhs, mode)
-                vim.notify(msg, levels.WARN, { timeout = 2000 })
+                local msg = ("Duplicate keymap: %s (%s)"):format (lhs, mode)
+                vim.notify (msg, levels.WARN, { timeout = 2000 })
         end
         local function checkKey(key)
                 if key.ft then return end
                 local lhs   = key[1] or key
-                local modes = type(key.mode) == "table" and key.mode or { key.mode or "n" }
-                iter(modes):each(function(mode) check(mode, lhs) end)
+                local modes = type (key.mode) == "table" and key.mode or { key.mode or "n" }
+                iter (modes):each (function(mode) check (mode, lhs) end)
         end
 
-        iter(require "lazy".plugins())
-            :filter(function(plugin) return plugin.keys ~= nil end)
-            :each(function(plugin) iter(plugin.keys):each(checkKey) end)
+        iter (require "lazy".plugins ())
+            :filter (function(plugin) return plugin.keys ~= nil end)
+            :each (function(plugin) iter (plugin.keys):each (checkKey) end)
 end
 
-vim.defer_fn(checkForDuplicateKeys, 4000)
-api.nvim_set_hl(0, "LazyNormal", { link = "Normal" })
+vim.defer_fn (checkForDuplicateKeys, 4000)
+api.nvim_set_hl (0, "LazyNormal", { link = "Normal" })

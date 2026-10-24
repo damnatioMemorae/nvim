@@ -2,7 +2,7 @@ local opt_l = vim.opt_local
 
 local function md(_)
         return function(__)
-                return function() return require "functions.md-tools"[_](__) end
+                return function() return require "functions.md-tools"[_] (__) end
         end
 end
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -23,11 +23,11 @@ opt_l.conceallevel  = 2
 opt_l.concealcursor = "n"
 
 -- hard-wrap when typing beyond `textwidth`
-vim.schedule(function() opt_l.formatoptions:append "t" end)
+vim.schedule (function() opt_l.formatoptions:append "t" end)
 
 ---- ABBREVIATIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-abbr "->" "→"
+abbr "→" "->"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

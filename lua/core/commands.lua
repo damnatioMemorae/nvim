@@ -11,40 +11,41 @@ local iter = vim.iter
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 cmq "SudoWrite" (function() -- SUDO WRITE
-        local tmp = vim.fn.tempname()
-        vim.cmd("write! " .. tmp)
-        vim.cmd("terminal sudo tee % < " .. tmp .. " > /dev/null")
-        vim.cmd "e!"
-end) {}
+        local tmp = fn.tempname ()
+        cmd ("write! "..tmp)
+        cmd ("terminal sudo tee % < "..tmp.." > /dev/null")
+        cmd "e!"
+end) { desc = "Write with sudo" }
 
 cmq "Scratch" (function() -- SCRATCH
         cmd "rightb 30new"
-        local buf = api.nvim_get_current_buf()
+        local buf = api.nvim_get_current_buf ()
         iter { filetype = "scratch", buftype = "nofile", bufhidden = "wipe", swapfile = false, modifiable = true }
-            :enumerate()
-            :map(function(name, value) api.nvim_set_option_value(name, value, { buf = buf }) end)
+            :enumerate ()
+            :map (function(name, value) api.nvim_set_option_value (name, value, { buf = buf }) end)
 end) { desc = "Open a scratch buffer", nargs = 0 }
 
 cmq "LspCapabilities" (function(ctx) -- LSP CAPABILITIES
         local client  = lsp.get_clients { name = ctx.args }[1]
-        local new_buf = api.nvim_create_buf(true, true)
+        local new_buf = api.nvim_create_buf (true, true)
         local info    = {
                 config              = client.config,
                 capabilities        = client.capabilities,
                 server_capabilities = client.server_capabilities,
         }
-        api.nvim_buf_set_lines(new_buf, 0, -1, false, vim.split(vim.inspect(info), "\n"))
-        api.nvim_buf_set_name(new_buf, client.name .. " capabilities")
+        api.nvim_buf_set_lines (new_buf, 0, -1, false, vim.split (vim.inspect (info), "\n"))
+        api.nvim_buf_set_name (new_buf, client.name.." capabilities")
         bo[new_buf].filetype = "lua"
-        cmd.buffer(new_buf)
+        cmd.buffer (new_buf)
         keymapq { "n", "q", cmd.bdelete, buffer = new_buf }
 end) {
+            desc     = "Get LSP capabilities",
             nargs    = 1,
             complete = function()
                     return vim
-                        .iter(lsp.get_clients { bufnr = 0 })
-                        :map(function(client) return client.name end)
-                        :totable()
+                        .iter (lsp.get_clients { bufnr = 0 })
+                        :map (function(client) return client.name end)
+                        :totable ()
             end,
     }
 
@@ -52,7 +53,7 @@ do -- RUN ON SAVE
         local current_job = nil
         local function startTask(task, data)
                 local old   = current_job
-                current_job = fn.jobstart(task, {
+                current_job = fn.jobstart (task, {
                         stdout_buffered = false,
                         on_stdout       = data,
                         on_err          = data,
@@ -62,39 +63,39 @@ do -- RUN ON SAVE
                                 end
                         end,
                 })
-                if old then fn.jobstop(old) end
+                if old then fn.jobstop (old) end
         end
         local function attachToBuf(pattern, task)
                 local width = 30
-                local buf   = api.nvim_create_buf(false, true)
+                local buf   = api.nvim_create_buf (false, true)
                 cmd "vsplit"
-                local win = api.nvim_get_current_win()
-                api.nvim_win_set_buf(win, buf)
-                api.nvim_win_resize(win, math.floor(o.columns * 0.01 * width), -1)
+                local win = api.nvim_get_current_win ()
+                api.nvim_win_set_buf (win, buf)
+                api.nvim_win_resize (win, math.floor (o.columns * 0.01 * width), -1)
                 wo[win].number         = false
                 wo[win].relativenumber = false
                 wo[win].statuscolumn   = " "
                 auq "BufWritePost" {
-                        group    = api.nvim_create_augroup("RunOnSave", { clear = true }),
+                        group    = api.nvim_create_augroup ("RunOnSave", { clear = true }),
                         pattern  = pattern,
                         callback = function()
                                 local ns         = api.nvim_create_namespace "AutoRunner"
-                                local file       = api.nvim_buf_get_name(0)
-                                local root       = fs.root(0, { ".git" }) or ""
-                                local file_path  = fs.relpath(root, file)
-                                local line_count = api.nvim_buf_line_count(buf)
-                                api.nvim_buf_set_lines(buf, -1, -1, false, { file_path })
-                                api.nvim_buf_set_extmark(buf, ns, line_count, 0, { line_hl_group = "LspInlayHint" })
+                                local file       = api.nvim_buf_get_name (0)
+                                local root       = fs.root (0, { ".git" }) or ""
+                                local file_path  = fs.relpath (root, file)
+                                local line_count = api.nvim_buf_line_count (buf)
+                                api.nvim_buf_set_lines (buf, -1, -1, false, { file_path })
+                                api.nvim_buf_set_extmark (buf, ns, line_count, 0, { line_hl_group = "LspInlayHint" })
                                 local append_data = function(_, data)
-                                        if data then api.nvim_buf_set_lines(buf, -1, -1, false, data) end
+                                        if data then api.nvim_buf_set_lines (buf, -1, -1, false, data) end
                                 end
-                                startTask(task, append_data)
+                                startTask (task, append_data)
                         end,
                 }
         end
         cmq "AutoRun" (function()
                 local pattern = fn.input "Pattern: "
-                local task    = vim.split(fn.input "Command: ", " ")
-                attachToBuf(pattern, task)
-        end) {}
+                local task    = vim.split (fn.input "Command: ", " ")
+                attachToBuf (pattern, task)
+        end) { desc = "Run program on save" }
 end

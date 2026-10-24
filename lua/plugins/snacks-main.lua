@@ -1,4 +1,3 @@
-local v   = vim.v
 local bo  = vim.bo
 local fn  = vim.fn
 local fs  = vim.fs
@@ -25,10 +24,6 @@ hlq "SnacksPicker"
     { "ListCursorLine", "PmenuSel" }
     { "PathIgnored", "Directory" }
     { "PathHidden", "Directory" }
-
-local function pick(_)
-        return function() return Snacks.picker[_]() end
-end
 
 local picker = {
         prompt     = " > ",
@@ -63,38 +58,38 @@ local picker = {
                                 "--files",
                                 "--sortr=modified",
                                 "--no-config",
-                                ("--ignore-file=" .. env.HOME .. "/.config/ripgrep/ignore"),
+                                ("--ignore-file="..env.HOME.."/.config/ripgrep/ignore"),
                         },
                         hidden  = true,
                         matcher = { frecency = true },
                         win     = { input = { keys = { [":"] = { "complete_and_add_colon", mode = "i" } } } },
                         confirm = function(picker, item, action)
-                                local abs_path       = Snacks.picker.util.path(item) or ""
-                                local symlink_target = uv.fs_readlink(abs_path)
+                                local abs_path       = Snacks.picker.util.path (item) or ""
+                                local symlink_target = uv.fs_readlink (abs_path)
                                 if symlink_target then
-                                        local link_dir = fs.dirname(item._path)
-                                        local original = fs.normalize(link_dir .. "/" .. symlink_target)
-                                        assert(uv.fs_stat(original), "file does not exist: " .. original)
+                                        local link_dir = fs.dirname (item._path)
+                                        local original = fs.normalize (link_dir.."/"..symlink_target)
+                                        assert (uv.fs_stat (original), "file does not exist: "..original)
                                         item._path = original
                                 end
                                 local binary_ext = { "pdf", "png", "webp", "docx" }
                                 local ext        = abs_path:match ".+%.([^.]+)$" or ""
-                                if vim.tbl_contains(binary_ext, ext) then
-                                        ui.open(abs_path)
-                                        picker:close()
+                                if vim.tbl_contains (binary_ext, ext) then
+                                        ui.open (abs_path)
+                                        picker:close ()
                                         return
                                 end
-                                Snacks.picker.actions.confirm(picker, item, action)
+                                Snacks.picker.actions.confirm (picker, item, action)
                         end,
                         actions = {
                                 complete_and_add_colon = function(picker)
-                                        local query = api.nvim_get_current_line()
-                                        local file  = picker:current().file
+                                        local query = api.nvim_get_current_line ()
+                                        local file  = picker:current ().file
                                         if not file or query:find ":" then
-                                                fn.feedkeys(":", "n")
+                                                fn.feedkeys (":", "n")
                                                 return
                                         end
-                                        api.nvim_set_current_line(file .. ":")
+                                        api.nvim_set_current_line (file..":")
                                         cmd.startinsert { bang = true }
                                 end,
                         },
@@ -102,22 +97,22 @@ local picker = {
                 help       = {
                         confirm = function(picker)
                                 picker:action "help"
-                                cmd.only()
+                                cmd.only ()
                         end,
                 },
                 keymaps    = {
                         confirm = function(picker, item)
                                 if not item.file then return end
-                                picker:close()
+                                picker:close ()
                                 local lnum = item.pos[1]
-                                cmd(("edit +%d %s"):format(lnum, item.file))
+                                cmd (("edit +%d %s"):format (lnum, item.file))
                         end,
                 },
                 highlights = {
                         confirm = function(picker, item)
-                                fn.setreg("+", item.hl_group)
-                                Snacks.notify(item.hl_group, { title = "Copied", icon = "󰅍" })
-                                picker:close()
+                                fn.setreg ("+", item.hl_group)
+                                Snacks.notify (item.hl_group, { title = "Copied" })
+                                picker:close ()
                         end,
                 },
         },
@@ -126,7 +121,7 @@ local picker = {
                 kinds       = Icon.Kinds,
                 tree        = { vertical = " ", middle = " ", last = " " },
                 files       = { enabled = true, dir = Icon.Kinds.Folder, dir_open = Icon.Misc.folderOpen, file = Icon.Kinds.File },
-                ui          = { selected = Icon.Diagnostics.HINT .. " ", unselected = "" },
+                ui          = { selected = Icon.Diagnostics.HINT.." ", unselected = "" },
                 git         = {
                         added     = Icon.Git.Added,
                         deleted   = Icon.Git.Deleted,
@@ -142,46 +137,29 @@ local picker = {
         },
         actions    = {
                 flash         = function(picker)
-                        local ok = pcall(require, "flash")
+                        local ok = pcall (require, "flash")
                         if not ok then return end
                         require "flash".jump {
                                 pattern = "^",
                                 label   = { after = { 0, 0 } },
-                                search  = {
-                                        mode    = "search",
-                                        exclude = {
-                                                function(win)
-                                                        return bo[vim.api.nvim_win_get_buf(win)]
-                                                            .filetype ~= "snacks_picker_list"
-                                                end,
-                                        },
-                                },
+                                search  = { mode = "search", exclude = { function(win)
+                                        return bo[vim.api.nvim_win_get_buf (win)].filetype ~= "snacks_picker_list"
+                                end } },
                                 action  = function(match)
-                                        local idx = picker.list:row2idx(match.pos[1])
-                                        picker.list:_move(idx, true, true)
+                                        local idx = picker.list:row2idx (match.pos[1])
+                                        picker.list:_move (idx, true, true)
                                 end,
                         }
                 end,
-                yank          = function(picker, item, action)
-                        if not item then return end
-                        local reg   = action.reg or v.register
-                        local value = item[action.field] or item.data or item.text
-                        fn.setreg(reg, value)
-                        if action.notify ~= false then
-                                local buf = item.buf or api.nvim_win_get_buf(picker.main)
-                                local ft  = bo[buf].filetype
-                                vim.notify(value, nil, { icon = "󰅍", title = "Copied", ft = ft })
-                        end
-                end,
                 qflist_and_go = function(picker, _item, _action)
-                        local query = api.nvim_get_current_line()
-                        local title = picker.title .. (query and ": " .. query or "")
+                        local query = api.nvim_get_current_line ()
+                        local title = picker.title..(query and ": "..query or "")
                         picker:action "qflist"
-                        fn.setqflist({}, "a", { title = title })
-                        cmd.cclose()
+                        fn.setqflist ({}, "a", { title = title })
+                        cmd.cclose ()
                         cmd "silent cfirst"
                         cmd.normal { "zv", bang = true }
-                        api.nvim_exec_autocmds("QuickFixCmdPost", {})
+                        api.nvim_exec_autocmds ("QuickFixCmdPost", {})
                 end,
         },
         layouts    = {
@@ -206,6 +184,9 @@ local picker = {
         formatters = { file = { filename_list = true } },
 }
 
+local pick = function(_) return function() return Snacks.picker[_] () end end
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/snacks.nvim",
         keys = {
@@ -245,7 +226,7 @@ return {
                         input                = {
                                 backdrop  = true,
                                 border    = Border.Default.Normal,
-                                row       = math.ceil(vim.o.lines / 10),
+                                row       = math.ceil (vim.o.lines / 10),
                                 b         = { completion = true },
                                 width     = 100,
                                 title_pos = "left",

@@ -45,7 +45,7 @@ local completion = {
                                 kind_icon   = { ellipsis = false },
                                 label       = { ellipsis = true },
                                 source_name = {
-                                        text      = function(ctx) return "   " .. ctx.source_name end,
+                                        text      = function(ctx) return "   "..ctx.source_name end,
                                         highlight = "BlinkCmpSource",
                                 },
                         },
@@ -56,7 +56,7 @@ local fuzzy      = {
         -- implementation = "prefer_rust_with_warning",
         implementation = "lua",
         max_typos      = 3,
-        frecency       = { enabled = true, path = vim.fn.stdpath "state" .. "/blink/cmp/frecency.dat" },
+        frecency       = { enabled = true, path = vim.fn.stdpath "state".."/blink/cmp/frecency.dat" },
         use_proximity  = true,
         sorts          = { "exact", "score", "sort_text" },
 }
@@ -76,8 +76,8 @@ local sources    = {
                         enabled      = function()
                                 if vim.bo.ft ~= "lua" then return true end
 
-                                local col          = vim.api.nvim_win_get_cursor(0)[2]
-                                local chars_before = vim.api.nvim_get_current_line():sub(col - 2, col)
+                                local col          = vim.api.nvim_win_get_cursor (0)[2]
+                                local chars_before = vim.api.nvim_get_current_line ():sub (col - 2, col)
 
                                 local luadoc_but_not_comment = not chars_before:find "^%-%-?$"
                                     and not chars_before:find "%s%-%-?"
@@ -85,8 +85,8 @@ local sources    = {
                         end,
                         override     = {
                                 get_trigger_characters = function(self)
-                                        local trigger_characters = self:get_trigger_characters()
-                                        vim.list_extend(trigger_characters, { "\n", "\t", " " })
+                                        local trigger_characters = self:get_trigger_characters ()
+                                        vim.list_extend (trigger_characters, { "\n", "\t", " " })
                                         return trigger_characters
                                 end,
                         },
@@ -139,12 +139,12 @@ local sources    = {
                                                 "--word-regexp",
                                                 "--smart-case",
                                                 "--",
-                                                prefix .. "[\\w_-]+",
-                                                vim.fs.root(0, ".git") or vim.fn.getcwd(),
+                                                prefix.."[\\w_-]+",
+                                                vim.fs.root (0, ".git") or vim.fn.getcwd (),
                                         }
                                 end,
                                 get_prefix     = function(_context)
-                                        return _context.line:sub(1, _context.cursor[2]):match "[%w_-]+$" or
+                                        return _context.line:sub (1, _context.cursor[2]):match "[%w_-]+$" or
                                             ""
                                 end,
                         },
@@ -165,17 +165,17 @@ local keymap     = {
         ["<C-h>"]     = { "snippet_backward" },
         ["<CR>"]      = { "accept", "fallback" },
         ["<C-s>"]     = { "show_signature", "hide_signature" },
-        ["<C-c>"]     = { function(cmp) return cmp.is_menu_visible() and cmp.hide() or cmp.show() end },
-        ["<M-Space>"] = { function(cmp) return cmp.is_menu_visible and cmp.accept { index = 1 } or cmp.show() end },
+        ["<C-c>"]     = { function(cmp) return cmp.is_menu_visible () and cmp.hide () or cmp.show () end },
+        ["<M-Space>"] = { function(cmp) return cmp.is_menu_visible and cmp.accept { index = 1 } or cmp.show () end },
         ["<C-Space>"] = {
                 function(cmp)
-                        if cmp.snipper_active then return cmp.snippet_forward() end
-                        if cmp.is_menu_visible() then
-                                cmp.accept()
-                                cmp.hide()
+                        if cmp.snipper_active then return cmp.snippet_forward () end
+                        if cmp.is_menu_visible () then
+                                cmp.accept ()
+                                cmp.hide ()
                                 return
                         end
-                        cmp.show()
+                        cmp.show ()
                 end,
         },
 }

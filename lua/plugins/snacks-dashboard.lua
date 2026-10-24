@@ -6,7 +6,7 @@ local label  = "Comment"
 local width  = 46
 
 local function pick(_)
-        return function() return Snacks.picker[_]() end
+        return function() return Snacks.picker[_] () end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -43,7 +43,7 @@ return {
                                 },
                                 { -- NEW FILE
                                         text    = {
-                                                { misc.newFile .. "  ", hl = button },
+                                                { misc.newFile.."  ",   hl = button },
                                                 { "New file",           hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "n",                  hl = label },
@@ -56,7 +56,7 @@ return {
                                 },
                                 { -- FILE
                                         text    = {
-                                                { misc.findFile .. "  ", hl = button },
+                                                { misc.findFile.."  ",   hl = button },
                                                 { "Files",               hl = label, width = width },
                                                 { "[",                   hl = button },
                                                 { "f",                   hl = label },
@@ -69,7 +69,7 @@ return {
                                 },
                                 { -- GREP
                                         text    = {
-                                                { misc.findText .. "  ", hl = button },
+                                                { misc.findText.."  ",   hl = button },
                                                 { "Grep",                hl = label, width = width },
                                                 { "[",                   hl = button },
                                                 { "w",                   hl = label },
@@ -82,20 +82,20 @@ return {
                                 },
                                 { -- EXPLORE
                                         text    = {
-                                                { kinds.Folder .. "  ", hl = button },
+                                                { kinds.Folder.."  ",   hl = button },
                                                 { "Explore",            hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "e",                  hl = label },
                                                 { "]",                  hl = button },
                                         },
-                                        action  = function() require "mini.files".open() end,
+                                        action  = function() require "mini.files".open () end,
                                         key     = "e",
                                         padding = 1,
                                         align   = "center",
                                 },
                                 { -- RESTORE SESSION
                                         text    = {
-                                                { misc.restore .. "  ", hl = button },
+                                                { misc.restore.."  ",   hl = button },
                                                 { "Restore session",    hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "s",                  hl = label },
@@ -108,7 +108,7 @@ return {
                                 },
                                 { -- MASON
                                         text    = {
-                                                { misc.package .. "  ", hl = button },
+                                                { misc.package.."  ",   hl = button },
                                                 { "Mason",              hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "l",                  hl = label },
@@ -123,7 +123,7 @@ return {
                                 },
                                 { -- LAZY
                                         text    = {
-                                                { misc.package .. "  ", hl = button },
+                                                { misc.package.."  ",   hl = button },
                                                 { "Lazy",               hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "m",                  hl = label },
@@ -136,7 +136,7 @@ return {
                                 },
                                 { -- UPDATE
                                         text    = {
-                                                { misc.newPackage .. "  ", hl = button },
+                                                { misc.newPackage.."  ",   hl = button },
                                                 { "Update plugins",        hl = label, width = width },
                                                 { "[",                     hl = button },
                                                 { "u",                     hl = label },
@@ -149,7 +149,7 @@ return {
                                 },
                                 { -- RESTART
                                         text    = {
-                                                { misc.restore .. "  ", hl = button },
+                                                { misc.restore.."  ",   hl = button },
                                                 { "Restart",            hl = label, width = width },
                                                 { "[",                  hl = button },
                                                 { "r",                  hl = label },
@@ -162,7 +162,7 @@ return {
                                 },
                                 { -- QUIT
                                         text    = {
-                                                { misc.quit .. "  ", hl = button },
+                                                { misc.quit.."  ",   hl = button },
                                                 { "Quit",            hl = label, width = width },
                                                 { "[",               hl = button },
                                                 { "q",               hl = label },

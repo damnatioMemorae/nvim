@@ -168,7 +168,7 @@ local arrows = Icon.Arrows
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function inclineInstalled()
-        return not pcall(require, "incline")
+        return not pcall (require, "incline")
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -227,18 +227,18 @@ return {
                                 ["h"]     = "<C-w>q",
                                 ["i"]     = function()
                                         local utils = require "dropbar.utils"
-                                        local menu  = utils.menu.get_current()
+                                        local menu  = utils.menu.get_current ()
                                         if not menu then return end
-                                        menu:fuzzy_find_open()
+                                        menu:fuzzy_find_open ()
                                 end,
                                 ["l"]     = function()
                                         local utils = require "dropbar.utils"
-                                        local menu  = utils.menu.get_current()
+                                        local menu  = utils.menu.get_current ()
                                         if not menu then return end
-                                        local cursor    = api.nvim_win_get_cursor(menu.win)
-                                        local component = menu.entries[cursor[1]]:first_clickable(cursor[2])
+                                        local cursor    = api.nvim_win_get_cursor (menu.win)
+                                        local component = menu.entries[cursor[1]]:first_clickable (cursor[2])
                                         if component then
-                                                menu:click_on(component, nil, 1, "l")
+                                                menu:click_on (component, nil, 1, "l")
                                         end
                                 end,
                         },
@@ -247,8 +247,8 @@ return {
                 icons   = {
                         enable = true,
                         ui     = {
-                                bar  = { separator = " " .. arrows.rightBig .. " ", extends = " " .. misc.ellipsis .. " " },
-                                menu = { separator = " ", indicator = misc.squareFilled .. " " },
+                                bar  = { separator = " "..arrows.rightBig.." ", extends = " "..misc.ellipsis.." " },
+                                menu = { separator = " ", indicator = misc.squareFilled.." " },
                         },
                 },
                 sources = {
@@ -268,7 +268,7 @@ return {
                 },
         },
         config       = function(_, opts)
-                require "dropbar".setup(opts)
+                require "dropbar".setup (opts)
                 ui.select = require "dropbar.utils.menu".select
         end,
 }

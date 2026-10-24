@@ -8,7 +8,7 @@ local function to(_)
         return function(...)
                 local args = { ... }
                 return function()
-                        return require "various-textobjs"[_](unpack(args))
+                        return require "various-textobjs"[_] (unpack (args))
                 end
         end
 end
@@ -55,38 +55,38 @@ return {
                 { -- DELETE SURROUNDING INDENTATION
                         "dsi",
                         function()
-                                to "indentation" ("outer", "outer")()
-                                if not fn.mode() == "V" then return end
+                                to "indentation" ("outer", "outer") ()
+                                if not fn.mode () == "V" then return end
                                 cmd.normal { "<", bang = true }
-                                local start_border_ln = api.nvim_buf_get_mark(0, "<")[1]
-                                local end_border_ln   = api.nvim_buf_get_mark(0, ">")[1]
-                                local before          = api.nvim_win_get_cursor(0)
-                                cmd(end_border_ln .. " delete")
-                                cmd(start_border_ln .. " delete")
-                                vim.defer_fn(function() api.nvim_win_set_cursor(0, before) end, 1)
+                                local start_border_ln = api.nvim_buf_get_mark (0, "<")[1]
+                                local end_border_ln   = api.nvim_buf_get_mark (0, ">")[1]
+                                local before          = api.nvim_win_get_cursor (0)
+                                cmd (end_border_ln.." delete")
+                                cmd (start_border_ln.." delete")
+                                vim.defer_fn (function() api.nvim_win_set_cursor (0, before) end, 1)
                         end,
                         desc = "Delete surrounding indent",
                 },
                 { -- YANK SURROUNDING INNER INDENTATION
                         "ysii",
                         function()
-                                local start_pos = api.nvim_win_get_cursor(0)
-                                to "indentation" ("outer", "outer")()
-                                if not fn.mode() == "V" then return end
+                                local start_pos = api.nvim_win_get_cursor (0)
+                                to "indentation" ("outer", "outer") ()
+                                if not fn.mode () == "V" then return end
                                 cmd.normal { "V", bang = true }
-                                api.nvim_win_set_cursor(0, start_pos)
-                                local start_ln   = api.nvim_buf_get_mark(0, "<")[1] - 1
-                                local end_ln     = api.nvim_buf_get_mark(0, ">")[1] - 1
+                                api.nvim_win_set_cursor (0, start_pos)
+                                local start_ln   = api.nvim_buf_get_mark (0, "<")[1] - 1
+                                local end_ln     = api.nvim_buf_get_mark (0, ">")[1] - 1
                                 local dur        = { timeout = 500 }
-                                local bufnr      = api.nvim_get_current_buf()
+                                local bufnr      = api.nvim_get_current_buf ()
                                 local ns         = api.nvim_create_namespace "ysii"
-                                local start_n    = api.nvim_buf_get_mark(0, "<")[1] - 1
-                                local end_n      = api.nvim_buf_get_mark(0, ">")[1] - 1
-                                local start_line = api.nvim_buf_get_lines(0, start_ln, start_ln + 1, false)[1]
-                                local end_line   = api.nvim_buf_get_lines(0, end_ln, end_ln + 1, false)[1]
-                                fn.setreg("+", start_line .. "\n" .. end_line .. "\n")
-                                hl.range(bufnr, ns, "CurSearch", { start_n, 0 }, { start_n, -1 }, dur)
-                                hl.range(bufnr, ns, "CurSearch", { end_n, 0 },   { end_n, -1 },   dur)
+                                local start_n    = api.nvim_buf_get_mark (0, "<")[1] - 1
+                                local end_n      = api.nvim_buf_get_mark (0, ">")[1] - 1
+                                local start_line = api.nvim_buf_get_lines (0, start_ln, start_ln + 1, false)[1]
+                                local end_line   = api.nvim_buf_get_lines (0, end_ln, end_ln + 1, false)[1]
+                                fn.setreg ("+", start_line.."\n"..end_line.."\n")
+                                hl.range (bufnr, ns, "CurSearch", { start_n, 0 }, { start_n, -1 }, dur)
+                                hl.range (bufnr, ns, "CurSearch", { end_n, 0 },   { end_n, -1 },   dur)
                         end,
                         desc = "Delete surrounding indent",
                 },
@@ -94,12 +94,12 @@ return {
                         "<LocalLeader>x",
                         function()
                                 to "url" ""
-                                if not fn.mode():find "v" then
+                                if not fn.mode ():find "v" then
                                         return cmd.normal "gx"
                                 end
                                 cmd.normal { '"zy', bang = true }
                                 local url = fn.getreg "z"
-                                ui.open(url)
+                                ui.open (url)
                         end,
                         desc = "Smart URL Opener",
                 },

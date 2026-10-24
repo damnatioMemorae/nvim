@@ -1,67 +1,66 @@
-local o    = vim.o
-local bo   = vim.bo
-local fn   = vim.fn
-local api  = vim.api
-local diag = vim.diagnostic
-local iter = vim.iter
-
+local o     = vim.o
+local bo    = vim.bo
+local fn    = vim.fn
+local api   = vim.api
+local diag  = vim.diagnostic
+local iter  = vim.iter
 local icons = require "utils.icons".makeIcon "real-icons"
 
 local function macro()
-        local rec  = fn.reg_recording()
+        local rec  = fn.reg_recording ()
         local icon = icons "bin" "extension"
-        return { rec ~= "" and (icon[1] .. " ") or "", group = icon[2] }
+        return { rec ~= "" and (icon[1].." ") or "", group = icon[2] }
 end
 local function path(props)
-        local relhead = fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":~:.:h")
-        local arrow   = " " .. Icon.Arrows.rightBig .. " "
-        local parts   = vim.split(relhead, "/")
+        local relhead = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":~:.:h")
+        local arrow   = " "..Icon.Arrows.rightBig.." "
+        local parts   = vim.split (relhead, "/")
         local icon    = icons "general" "directory"
-        return iter(parts)
-            :enumerate()
-            :map(function(i, item)
+        return iter (parts)
+            :enumerate ()
+            :map (function(i, item)
                     return {
                             { icon[1],                     group = icon[2] },
-                            { " " .. item,                 group = "Comment" },
+                            { " "..item,                   group = "Comment" },
                             { i < #parts and arrow or " ", group = "Comment" },
                     }
             end)
-            :totable()
+            :totable ()
 end
 local function diagnostics(props)
         local counts = { error = 0, warn = 0, hint = 0 }
-        iter(diag.get(props.buf)):map(function(diagnostic)
-                case(diagnostic.severity) {
+        iter (diag.get (props.buf)):map (function(diagnostic)
+                case (diagnostic.severity) {
                         [1] = function() counts.error = counts.error + 1 end,
                         [2] = function() counts.warn = counts.warn + 1 end,
                         [4] = function() counts.hint = counts.hint + 1 end,
                 }
         end)
         return {
-                { counts.error .. " ", group = "DiagnosticSignError" },
-                { counts.warn .. " ",  group = "DiagnosticSignWarn" },
-                { counts.hint .. " ",  group = "DiagnosticSignHint" },
+                { counts.error.." ", group = "DiagnosticSignError" },
+                { counts.warn.." ",  group = "DiagnosticSignWarn" },
+                { counts.hint.." ",  group = "DiagnosticSignHint" },
         }
 end
 local function ftName(props)
-        local filename = { { fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":t:r"), group = "Comment" } }
+        local filename = { { fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":t:r"), group = "Comment" } }
         local modified = bo[props.buf].modified and { { "*", group = "Special" } }
-        return vim.list_extend(filename, modified or {})
+        return vim.list_extend (filename, modified or {})
 end
 local function ftType(props)
-        local filetype = fn.fnamemodify(api.nvim_buf_get_name(props.buf), ":e")
-        local icon     = icons(filetype) "extension"
-        return { icon[1] .. " ", group = icon[2] }
+        local filetype = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":e")
+        local icon     = icons (filetype) "extension"
+        return { icon[1].." ", group = icon[2] }
 end
 local function render(props)
         return {
                 { " " },
-                { require "functions.signature".getSignatureChunks() },
-                { macro() },
-                { path(props) },
-                { diagnostics(props) },
-                { ftType(props) },
-                { ftName(props) },
+                { require "functions.signature".getSignatureChunks () },
+                { macro () },
+                { path (props) },
+                { diagnostics (props) },
+                { ftType (props) },
+                { ftName (props) },
                 { " " },
         }
 end

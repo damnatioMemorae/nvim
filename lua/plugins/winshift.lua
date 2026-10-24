@@ -8,10 +8,9 @@ hlq "Winshift"
     { "CursorLneNr", "CursorLineNr" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "sindrets/winshift.nvim",
-        keys = { { "<leader>w", "<cmd>WinShift<CR>" } },
+        keys = { { "<leader>W", "<cmd>WinShift<CR>" } },
         opts = {
                 highlight_moving_win = true,
                 focused_hl_group     = "NormalFloat",
@@ -27,10 +26,6 @@ return {
                                 ["J"]         = "far_down",
                                 ["K"]         = "far_up",
                                 ["L"]         = "far_right",
-                                ["<left>"]    = function() require "smart-splits".resize_left() end,
-                                ["<down>"]    = function() require "smart-splits".resize_down() end,
-                                ["<up>"]      = function() require "smart-splits".resize_up() end,
-                                ["<right>"]   = function() require "smart-splits".resize_right() end,
                                 ["<S-left>"]  = "far_left",
                                 ["<S-down>"]  = "far_down",
                                 ["<S-up>"]    = "far_up",

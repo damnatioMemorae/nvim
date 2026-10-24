@@ -63,10 +63,10 @@ return {
 
                 local function _notInTsCapture(capture, groupFn)
                         return function(bufId, match, data)
-                                local caps = vim.treesitter.get_captures_at_pos(bufId, data.line - 1, data.from_col - 1)
-                                for _, c in ipairs(caps) do
+                                local caps = vim.treesitter.get_captures_at_pos (bufId, data.line - 1, data.from_col - 1)
+                                for _, c in ipairs (caps) do
                                         if c.capture == capture then
-                                                return groupFn(bufId, match, data)
+                                                return groupFn (bufId, match, data)
                                         end
                                 end
 
@@ -76,7 +76,7 @@ return {
 
                 local function getHighlight(cb)
                         return function(_, match)
-                                return hi.compute_hex_color_group(cb(match), "bg")
+                                return hi.compute_hex_color_group (cb (match), "bg")
                         end
                 end
 
@@ -87,16 +87,16 @@ return {
                 local function wordColorGroup(_, match)
                         local hex = words[match]
                         if hex == nil then return nil end
-                        return hi.compute_hex_color_group(hex, "bg")
+                        return hi.compute_hex_color_group (hex, "bg")
                 end
 
                 local function inComment(bufnr, row, col)
-                        local ok, captures = pcall(vim.treesitter.get_captures_at_pos, bufnr, row, col)
+                        local ok, captures = pcall (vim.treesitter.get_captures_at_pos, bufnr, row, col)
                         if not ok then
                                 return false
                         end
 
-                        for _, cap in ipairs(captures or {}) do
+                        for _, cap in ipairs (captures or {}) do
                                 if cap.capture:match "comment" then
                                         return true
                                 end
@@ -108,18 +108,18 @@ return {
                 local function hlComKeyword(_words, hl)
                         local keywords = {}
 
-                        for _, word in ipairs(_words) do
+                        for _, word in ipairs (_words) do
                                 keywords[word] = true
                         end
 
                         return {
                                 pattern = "()%u+:()",
                                 group   = function(bufnr, match, data)
-                                        if not inComment(bufnr, data.line - 1, data.from_col) then
+                                        if not inComment (bufnr, data.line - 1, data.from_col) then
                                                 return nil
                                         end
 
-                                        if keywords[match:sub(1, -2)] then
+                                        if keywords[match:sub (1, -2)] then
                                                 return hl or "Todo"
                                         end
                                 end,
@@ -130,22 +130,23 @@ return {
                         code       = {
                                 pattern = "`[^`]+`",
                                 group   = function(bufnr, _match, data)
-                                        if not inComment(bufnr, data.line, data.from_col) then
+                                        if not inComment (bufnr, data.line, data.from_col) then
                                                 return nil
                                         end
                                         return "MiniHipatternsCode"
                                 end,
                         },
-                        fixme      = hlComKeyword({ "FIXME", "BUG", "ERROR" }, "MiniHipatternsFixme"),
-                        hack       = hlComKeyword({ "HACK", "WARNING", "WARN", "FIX" }, "MiniHipatternsHack"),
-                        todo       = hlComKeyword({ "TODO", "WIP" }, "MiniHipatternsTodo"),
-                        hint       = hlComKeyword({ "HINT", "DONE" }, "MiniHipatternsHint"),
-                        note       = hlComKeyword({ "NOTE", "XXX", "INFO", "DOCS", "PERF", "TEST" }, "MiniHipatternsNote"),
+                        fixme      = hlComKeyword ({ "FIXME", "BUG", "ERROR" }, "MiniHipatternsFixme"),
+                        hack       = hlComKeyword ({ "HACK", "WARNING", "WARN", "FIX" }, "MiniHipatternsHack"),
+                        todo       = hlComKeyword ({ "TODO", "WIP" }, "MiniHipatternsTodo"),
+                        hint       = hlComKeyword ({ "HINT", "DONE" }, "MiniHipatternsHint"),
+                        note       = hlComKeyword ({ "NOTE", "XXX", "INFO", "DOCS", "PERF", "TEST" },
+                                                   "MiniHipatternsNote"),
                         -- url        = { pattern = "https?://%S+", group = "MiniHipatternsUrl" },
-                        hex_color  = { pattern = "#%x%x%x%x%x%x%f[%X]", group = getHighlight(getHexLong) },
+                        hex_color  = { pattern = "#%x%x%x%x%x%x%f[%X]", group = getHighlight (getHexLong) },
                         word_color = { pattern = "%f[%w]()%S+()%f[%W]", group = wordColorGroup },
                 }
 
-                opts.highlighters = vim.tbl_extend("keep", opts.highlighters or {}, highlighters)
+                opts.highlighters = vim.tbl_extend ("keep", opts.highlighters or {}, highlighters)
         end,
 }
