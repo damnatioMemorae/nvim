@@ -1,72 +1,13 @@
+local T = require "utils.luq".Applicators.thunk
+
 local bo     = vim.bo
 local api    = vim.api
 local cmd    = vim.cmd
 local ts     = vim.treesitter
 local levels = vim.log.levels
-
-local nxo = { "n", "x", "o" }
+local iter   = vim.iter
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local function addDocstring()
-        require "nvim-treesitter-textobjects.move".goto_previous_start ("@function.outer", "textobjects")
-        case (bo.filetype) {
-                lua = function()
-                        local line       = api.nvim_win_get_cursor (0)[1]
-                        local indent     = api.nvim_get_current_line ():match "^%s*"
-                        local param_line = api.nvim_get_current_line ():match "function.*%((.*)%)$"
-                        if param_line == nil then return end
-                        local params       = vim.split (param_line, ", ?")
-                        local luadoc_lines = vim
-                            .iter (params)
-                            :map (function(param)
-                                    return ("%s---@param %s "):format (indent, param)
-                            end)
-                            :totable ()
-                        api.nvim_buf_set_lines (0, line - 1, line - 1, false, luadoc_lines)
-                        api.nvim_win_set_cursor (0, { line, #luadoc_lines[1] })
-                        cmd.normal { '"_ciw', bang = true }
-                        cmd.startinsert { bang = true }
-                end,
-                _   = function()
-                        vim.notify (bo.filetype.." is not supported.", levels.WARN, { title = "docstring" })
-                end,
-        }
-end
-
-local function swap(obj)
-        return function(pos)
-                return function(dir)
-                        return function()
-                                local f = require ("nvim-treesitter-textobjects.".."swap")["swap_"..dir]
-                                pcall (f, "@"..obj.."."..pos)
-                        end
-                end
-        end
-end
-
-local function jump(obj)
-        return function(pos)
-                return function(dir)
-                        return function()
-                                local f = require ("nvim-treesitter-textobjects.".."move")["goto_"..dir.."_start"]
-                                pcall (f, "@"..obj.."."..pos, "textobjects")
-                                cmd "norm zv"
-                        end
-                end
-        end
-end
-
-local function sel(obj)
-        return function(pos)
-                return function()
-                        local f = require ("nvim-treesitter-textobjects.".."select").select_textobject
-                        pcall (f, "@"..obj.."."..pos, "textobjects")
-                end
-        end
-end
-
----- SAME ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function getCapture()
         local bufnr = api.nvim_get_current_buf ()
@@ -74,7 +15,7 @@ local function getCapture()
         if not lang then return end
         local query = ts.query.get (lang, "textobjects")
         if not query then return end
-        local parser   = ts.get_parser (bufnr, lang)
+        local parser   = ts.get_parser (bufnr, lang) ---@cast parser vim.treesitter.LanguageTree
         local root     = parser:parse ()[1]:root ()
         local cursor   = api.nvim_win_get_cursor (0)
         local row, col = cursor[1] - 1, cursor[2]
@@ -94,59 +35,93 @@ local function getCapture()
         return best_capture
 end
 
-local function gotoSame(dir)
-        return function()
-                local capture = getCapture ()
-                if capture then
-                        require "nvim-treesitter-textobjects.move"
-                            ["goto_"..dir.."_start"] ("@"..capture, "textobjects")
+local function tst(op)
+        return function(dir)
+                return function(pos)
+                        return function(obj)
+                                dir       = dir == "prev" and "previous" or dir
+                                obj       = obj and obj.."."..pos or getCapture ()
+                                local mtd = case (op) {
+                                        move = "goto_"..dir.."_start",
+                                        swap = "swap_"..dir }
+                                local f   = require ("nvim-treesitter-textobjects."..op)[mtd]
+                                pcall (f, "@"..obj, "textobjects")
+                                cmd "norm zv"
+                        end
                 end
         end
 end
 
-local function swapSame(dir)
-        return function()
-                local capture = getCapture ()
-                if capture then
-                        require "nvim-treesitter-textobjects.swap"
-                            ["swap_"..dir] ("@"..capture, "textobjects")
-                end
+local function sel(obj)
+        return function(pos)
+                local f = require "nvim-treesitter-textobjects.select".select_textobject
+                pcall (f, "@"..obj.."."..pos, "textobjects")
         end
+end
+
+local function addDocstring()
+        tst "move" "prev" "outer" "function"
+        case (bo.filetype) {
+                lua = function()
+                        local line       = api.nvim_win_get_cursor (0)[1]
+                        local indent     = api.nvim_get_current_line ():match "^%s*"
+                        local param_line = api.nvim_get_current_line ():match "function.*%((.*)%)$"
+                        if param_line == nil then return end
+                        local params       = vim.split (param_line, ", ?")
+                        local luadoc_lines = iter (params)
+                            :map (function(param)
+                                    return ("%s---@param %s "):format (indent, param)
+                            end)
+                            :totable ()
+                        api.nvim_buf_set_lines (0, line - 1, line - 1, false, luadoc_lines)
+                        api.nvim_win_set_cursor (0, { line, #luadoc_lines[1] })
+                        cmd.normal { '"_ciw', bang = true }
+                        cmd.startinsert { bang = true }
+                end,
+                _   = T (vim.notify) (bo.filetype.." is not supported.", levels.WARN, { title = "docstring" }) }
 end
 
 ---- SUBMODES ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-submode (nxo) "<M-f>" "TS Jump" {
-        { "<M-q>", jump "comment" "outer" "next",         nowait = true },
-        { "<M-Q>", jump "comment" "outer" "previous",     nowait = true },
-        { "<M-a>", jump "parameter" "inner" "next",       nowait = true },
-        { "<M-A>", jump "parameter" "inner" "previous",   nowait = true },
-        { "<M-f>", jump "function" "name" "next",         nowait = true },
-        { "<M-F>", jump "function" "name" "previous",     nowait = true },
-        { "<M-o>", jump "conditional" "inner" "next",     nowait = true },
-        { "<M-O>", jump "conditional" "inner" "previous", nowait = true },
-        { "<M-c>", jump "call" "outer" "next",            nowait = true },
-        { "<M-C>", jump "call" "outer" "previous",        nowait = true },
-        { "<M-s>", jump "assignment" "lhs" "next",        nowait = true },
-        { "<M-S>", jump "assignment" "lhs" "previous",    nowait = true },
-        { "<M-t>", jump "assignment" "outer" "next",      nowait = true },
-        { "<M-T>", jump "assignment" "outer" "previous",  nowait = true } }
+local nxo  = { "n", "x", "o" }
+local jump = tst "move"
+local swap = tst "swap"
 
+local jp = jump "prev"
+local jn = jump "next"
+submode (nxo) "<M-f>" "TS Jump" {
+        { "<M-q>", T (jn "outer") "comment",     nowait = true },
+        { "<M-Q>", T (jp "outer") "comment",     nowait = true },
+        { "<M-a>", T (jn "inner") "parameter",   nowait = true },
+        { "<M-A>", T (jp "inner") "parameter",   nowait = true },
+        { "<M-f>", T (jn "name") "function",     nowait = true },
+        { "<M-F>", T (jp "name") "function",     nowait = true },
+        { "<M-o>", T (jn "inner") "conditional", nowait = true },
+        { "<M-O>", T (jp "inner") "conditional", nowait = true },
+        { "<M-c>", T (jn "outer") "call",        nowait = true },
+        { "<M-C>", T (jp "outer") "call",        nowait = true },
+        { "<M-s>", T (jn "lhs") "assignment",    nowait = true },
+        { "<M-S>", T (jp "lhs") "assignment",    nowait = true },
+        { "<M-t>", T (jn "outer") "assignment",  nowait = true },
+        { "<M-T>", T (jp "outer") "assignment",  nowait = true } }
+
+local sp = swap "prev"
+local sn = swap "next"
 submode (nxo) "<M-F>" "TS Swap" {
-        { "<M-q>", swap "comment" "outer" "next",         nowait = true },
-        { "<M-Q>", swap "comment" "outer" "previous",     nowait = true },
-        { "<M-a>", swap "parameter" "inner" "next",       nowait = true },
-        { "<M-A>", swap "parameter" "inner" "previous",   nowait = true },
-        { "<M-f>", swap "function" "name" "next",         nowait = true },
-        { "<M-F>", swap "function" "name" "previous",     nowait = true },
-        { "<M-o>", swap "conditional" "inner" "next",     nowait = true },
-        { "<M-O>", swap "conditional" "inner" "previous", nowait = true },
-        { "<M-c>", swap "call" "outer" "next",            nowait = true },
-        { "<M-C>", swap "call" "outer" "previous",        nowait = true },
-        { "<M-s>", swap "assignment" "lhs" "next",        nowait = true },
-        { "<M-S>", swap "assignment" "lhs" "previous",    nowait = true },
-        { "<M-t>", swap "assignment" "outer" "next",      nowait = true },
-        { "<M-T>", swap "assignment" "outer" "previous",  nowait = true } }
+        { "<M-Q>", T (sp "outer") "comment",     nowait = true },
+        { "<M-q>", T (sn "outer") "comment",     nowait = true },
+        { "<M-A>", T (sp "inner") "parameter",   nowait = true },
+        { "<M-a>", T (sn "inner") "parameter",   nowait = true },
+        { "<M-F>", T (sp "name") "function",     nowait = true },
+        { "<M-f>", T (sn "name") "function",     nowait = true },
+        { "<M-O>", T (sp "inner") "conditional", nowait = true },
+        { "<M-o>", T (sn "inner") "conditional", nowait = true },
+        { "<M-C>", T (sp "outer") "call",        nowait = true },
+        { "<M-c>", T (sn "outer") "call",        nowait = true },
+        { "<M-S>", T (sp "lhs") "assignment",    nowait = true },
+        { "<M-s>", T (sn "lhs") "assignment",    nowait = true },
+        { "<M-T>", T (sp "outer") "assignment",  nowait = true },
+        { "<M-t>", T (sn "outer") "assignment",  nowait = true } }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
@@ -156,16 +131,14 @@ return {
         keys   = {
                 { "sa",    '<cmd>noau norm via"_dP<CR>', desc = "Substitute in arg",     remap = true },
                 { "sA",    '<cmd>noau norm vaa"_dP<CR>', desc = "Substitute around arg", remap = true },
-                { "<M-a>", gotoSame "next",              desc = "Goto next sibling node" },
-                { "<M-A>", gotoSame "previous",          desc = "Goto prev sibling node" },
-                { "<M-s>", swapSame "next",              desc = "Swap next sibling node" },
-                { "<M-S>", swapSame "previous",          desc = "Swap prev sibling node" },
+                { "<M-a>", jump "next" "",               desc = "Goto next sibling node" },
+                { "<M-A>", jump "prev" "",               desc = "Goto prev sibling node" },
+                { "<M-s>", swap "next" "",               desc = "Swap next sibling node" },
+                { "<M-S>", swap "prev" "",               desc = "Swap prev sibling node" },
                 { "qf",    addDocstring,                 desc = "add docstring" },
                 { -- CHANGE SINGLE COMMENT
                         "cq",
                         function()
-                                -- local select_obj = require("nvim-treesitter-textobjects.select").select_textobject
-                                -- select_obj("@comment.inner", "textobjects")
                                 sel "comment" "inner"
                                 local com_str = bo.commentstring:format ""
                                 cmd.normal { "c"..com_str, bang = true }
@@ -177,8 +150,7 @@ return {
                         "dq",
                         function()
                                 local cursor_before = api.nvim_win_get_cursor (0)
-                                local select_obj = require "nvim-treesitter-textobjects.select".select_textobject
-                                select_obj ("@comment.outer", "textobjects")
+                                sel "comment" "outer"
                                 cmd.normal { "d", bang = true }
                                 local trimmed_line = api.nvim_get_current_line ():gsub ("%s+$", "")
                                 api.nvim_set_current_line (trimmed_line)

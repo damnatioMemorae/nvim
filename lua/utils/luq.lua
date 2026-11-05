@@ -1,9 +1,5 @@
 ---- FUNCTIONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
--- local function val(x)
---         return setmetatable({ value = x }, { __pow = function(a, f) return val(f(a.value)) end })
--- end
-
 ---@param f function
 ---@param n integer
 local function curry(f, n)
@@ -37,32 +33,6 @@ local function uncurry(f)
         end
 end
 
----@param f function
----@param n integer
-local function revq(f, n)
-        local function collect(args)
-                return function(...)
-                        local new_args = { unpack (args) }
-                        for i = 1, select ("#", ...) do
-                                new_args[#new_args + 1] = select (i, ...)
-                        end
-                        if #new_args >= n then
-                                local reversed = {}
-                                for i = 1, n do
-                                        reversed[i] = new_args[n - i + 1]
-                                end
-                                local result = f
-                                for i = 1, n do
-                                        result = result (reversed[i])
-                                end
-                                return result
-                        end
-                        return collect (new_args)
-                end
-        end
-        return collect {}
-end
-
 ---@param x any
 ---@return any
 local function id(x)
@@ -79,6 +49,12 @@ end
 ---@return fun(x: any, y: any): fun(y: any, x: any)
 local function flip(f)
         return function(x, y) return f (y, x) end
+end
+
+---@param f function
+---@return fun(x: any, y: any): fun(y: any, x: any)
+local function flipq(f)
+        return function(a) return function(b) return f (b) (a) end end
 end
 
 ---@param op function
@@ -112,7 +88,7 @@ end
 
 ---@alias Applicand function|any
 ---@param f Applicand
-local function eval(f)
+local function memo(f)
         if type (f) ~= "function" then return function() return f end end
         return function(...)
                 local res
@@ -133,6 +109,21 @@ local function thunk(f)
 end
 
 ---- PATTERN MATCHING ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function guard(branches)
+        for _, branch in ipairs (branches) do
+                if type (branch) == "table" and branch[1] then
+                        local fn = branch[2]
+                        if type (fn) == "function" then return fn () end
+                        return fn
+                end
+                if type (branch) ~= "table" then
+                        local fn = branch
+                        if type (fn) == "function" then return fn () end
+                        return fn
+                end
+        end
+end
 
 ---@param act function
 ---@return any
@@ -189,38 +180,18 @@ local function unless(condition)
         end
 end
 
-local function cond(branches)
-        for _, branch in ipairs (branches) do
-                if branch[1] then
-                        local fn = branch[2]
-                        if type (fn) == "function" then
-                                fn ()
-                                return
-                        end
-                        return fn
-                end
-        end
-end
-
-local function guard(args)
-        local n = #args
-        assert (n > 0, "cond requires at least one argument")
-        for i = 1, n - (n % 2), 2 do
-                assert (type (args[i + 1]) == "function", "cond action must be a function")
-                if args[i] then return args[i + 1] () end
-        end
-        if n % 2 == 1 then
-                assert (type (args[n]) == "function", "cond otherwise must be a function")
-                return args[n] ()
-        end
-end
-
----- LISTS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---- LIST ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param _ table
 ---@return any
 local function fst(_)
         return _[1]
+end
+
+---@param _ table
+---@return any
+local function snd(_)
+        return _[2]
 end
 
 ---@param _ table
@@ -235,7 +206,21 @@ local function concat(sep)
         return function(head)
                 return function(tail)
                         if head == nil then return tail end
-                        return head..sep..tail
+                        if tail == nil then return head end
+                        if  type (head) == "string"
+                        and type (sep) == "string"
+                        and type (tail) == "string" then
+                                return head..sep..tail
+                        end
+                        if  type (head) == "table"
+                        and type (sep) == "table"
+                        and type (tail) == "table" then
+                                local acc = {}
+                                for _, v in ipairs (head) do acc[#acc + 1] = v end
+                                for _, v in ipairs (sep) do acc[#acc + 1] = v end
+                                for _, v in ipairs (tail) do acc[#acc + 1] = v end
+                                return acc
+                        end
                 end
         end
 end
@@ -251,31 +236,23 @@ local function iterate(f, x)
         end)
 end
 
----@param f function
----@return fun(xs: table): table
-local function mapl(f)
-        return function(xs)
-                local res = {}
-                for i = 1, #xs do res[i] = f (xs[i]) end
-                return res
-        end
-end
-
----@param f function
----@return fun(xs: table): table
-local function map(f)
-        return function(xs)
-                local res = {}
-                for k, v in pairs (xs) do res[k] = f (v) end
-                return res
-        end
+---@generic K
+---@generic V
+---@generic R
+---@param f fun(value: V, key: K): R
+---@param xs table<K, V>
+---@return table<K, R>
+local function map(f, xs)
+        local acc = {}
+        for k, v in pairs (xs) do acc[k] = f (v, k) end
+        return acc
 end
 
 ---@param acc table
 ---@return fun(val: table): table
 local function fold(acc)
         return function(val)
-                local res = acc
+                local res     = acc
                 res[#res + 1] = val
                 return res
         end
@@ -296,15 +273,29 @@ local function foldl(f)
         end
 end
 
----@param xs table
----@return fun(ys: table): table
+---@generic T
+---@generic U
+---@param xs T[]
+---@return fun(ys: U[]): {T: U}[]
 local function zip(xs)
         return function(ys)
-                local res = {}
-                for i = 1, math.min (#xs, #ys) do
-                        res[i] = { xs[i], ys[i] }
-                end
-                return res
+                local acc = {}
+                for i = 1, math.min (#xs, #ys) do acc[i] = { xs[i], ys[i] } end
+                return acc
+        end
+end
+
+---@generic T
+---@generic U
+---@generic R
+---@param f fun(x: T, y: U): R
+---@param xs T[]
+---@return fun(ys: U[]): R[]
+local function zipWith(f, xs)
+        return function(ys)
+                local acc = {}
+                for i = 1, math.min (#xs, #ys) do acc[i] = f (xs[i], ys[i]) end
+                return acc
         end
 end
 
@@ -326,11 +317,13 @@ M.Functions    = {
         id    = id,
         const = const,
         flip  = flip,
+        flipq = flipq,
         same  = same,
         fix   = fix,
 }
-M.Lists        = {
+M.List         = {
         fst     = fst,
+        snd     = snd,
         lst     = lst,
         concat  = concat,
         extl    = extl,
@@ -338,11 +331,10 @@ M.Lists        = {
         foldl   = foldl,
         iterate = iterate,
         map     = map,
-        mapl    = mapl,
         zip     = zip,
+        zipWith = zipWith,
 }
 M.Currying     = {
-        revq    = revq,
         curry   = curry,
         uncurry = uncurry,
 }
@@ -350,7 +342,6 @@ M.Conditionals = {
         when   = when,
         unless = unless,
         guard  = guard,
-        cond   = cond,
 }
 M.Combinators  = {
         I = function(x) return x end,
@@ -371,7 +362,7 @@ M.Combinators  = {
         end,
 }
 M.Applicators  = {
-        eval  = eval,
+        memo  = memo,
         thunk = thunk,
 }
 M.Matching     = {

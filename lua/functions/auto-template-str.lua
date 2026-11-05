@@ -5,11 +5,7 @@ local ts     = vim.treesitter
 local api    = vim.api
 local levels = vim.log.levels
 
-local T = function(a)
-        return function(b)
-                return require "utils.luq".Applicators.thunk (b) (a)
-        end
-end
+local T = flipq (require "utils.luq".Applicators.thunk)
 
 ---@param msg string
 local function warn(msg) vim.notify (msg, levels.WARN) end
@@ -43,21 +39,30 @@ local FiletypeFuncs = {}
 
 ---@param node TSNode
 function FiletypeFuncs.lua(node)
+        local str_node
+        if node:type () == "string" then
+                str_node = node
+        elseif node:type ():find "string_content" then
+                str_node = node:parent ()
+        elseif node:type () == "escape_sequence" then
+                str_node = node:parent ():parent ()
+        end
         local transformer = function(nodeText) return "("..nodeText.."):format()" end
-        local node_type   = case (node.type ()) {
-                string                               = T (node),
-                escape_sequence                      = T (node.parent ():parent ()),
-                [node.type ():find "^string_content"] = T (node:parent ()),
-        }
-        updateNode (node_type, "%s", transformer, "nodeEnd", 12)
+        updateNode (str_node, "%s", transformer, "nodeEnd", 12)
+        -- local transformer = function(nodeText) return "("..nodeText.."):format()" end
+        -- local node_type   = case (node.type ()) {
+        --         string                                = T (node),
+        --         escape_sequence                       = T (node.parent ():parent ()),
+        --         [node.type ():find "^string_content"] = T (node:parent ()) }
+        -- updateNode (node_type, "%s", transformer, "nodeEnd", 12)
 end
 
 ---@param node TSNode
 function FiletypeFuncs.python(node)
         local transformer = function(nodeText) return "f"..nodeText end
         local node_type   = case (node.type ()) {
-                string                        = T (node),
-                escape_sequence               = T (node.parent ():parent ()),
+                string                         = T (node),
+                escape_sequence                = T (node.parent ():parent ()),
                 [node.type ():find "^string_"] = T (node:parent ()),
         }
         updateNode (node_type, "{}", transformer, nil, 2)
@@ -74,16 +79,6 @@ function FiletypeFuncs.javascript(node)
 end
 
 FiletypeFuncs.typescript = FiletypeFuncs.javascript
-
----@param node TSNode
-function FiletypeFuncs.swift(node)
-        local transformer = function(nodeText) return nodeText end
-        local node_type   = case (node.type ()) {
-                line_srt_text       = T (node),
-                line_string_literal = T (node),
-        }
-        updateNode (node_type, "\\()", transformer, nil, 2)
-end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

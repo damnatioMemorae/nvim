@@ -1,15 +1,26 @@
-local o     = vim.o
-local bo    = vim.bo
-local fn    = vim.fn
-local api   = vim.api
-local diag  = vim.diagnostic
-local iter  = vim.iter
-local icons = require "utils.icons".makeIcon "real-icons"
+local sig   = require "functions.signature".getSignatureChunks
+local icons = require "plugins.real-icons".makeIcon
+
+local o    = vim.o
+local bo   = vim.bo
+local fn   = vim.fn
+local api  = vim.api
+local diag = vim.diagnostic
+local iter = vim.iter
 
 local function macro()
         local rec  = fn.reg_recording ()
-        local icon = icons "bin" "extension"
+        local icon = icons "exe" "extension"
         return { rec ~= "" and (icon[1].." ") or "", group = icon[2] }
+end
+local function submode()
+        return vim.g.submode == ""
+            and ""
+            or {
+                    { "[",           group = "Comment" },
+                    { vim.g.submode, group = "WarningMsg" },
+                    { "] ",          group = "Comment" },
+            }
 end
 local function path(props)
         local relhead = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":~:.:h")
@@ -37,9 +48,11 @@ local function diagnostics(props)
                 }
         end)
         return {
+                { "[",               group = "Comment" },
                 { counts.error.." ", group = "DiagnosticSignError" },
                 { counts.warn.." ",  group = "DiagnosticSignWarn" },
-                { counts.hint.." ",  group = "DiagnosticSignHint" },
+                { counts.hint,       group = "DiagnosticSignHint" },
+                { "] ",              group = "Comment" },
         }
 end
 local function ftName(props)
@@ -55,10 +68,11 @@ end
 local function render(props)
         return {
                 { " " },
-                { require "functions.signature".getSignatureChunks () },
+                { sig () },
                 { macro () },
                 { path (props) },
                 { diagnostics (props) },
+                { submode () },
                 { ftType (props) },
                 { ftName (props) },
                 { " " },
@@ -74,7 +88,8 @@ return {
                 o.statusline = " "
         end,
         opts  = {
-                debounce_threshold = 0,
+                render             = render,
+                debounce_threshold = { rising = 0, falling = 0 },
                 hide               = { only_win = false },
                 window             = {
                         padding = 0,
@@ -88,6 +103,5 @@ return {
                                 InclineNormalNC = { default = true, group = "PmenuDoc" },
                         },
                 },
-                render             = render,
         },
 }

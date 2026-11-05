@@ -24,8 +24,7 @@ local CmdLineChanged = auq "CmdlineChanged"
 FileType { -- JSON
         pattern = { "json", "jsonc", "json5" },
         group   = general,
-        command = "setlocal conceallevel=0",
-}
+        command = "setlocal conceallevel=0" }
 FileType { -- NOFILE
         pattern  = "*",
         group    = general,
@@ -36,10 +35,8 @@ FileType { -- NOFILE
                                 opt_l.relativenumber = false
                                 opt_l.statuscolumn   = ""
                                 opt_l.signcolumn     = "no"
-                        end,
-                }
-        end,
-}
+                        end }
+        end }
 auq "TermOpen" { -- TERMINAL
         group    = general,
         callback = function()
@@ -47,38 +44,40 @@ auq "TermOpen" { -- TERMINAL
                 opt_l.wrap       = false
                 opt_l.buflisted  = false
                 opt_l.modifiable = true
-        end,
-}
+        end }
 auq "BufEnter" { -- STOP COMMENT
         group    = general,
-        callback = function() opt.formatoptions:remove { "c", "r", "o" } end,
-}
+        callback = function() opt.formatoptions:remove { "c", "r", "o" } end }
 auq "VimResized" { -- RESIZE SPLITS
         desc    = "User: Automatically resize splits",
         group   = general,
-        command = "wincmd =",
-}
+        command = "wincmd =" }
 auq "FocusGained" { -- CWD
         desc     = "User: FIX `cwd` being not available when it is deleted outside nvim.",
         group    = general,
-        callback = function() if not uv.cwd () then uv.chdir "/" end end,
-}
+        callback = function() if not uv.cwd () then uv.chdir "/" end end }
 auq "WinScrolled" { -- SNIPPET
         desc     = "User: Exit snippet on window scroll",
         group    = general,
-        callback = function() vim.snippet.stop () end,
-}
+        callback = vim.snippet.stop }
 auq "BufWritePre" { -- TRAILING WHITESPACE
         desc     = "User: Remove trailing whitespace",
         group    = general,
         pattern  = "*",
-        callback = function() if bo.filetype ~= "markdown" then cmd [[%s/\s\+$//e]] end end,
-}
+        callback = function() if bo.filetype ~= "markdown" then cmd [[%s/\s\+$//e]] end end }
+auq "BufWritePre" { -- CREATE DIR ON SAVE
+        desc     = "User: Create directory when saving a file",
+        group    = general,
+        pattern  = "*",
+        callback = function(ctx)
+                if ctx.match:match "^%w%w+:[\\/][\\/]" then return end
+                local file = uv.fs_realpath (ctx.match) or ctx.match
+                fn.mkdir (fn.fnamemodify (file, ":p:h"), "p")
+        end }
 auq "TextYankPost" { -- HIGHLIGHT ON YANK
         desc     = "User: Highlighted Yank",
         group    = general,
-        callback = function() vim.hl.hl_op { higroup = "IncSearch", timeout = 150 } end,
-}
+        callback = T (vim.hl.hl_op) { higroup = "IncSearch", timeout = 150 } }
 auq { "WinEnter", "FileType" } { -- FIX BACKDROP UNDERLINE
         desc     = "User: FIX underlines for backdrop",
         group    = general,
@@ -94,14 +93,12 @@ auq { "WinEnter", "FileType" } { -- FIX BACKDROP UNDERLINE
                                               cmd.highlight ("Underlined gui="..change)
                                       end, 1)
                 end
-        end,
-}
+        end }
 auq { "BufWinEnter", "FileType" } { -- BACKDROP
         desc     = "User: Add backdrop to floating windows",
         group    = general,
         pattern  = g.backdrop_wins,
-        callback = function() require "utils.misc".addBackdrop () end,
-}
+        callback = require "utils.misc".addBackdrop }
 auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
         desc     = "User: Put a mark at the end of the line",
         group    = general,
@@ -115,8 +112,7 @@ auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
                         virt_text     = { { "󰘌", "Comment" } },
                         virt_text_pos = "eol",
                 })
-        end,
-}
+        end }
 auq { "BufReadPost", "BufReadPre", "BufWinEnter" } { -- RESTORE CURSOR
         desc     = "User: Restore cursor position",
         group    = general,
@@ -126,8 +122,7 @@ auq { "BufReadPost", "BufReadPre", "BufWinEnter" } { -- RESTORE CURSOR
                 if mark[1] > 0 and mark[1] <= api.nvim_buf_line_count (ctx.buf) then
                         api.nvim_win_set_cursor (0, mark)
                 end
-        end,
-}
+        end }
 do -- VIRTUAL EDIT & MODES
         local get = api.nvim_win_get_cursor
         local set = api.nvim_win_set_cursor
@@ -139,19 +134,15 @@ do -- VIRTUAL EDIT & MODES
                         local modes    = vim.split (ctx.match, ":")
                         local old, new = modes[1], modes[2]
                         case (old) {
-                                [{ "i", "n", "nt" }] = function() pos = get (0) end,
-                        }
+                                [{ "i", "n", "nt" }] = function() pos = get (0) end }
                         case (new) {
                                 i = function() pos = get (0) end,
-                                n = T (pcall) (set, 0, pos),
-                        }
+                                n = T (pcall) (set, 0, pos) }
                         opt.virtualedit = case (fn.mode ()) {
                                 [{ "i" }]        = "block",
                                 [{ "v", "V" }]   = "none",
-                                [{ "n", "\22" }] = "all",
-                        }
-                end,
-        }
+                                [{ "n", "\22" }] = "all" }
+                end }
 end
 
 ---- CMDLINE -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -164,8 +155,7 @@ CmdLineChanged { -- FUZZY COMPLETION
                 "o"
                     { "wildmode", "noselect:longest" }
                     { "wildoptions", "exacttext,fuzzy,pum" }
-        end,
-}
+        end }
 CmdLineChanged { -- QUICKFIX LIVE GREP
         group    = general,
         pattern  = ":",
@@ -176,8 +166,7 @@ CmdLineChanged { -- QUICKFIX LIVE GREP
                         cmd ("silent grep! "..fn.escape (words[2], " "))
                         cmd "cwindow"
                 end
-        end,
-}
+        end }
 CmdLineChanged { -- COLORSCHEME LIVE PREVIEW
         group    = general,
         pattern  = ":",
@@ -187,8 +176,7 @@ CmdLineChanged { -- COLORSCHEME LIVE PREVIEW
                 if words[1] == "colorscheme" and #words > 1 then
                         pcall (cmd, "colorscheme "..words[2]) ---@diagnostic disable-line: param-type-mismatch
                 end
-        end,
-}
+        end }
 
 ---- ATOM ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -201,8 +189,7 @@ do -- REPEAT LAST MOTION
                         if motion and not (ctx.data.changed or ctx.data.lhs == key) then
                                 last = ctx.data
                         end
-                end,
-        }
+                end }
         kmq { key, function()
                 vim.schedule (function()
                         if last then api.nvim_feedkeys (last.keys or last.lhs, last.keys and "n" or "m", false) end
@@ -230,8 +217,7 @@ auq "FileType" {
                 "startuptime",
                 "terminal",
         },
-        callback = function(ctx) kmq { "<Esc>", "<cmd>q<CR>", buf = ctx.buf, silent = true, nowait = true } end,
-}
+        callback = function(ctx) kmq { "<Esc>", "<cmd>q<CR>", buf = ctx.buf, silent = true, nowait = true } end }
 
 ---- AUTO-CLOSE DELETED BUFFERS ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -265,8 +251,7 @@ auq "FocusGained" {
                                 end
                         end
                 end)
-        end,
-}
+        end }
 
 ---- AUTO-NOHL & INLINE SEARCH COUNT -------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -316,78 +301,3 @@ do
                             end
                     end, api.nvim_create_namespace "autoNohlAndSearchCount")
 end
-
---[[ TEMPLATES -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local template_config = {
-        templateDir       = fn.stdpath "config" .. "/templates",
-        ignoreDirs        = {
-                fn.stdpath "data",
-                fn.stdpath "config" .. "/after/ftplugin/",
-                "/tmp/",
-        },
-        globToTemplateMap = {
-                [fn.stdpath "config" .. "/lsp/*.lua"]              = "lsp-server-config.lua",
-                [fn.stdpath "config" .. "/lua/plugin-specs/*.lua"] = "vim-pack-plugin.lua",
-                ["**/*.lua"]                                       = "module.lua",
-
-                ["**/*.py"]            = "template.py",
-                ["**/*.scm"]           = "template.scm",
-                ["**/*.swift"]         = "template.swift",
-                ["**/*.{sh,zsh}"]      = "template.zsh",
-                ["**/zsh/utilities/*"] = "template.zsh",
-                ["**/*.applescript"]   = "template.applescript",
-
-                ["**/*.mjs"]                                      = "node-module.mjs",
-                ["**/Alfred.alfredpreferences/workflows/**/*.js"] = "jxa.js",
-                ["**/Justfile"]                                   = "justfile.just",
-                ["**/.github/workflows/*.{yml,yaml}"]             = "github-action.yaml",
-
-                -- [g.notesDir .. "/**/*.md"] = "note.md",
-        },
-}
-
-auq { "BufNewFile", "BufReadPost" } {
-        desc     = "User: Apply templates",
-        callback = function(ctx)
-                vim.defer_fn(function()
-                                     local stats = uv.fs_stat(ctx.file)
-
-                                     if not stats or stats.size > 10 then
-                                             return
-                                     end
-
-                                     local filepath = ctx.file
-                                     local bufnr    = ctx.buf
-                                     local conf     = template_config
-                                     local ignore   = iter(conf.ignoreDirs)
-                                         :any(function(dir) return vim.startswith(filepath, dir) end)
-
-                                     if ignore then
-                                             return
-                                     end
-
-                                     local longest_matching_glob = iter(conf.globToTemplateMap)
-                                         :filter(function(glob) return g.ob.to_lpeg(glob):match(filepath) end)
-                                         :fold("", function(longGlob, glob)
-                                                 return #longGlob < #glob and glob or longGlob
-                                         end)
-                                     if longest_matching_glob == "" then
-                                             return
-                                     end
-
-                                     local template_file = conf.globToTemplateMap[longest_matching_glob]
-                                     local template_path = vim.fs.normalize(conf.templateDir .. "/" .. template_file)
-
-                                     local content = table.concat(fn.readfile(template_path), "\n")
-                                     vim.snippet.expand(content)
-
-                                     local new_ft = vim.filetype.match { buf = bufnr }
-
-                                     if new_ft and bo[bufnr].ft ~= new_ft then
-                                             bo[bufnr].ft = new_ft
-                                     end
-                             end, 100)
-        end,
-}
---]]

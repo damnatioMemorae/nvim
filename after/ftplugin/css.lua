@@ -1,4 +1,5 @@
-local bo = vim.bo
+local bo  = vim.bo
+local api = vim.api
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -7,13 +8,9 @@ bo.commentstring = "/* %s */"
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 bkmq { "!", function()
-        local line = vim.api.nvim_get_current_line ()
+        local line = api.nvim_get_current_line ()
         local ok   = line:find "!important"
-
-        guard {
-                ok, function() line = line:gsub (" ?!important", "") end,
-                function() line = line:gsub (";?$", " !important;", 1) end,
-        }
-
-        vim.api.nvim_set_current_line (line)
+        api.nvim_set_current_line (guard {
+                { ok, line:gsub (" ?!important", "") },
+                line:gsub (";?$", " !important;", 1) })
 end, mode = "n", desc = "Toggle !important" }

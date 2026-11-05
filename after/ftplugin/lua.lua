@@ -4,6 +4,8 @@ local api        = vim.api
 local treesitter = vim.treesitter
 local augroup    = api.nvim_create_augroup
 
+local T = require "utils.luq".Applicators.thunk
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 abbr "--" "//"
@@ -23,23 +25,21 @@ fun "lb"
 
 ---@param sign "+"|"-"
 local function plusPlusMinusMinus(sign)
-        return function()
-                local row, col           = unpack (api.nvim_win_get_cursor (0))
-                local text_before_cursor = api.nvim_get_current_line ():sub (col - 1, col)
-                if not text_before_cursor:find ("%a%"..sign) then
-                        api.nvim_feedkeys (sign, "n", true)
-                        return
-                end
-                local line    = api.nvim_get_current_line ()
-                local updated = line:gsub ("(%w+)%"..sign, "%1 = %1 "..sign.." 1")
-                local diff    = #updated - #line
-                api.nvim_set_current_line (updated)
-                api.nvim_win_set_cursor (0, { row, col + diff })
+        local row, col           = unpack (api.nvim_win_get_cursor (0))
+        local text_before_cursor = api.nvim_get_current_line ():sub (col - 1, col)
+        if not text_before_cursor:find ("%a%"..sign) then
+                api.nvim_feedkeys (sign, "n", true)
+                return
         end
+        local line    = api.nvim_get_current_line ()
+        local updated = line:gsub ("(%w+)%"..sign, "%1 = %1 "..sign.." 1")
+        local diff    = #updated - #line
+        api.nvim_set_current_line (updated)
+        api.nvim_win_set_cursor (0, { row, col + diff })
 end
 
-bkmq { "+", plusPlusMinusMinus "+", mode = "i", desc = "i++  i = i + 1" }
-bkmq { "-", plusPlusMinusMinus "-", mode = "i", desc = "i--  i = i - 1" }
+bkmq { "+", T (plusPlusMinusMinus) "+", mode = "i", desc = "i++  i = i + 1" }
+bkmq { "-", T (plusPlusMinusMinus) "-", mode = "i", desc = "i--  i = i - 1" }
 
 ---- AUTO-COMMA FOR TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -53,8 +53,7 @@ auq "TextChangedI" {
                         local line = api.nvim_get_current_line ()
                         if line:find "^%s*[^,%s%-]$" then api.nvim_set_current_line (line..",") end
                 end
-        end,
-}
+        end }
 
 ---- YANK MODULE NAME ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

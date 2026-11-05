@@ -1,3 +1,5 @@
+local T = require "utils.luq".Applicators.thunk
+
 local fn   = vim.fn
 local uv   = vim.uv
 local api  = vim.api
@@ -59,9 +61,7 @@ local timer = uv.new_timer ()
 local function debounce(bufnr, lnum)
         ---@cast timer uv.uv_timer_t
         timer:stop ()
-        timer:start (50, 0, function()
-                vim.schedule (function() update (bufnr, lnum) end)
-        end)
+        timer:start (50, 0, T (vim.schedule) (T (update) (bufnr, lnum)))
 end
 
 auq "CursorMoved" { callback = function(ctx) debounce (ctx.buf, api.nvim_win_get_cursor (0)[1]) end }

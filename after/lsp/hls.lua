@@ -26,13 +26,60 @@ local function all(bufnr)
         bufnr = bufnr or vim.api.nvim_win_get_buf (0)
         local clients = getActiveHlsClients (bufnr)
         if not clients or #clients == 0 then
-                vim.notify ("No haskell-tools LSP client attached.", vim.log.levels.ERROR)
-                return
+                return vim.notify ("No haskell-tools LSP client attached.", vim.log.levels.ERROR)
         end
         local client = clients[1]
         local lenses = getEvalCommandLenses (bufnr)
         if #lenses > 0 then go (client, bufnr, lenses[1], {}) end
 end
+
+local plugins = {
+        alternateNumberFormat                   = { globalOn = true, codeActionsOn = true },
+        callHierarchy                           = { globalOn = true, callHierarchy = true },
+        changeTypeSignature                     = { globalOn = true, codeActionsOn = true },
+        class                                   = { globalOn = true, codeActionsOn = true, codeLensOn = true },
+        eval                                    = { globalOn = true, codeActionsOn = true, config = { diff = true, exception = true } },
+        explicitFixity                          = { globalOn = true },
+        gadt                                    = { globalOn = true, codeActionsOn = true },
+        ["ghcide-completions"]                  = { globalOn = true, config = { autoExtendOn = true, snippetsOn = true } },
+        ["ghcide-type-lenses"]                  = { globalOn = true, config = { mode = "diagnostics" } },
+        ["ghcide-hover-and-symbols"]            = { globalOn = true, hoverOn = true, symbolsOn = true },
+        ["ghcide-code-actions-bindings"]        = { globalOn = true },
+        ["ghcide-code-actions-fill-holes"]      = { globalOn = true },
+        ["ghcide-code-actions-type-signatures"] = { globalOn = true },
+        ["ghcide-code-actions-imports-exports"] = { globalOn = true },
+        haddockComments                         = { globalOn = true },
+        signatureHelp                           = { globalOn = true },
+        notes                                   = { globalOn = true },
+        caseSplit                               = { globalOn = true },
+        stan                                    = { globalOn = true },
+        cabal                                   = { globalOn = true, codeActionsOn = true },
+        explicitImports                         = { globalOn = true, codeActionsOn = true },
+        explicitRecordFields                    = { globalOn = true, codeActionsOn = true },
+        hlint                                   = { globalOn = true, codeActionsOn = true, diagnosticsOn = true },
+        refactor                                = { globalOn = true, codeActionsOn = true, diagnosticsOn = true },
+        importLens                              = { globalOn = true, codeActionsOn = true, codeLensOn = true },
+        moduleName                              = { globalOn = true, codeActionsOn = true },
+        pragmas                                 = { globalOn = true, codeActionsOn = true, completionOn = true },
+        qualifyImportedNames                    = { globalOn = true, codeActionsOn = true },
+        refineImports                           = { globalOn = true, codeActionsOn = true, codeLensOn = true },
+        rename                                  = { globalOn = true, config = { crossModule = true } },
+        retrie                                  = { globalOn = true },
+        splice                                  = { globalOn = true, codeActionsOn = true },
+        tactics                                 = {
+                globalOn      = true,
+                codeActionsOn = true,
+                codeLensOn    = true,
+                hoverOn       = true,
+                config        = {
+                        auto_gas             = 4,
+                        hole_severity        = nil,
+                        max_use_ctor_actions = 5,
+                        proofstate_styling   = true,
+                        timeout_duration     = 2,
+                },
+        },
+}
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
@@ -40,59 +87,12 @@ return {
         filetypes    = { "haskell", "lhaskell", "cabal", "cabalproject" },
         settings     = {
                 haskell = {
-                        -- formattingProvider      = "stylish-haskell",
-                        -- cabalFormattingProvider = "cabalfmt",
-                        maxCompletions    = 40,
-                        checkProject      = true,
-                        checkParents      = "AlwaysCheck",
-                        componentsLoading = "whole-project",
-                        plugins           = {
-                                alternateNumberFormat                   = { globalOn = true, codeActionsOn = true },
-                                callHierarchy                           = { globalOn = true, callHierarchy = true },
-                                changeTypeSignature                     = { globalOn = true, codeActionsOn = true },
-                                class                                   = { globalOn = true, codeActionsOn = true, codeLensOn = true },
-                                eval                                    = { globalOn = true, codeActionsOn = true, config = { diff = true, exception = true } },
-                                explicitFixity                          = { globalOn = true },
-                                gadt                                    = { globalOn = true, codeActionsOn = true },
-                                ["ghcide-completions"]                  = { globalOn = true, config = { autoExtendOn = true, snippetsOn = true } },
-                                ["ghcide-type-lenses"]                  = { globalOn = true, config = { mode = "diagnostics" } },
-                                ["ghcide-hover-and-symbols"]            = { globalOn = true, hoverOn = true, symbolsOn = true },
-                                ["ghcide-code-actions-bindings"]        = { globalOn = true },
-                                ["ghcide-code-actions-fill-holes"]      = { globalOn = true },
-                                ["ghcide-code-actions-type-signatures"] = { globalOn = true },
-                                ["ghcide-code-actions-imports-exports"] = { globalOn = true },
-                                haddockComments                         = { globalOn = true },
-                                signatureHelp                           = { globalOn = true },
-                                notes                                   = { globalOn = true },
-                                caseSplit                               = { globalOn = true },
-                                stan                                    = { globalOn = true },
-                                cabal                                   = { globalOn = true, codeActionsOn = true },
-                                explicitImports                         = { globalOn = true, codeActionsOn = true },
-                                explicitRecordFields                    = { globalOn = true, codeActionsOn = true },
-                                hlint                                   = { globalOn = true, codeActionsOn = true, diagnosticsOn = true },
-                                refactor                                = { globalOn = true, codeActionsOn = true, diagnosticsOn = true },
-                                importLens                              = { globalOn = true, codeActionsOn = true, codeLensOn = true },
-                                moduleName                              = { globalOn = true, codeActionsOn = true },
-                                pragmas                                 = { globalOn = true, codeActionsOn = true, completionOn = true },
-                                qualifyImportedNames                    = { globalOn = true, codeActionsOn = true },
-                                refineImports                           = { globalOn = true, codeActionsOn = true, codeLensOn = true },
-                                rename                                  = { globalOn = true, config = { crossModule = true } },
-                                retrie                                  = { globalOn = true },
-                                splice                                  = { globalOn = true, codeActionsOn = true },
-                                tactics                                 = {
-                                        globalOn      = true,
-                                        codeActionsOn = true,
-                                        codeLensOn    = true,
-                                        config        = {
-                                                auto_gas             = 4,
-                                                hole_severity        = nil,
-                                                max_use_ctor_actions = 5,
-                                                proofstate_styling   = true,
-                                                timeout_duration     = 2,
-                                        },
-                                        hoverOn       = true,
-                                },
-                        },
+                        cabalFormattingProvider = "cabalfmt",
+                        maxCompletions          = 20,
+                        checkProject            = true,
+                        checkParents            = "AlwaysCheck",
+                        componentsLoading       = "whole-project",
+                        plugins                 = plugins,
                 },
         },
         capabilities = vim.lsp.protocol.make_client_capabilities (),

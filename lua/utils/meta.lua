@@ -1,11 +1,13 @@
+require "utils.luq" ()
+local q = require "utils.luq".Matching.Patterns
+local T = require "utils.luq".Applicators.thunk
+
+local g      = vim.g
 local fs     = vim.fs
 local api    = vim.api
 local cmd    = vim.cmd
 local iter   = vim.iter
 local levels = vim.log.levels
-
-require "utils.luq" ()
-local q = require "utils.luq".Matching.Patterns
 
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -40,8 +42,7 @@ local function hl(name)
         return function(opts)
                 case (opts) {
                         [q.strq] = function(_) api.nvim_set_hl (0, name, { link = _ }) end,
-                        [q.tblq] = function(_) api.nvim_set_hl (0, name, _) end,
-                }
+                        [q.tblq] = function(_) api.nvim_set_hl (0, name, _) end }
         end
 end
 
@@ -50,7 +51,7 @@ end
 local function hlDyn(name)
         return function(opts)
                 hl (name) (opts)
-                auq "ColorScheme" { callback = function() hl (name) (opts) end }
+                auq "ColorScheme" { callback = T (hl (name)) (opts) }
         end
 end
 
@@ -84,13 +85,11 @@ end
 
 ---@param modname string
 ---@return any ...
-local function safeRequire(modname)
+local function safeReq(modname)
         local success, errmsg = pcall (require, modname)
         if success then return end
         local msg = ("Error loading `%s`: %s"):format (modname, errmsg)
-        vim.defer_fn (function()
-                              vim.notify (msg, levels.ERROR, { timeout = false })
-                      end, 1000)
+        vim.defer_fn (T (vim.notify) (msg, levels.ERROR, { timeout = false }), 1000)
         return errmsg
 end
 
@@ -99,12 +98,11 @@ end
 ---@return fun(lazy?: LazyMod)
 local function lazyReq(modname)
         return function(lazy)
-                if lazy[1] == nil then return safeRequire (modname) end
+                if lazy[1] == nil then return safeReq (modname) end
                 auq (lazy[1]) {
                         pattern  = lazy[2],
                         once     = true,
-                        callback = function() safeRequire (modname) end,
-                }
+                        callback = T (safeReq) (modname) }
         end
 end
 
@@ -139,11 +137,8 @@ local function keymapq(keymap)
         local caller                         = debug.getinfo (2, "Sl")
         local source                         = fs.basename (caller.source)..":"..caller.currentline
         if keymap[3] then
-                vim.defer_fn (function()
-                                      local msg = ("%s %s"):format (lhs, source)
-                                      vim.notify (msg, levels.WARN, { title = "Keymap with 3 args" })
-                              end, 1000)
-                return
+                local msg = ("%s %s"):format (lhs, source)
+                return vim.defer_fn (T (vim.notify) (msg, levels.WARN, { title = "Keymap with 3 args" }), 1000)
         end
         if keymap.ft then
                 auq "FileType" {
@@ -152,8 +147,7 @@ local function keymapq(keymap)
                         callback = function(ctx)
                                 opts.buf = ctx.buf
                                 vim.keymap.set (mode, lhs, rhs, opts)
-                        end,
-                }
+                        end }
                 return
         end
         if opts.unique == nil and opts.buf == nil then
@@ -164,9 +158,7 @@ local function keymapq(keymap)
             and table.concat (mode, ", ")
             or mode
         local msg   = ("[%s] %s %s"):format (modes, lhs, source)
-        vim.defer_fn (function()
-                              vim.notify (msg, levels.WARN, { title = "Duplicate keymap" })
-                      end, 1000)
+        vim.defer_fn (T (vim.notify) (msg, levels.WARN, { title = "Duplicate keymap" }), 1000)
 end
 
 ---@return fun(km: MyConfig.Keymap)
@@ -193,67 +185,143 @@ local function bufAbbr(replace)
         return function(text) vim.keymap.set ("ia", text, replace, { buf = 0 }) end
 end
 
--- local function submode(modes)
---         return function(pref)
---                 return function(name)
---                         return function(keys)
---                                 name = name or "<Unnamed>"
---                                 local get = function(mode, lhs)
---                                         for _, map in ipairs (api.nvim_get_keymap (mode)) do
---                                                 if map.lhs == lhs then return map end
---                                         end
---                                 end
---                                 vim.keymap.set (modes, pref, function()
---                                         local old = {}
---                                         for _, map in ipairs (keys) do
---                                                 local key    = map[1]
---                                                 local action = map[2]
---                                                 old[key]     = {}
---                                                 for _, mode in ipairs (type (modes) == "table" and modes or { modes }) do
---                                                         old[key][mode] = get (mode, key)
---                                                 end
---                                                 vim.keymap.set (map.mode or "n", key, action, {
---                                                         expr    = map.expr == 1,
---                                                         nowait  = map.nowait == 1,
---                                                         silent  = map.silent == 1,
---                                                         noremap = map.noremap ~= 1,
---                                                         desc    = map.desc or "",
---                                                 })
---                                         end
---                                         vim.notify ("Entered submode: "..name, levels.WARN)
---                                         vim.keymap.del (modes, pref)
---                                         vim.keymap.set (modes, "<Esc>", function()
---                                                 for _, map in ipairs (keys) do
---                                                         local key = map[1]
---                                                         pcall (vim.keymap.del, map.mode, key)
---                                                         for mode, m in pairs (old[key]) do
---                                                                 if m then
---                                                                         vim.keymap.set (mode, key, m.callback or m.rhs, {
---                                                                                 expr    = m.expr == 1,
---                                                                                 nowait  = m.nowait == 1,
---                                                                                 silent  = m.silent == 1,
---                                                                                 noremap = m.noremap ~= 1,
---                                                                                 desc    = m.desc or "",
---                                                                         })
---                                                                 end
---                                                         end
---                                                 end
---                                                 vim.keymap.del (modes, "<Esc>")
---                                                 submode (modes) (pref) (name) (keys)
---                                                 vim.notify ("Exited submode: "..name, levels.WARN)
---                                         end)
---                                 end)
---                         end
---                 end
---         end
--- end
-
 ---@param command string
 ---@return fun(fallback: string)
 local function pcmd(command)
         return function(fallback)
                 local ok = pcall (cmd, command) ---@diagnostic disable-line: param-type-mismatch
                 if not ok then pcall (cmd, fallback) end ---@diagnostic disable-line: param-type-mismatch
+        end
+end
+
+local function submode(modes)
+        local function normalizeModes(mode)
+                if type (mode) == "table" then return mode end
+                return { mode }
+        end
+        local entry_modes = normalizeModes (modes)
+        local function flag(value)
+                return value == true or value == 1
+        end
+        local function getMapping(buf, mode, lhs)
+                for _, map in ipairs (api.nvim_buf_get_keymap (buf, mode)) do
+                        if map.lhs == lhs then return map, true end
+                end
+                for _, map in ipairs (api.nvim_get_keymap (mode)) do
+                        if map.lhs == lhs then return map, false end
+                end
+        end
+        local function restoreMapping(map, bufLocal, buf)
+                local rhs = map.callback or map.rhs
+                if rhs == nil or rhs == "" then return end
+                local opts = {
+                        noremap = map.noremap == 1,
+                        silent  = map.silent == 1,
+                        expr    = map.expr == 1,
+                        nowait  = map.nowait == 1,
+                        script  = map.script == 1,
+                        desc    = map.desc,
+                }
+                if map.replace_keycodes ~= nil then
+                        opts.replace_keycodes = map.replace_keycodes == 1
+                end
+                if bufLocal then opts.buffer = buf end
+                vim.keymap.set (map.mode, map.lhs, rhs, opts)
+        end
+        return function(pref)
+                return function(name)
+                        return function(keys)
+                                name = name or "<Unnamed>"
+                                local mappings = {}
+                                for _, map in ipairs (keys) do
+                                        if type (map[1]) == "table" then
+                                                for _, lhs in ipairs (map[1]) do
+                                                        mappings[#mappings + 1] = {
+                                                                lhs   = lhs,
+                                                                rhs   = map[2],
+                                                                modes = normalizeModes (map.mode or entry_modes),
+                                                                opts  = {
+                                                                        expr             = flag (map.expr),
+                                                                        nowait           = flag (map.nowait),
+                                                                        silent           = flag (map.silent),
+                                                                        noremap          = map.noremap == nil or
+                                                                            flag (map.noremap),
+                                                                        desc             = map.desc,
+                                                                        replace_keycodes = map.replace_keycodes,
+                                                                },
+                                                        }
+                                                end
+                                        else
+                                                mappings[#mappings + 1] = {
+                                                        lhs   = map[1],
+                                                        rhs   = map[2],
+                                                        modes = normalizeModes (map.mode or entry_modes),
+                                                        opts  = {
+                                                                expr             = flag (map.expr),
+                                                                nowait           = flag (map.nowait),
+                                                                silent           = flag (map.silent),
+                                                                noremap          = map.noremap == nil or
+                                                                    flag (map.noremap),
+                                                                desc             = map.desc,
+                                                                replace_keycodes = map.replace_keycodes,
+                                                        },
+                                                }
+                                        end
+                                end
+                                local enter
+                                enter = function()
+                                        local buf   = api.nvim_get_current_buf ()
+                                        local saved = {}
+                                        for _, map in ipairs (mappings) do
+                                                for _, mode in ipairs (map.modes) do
+                                                        saved[mode] = saved[mode] or {}
+                                                        if saved[mode][map.lhs] == nil then
+                                                                local previous, buf_local =
+                                                                    getMapping (buf, mode, map.lhs)
+                                                                saved[mode][map.lhs] = {
+                                                                        map       = previous,
+                                                                        buf_local = buf_local,
+                                                                }
+                                                        end
+                                                end
+                                        end
+                                        pcall (vim.keymap.del, entry_modes, pref)
+                                        for _, map in ipairs (mappings) do
+                                                local opts  = vim.tbl_extend ("force", {}, map.opts)
+                                                opts.buffer = buf
+                                                vim.keymap.set (map.modes, map.lhs, map.rhs, opts)
+                                        end
+                                        vim.keymap.set ("n", "<Esc>", function()
+                                                                for _, map in ipairs (mappings) do
+                                                                        pcall (vim.keymap.del, map.modes, map.lhs, {
+                                                                                buffer = buf,
+                                                                        })
+                                                                end
+                                                                for _mode, mode_maps in pairs (saved) do
+                                                                        for _lhs, previous in pairs (mode_maps) do
+                                                                                if previous.map then
+                                                                                        restoreMapping (
+                                                                                                previous.map,
+                                                                                                previous.buf_local,
+                                                                                                buf
+                                                                                        )
+                                                                                end
+                                                                        end
+                                                                end
+                                                                pcall (vim.keymap.del, entry_modes, "<Esc>",
+                                                                       { buffer = buf })
+                                                                vim.keymap.set (entry_modes, pref, enter, {
+                                                                        desc   = name,
+                                                                        silent = true,
+                                                                })
+                                                                g.submode = ""
+                                                        end,
+                                                        { buffer = buf, desc = "Exit submode: "..name, silent = true })
+                                        g.submode = name
+                                end
+                                vim.keymap.set (entry_modes, pref, enter, { desc = name, silent = true })
+                        end
+                end
         end
 end
 
@@ -269,8 +337,8 @@ M.commands   = {
 }
 M.options    = { optq = optq }
 M.highlights = { hl = hl, hlDyn = hlDyn, hlq = hlq, _linq = _linq }
-M.keymaps    = { --[[submode = submode,--]] abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
-M.modules    = { req = req, lazyReq = lazyReq, safeRequire = safeRequire }
+M.keymaps    = { submode = submode, abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
+M.modules    = { req = req, lazyReq = lazyReq, safeReq = safeReq }
 setmetatable (M, {
         __call = function(self)
                 for _, group in pairs (self) do

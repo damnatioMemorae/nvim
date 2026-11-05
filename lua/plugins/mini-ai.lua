@@ -3,7 +3,7 @@ return {
         version = false,
         event   = "BufReadPost",
         config  = function()
-                local spec_ts = require "mini.ai".gen_spec.treesitter
+                local ts = require "mini.ai".gen_spec.treesitter
                 require "mini.ai".setup {
                         custom_textobjects = {
                                 b = { "%b()", "^.().*().$" },
@@ -13,11 +13,11 @@ return {
                                 r = { "%b[]", "^.().*().$" },
                                 R = { "%[%[().-()%]%]" },
                                 t = { "%b<>", "^.().*().$" },
-                                F = spec_ts { a = "@call.outer", i = "@call.inner" },
-                                f = spec_ts { a = "@function.outer", i = "@function.inner" },
-                                a = spec_ts { a = "@parameter.outer", i = "@parameter.inner" },
-                                E = spec_ts { a = "@codeblock.outer", i = "@codeblock.inner" },
-                                o = spec_ts {
+                                F = ts { a = "@call.outer", i = "@call.inner" },
+                                f = ts { a = "@function.outer", i = "@function.inner" },
+                                a = ts { a = "@parameter.outer", i = "@parameter.inner" },
+                                E = ts { a = "@codeblock.outer", i = "@codeblock.inner" },
+                                o = ts {
                                         a = { "@conditional.outer", "@loop.outer" },
                                         i = { "@conditional.inner", "@loop.inner" },
                                 },

@@ -1,5 +1,7 @@
+local T = require "utils.luq".Applicators.thunk
+
 local g      = vim.g
-local env    = vim.env
+local env   = vim.env
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local iter   = vim.iter
@@ -50,7 +52,6 @@ local ensure_installed = {
         "json-lsp",
         "superhtml",
         "prettier",
-        "prettierd",
 
         ---- LUA ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         "vim-language-server",
@@ -63,6 +64,8 @@ local ensure_installed = {
         -- "haskell-language-server",
 
         ---- MISC --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        "gdscript-formatter",
+        "gdtoolkit",
         "fish-lsp",
         "tree-sitter-cli",
         "yaml-language-server",
@@ -75,7 +78,7 @@ local function notify(msg, level, opts)
         if not opts then opts = {} end
         opts.title = "Mason"
         opts.icon  = Icon.Misc.package
-        vim.schedule (function() vim.notify (msg, levels[level:upper ()], opts) end)
+        vim.schedule (T (vim.notify) (msg, levels[level:upper ()], opts))
 end
 
 local function enableLsps()
@@ -114,8 +117,7 @@ local function syncPackages()
                     :each (function(packName)
                             if not mason_reg.has_package (packName) then
                                     local msg = ("No package [%s] available."):format (packName)
-                                    vim.notify (msg, vim.log.levels.WARN, { title = "mason" })
-                                    return
+                                    return vim.notify (msg, vim.log.levels.WARN, { title = "mason" })
                             end
                             local pack = mason_reg.get_package (packName)
                             if not pack:is_installed () then return installOrUpdate (pack) end

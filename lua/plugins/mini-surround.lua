@@ -4,7 +4,7 @@ return {
         event   = "BufReadPost",
         opts    = {
                 custom_surroundings    = {
-                        ["-"] = {
+                        m = {
                                 input  = { "-" },
                                 output = { left = "--".."[[", right = "--".."]]" },
                         },

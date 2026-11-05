@@ -1,3 +1,5 @@
+local T = require "utils.luq".Applicators.thunk
+
 local kinds = Icon.Kinds
 local misc  = Icon.Misc
 
@@ -5,8 +7,8 @@ local button = "Function"
 local label  = "Comment"
 local width  = 46
 
-local function pick(_)
-        return function() return Snacks.picker[_] () end
+local pick = function(_)
+        return Snacks.picker[_] ()
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -43,11 +45,11 @@ return {
                                 },
                                 { -- NEW FILE
                                         text    = {
-                                                { misc.newFile.."  ",   hl = button },
-                                                { "New file",           hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "n",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { misc.newFile.."  ", hl = button },
+                                                { "New file",         hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "n",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         key     = "n",
                                         action  = "<cmd> enew <BAR> startinsert <CR>",
@@ -56,37 +58,37 @@ return {
                                 },
                                 { -- FILE
                                         text    = {
-                                                { misc.findFile.."  ",   hl = button },
-                                                { "Files",               hl = label, width = width },
-                                                { "[",                   hl = button },
-                                                { "f",                   hl = label },
-                                                { "]",                   hl = button },
+                                                { misc.findFile.."  ", hl = button },
+                                                { "Files",             hl = label, width = width },
+                                                { "[",                 hl = button },
+                                                { "f",                 hl = label },
+                                                { "]",                 hl = button },
                                         },
-                                        action  = pick "files",
+                                        action  = T (pick) "files",
                                         key     = "f",
                                         padding = 1,
                                         align   = "center",
                                 },
                                 { -- GREP
                                         text    = {
-                                                { misc.findText.."  ",   hl = button },
-                                                { "Grep",                hl = label, width = width },
-                                                { "[",                   hl = button },
-                                                { "w",                   hl = label },
-                                                { "]",                   hl = button },
+                                                { misc.findText.."  ", hl = button },
+                                                { "Grep",              hl = label, width = width },
+                                                { "[",                 hl = button },
+                                                { "w",                 hl = label },
+                                                { "]",                 hl = button },
                                         },
-                                        action  = pick "grep",
+                                        action  = T (pick) "grep",
                                         key     = "w",
                                         padding = 1,
                                         align   = "center",
                                 },
                                 { -- EXPLORE
                                         text    = {
-                                                { kinds.Folder.."  ",   hl = button },
-                                                { "Explore",            hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "e",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { kinds.Folder.."  ", hl = button },
+                                                { "Explore",          hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "e",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         action  = function() require "mini.files".open () end,
                                         key     = "e",
@@ -95,11 +97,11 @@ return {
                                 },
                                 { -- RESTORE SESSION
                                         text    = {
-                                                { misc.restore.."  ",   hl = button },
-                                                { "Restore session",    hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "s",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { misc.restore.."  ", hl = button },
+                                                { "Restore session",  hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "s",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         key     = "s",
                                         action  = "<cmd>SessionRestore<CR>",
@@ -108,11 +110,11 @@ return {
                                 },
                                 { -- MASON
                                         text    = {
-                                                { misc.package.."  ",   hl = button },
-                                                { "Mason",              hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "l",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { misc.package.."  ", hl = button },
+                                                { "Mason",            hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "l",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         key     = "m",
                                         action  = function()
@@ -123,11 +125,11 @@ return {
                                 },
                                 { -- LAZY
                                         text    = {
-                                                { misc.package.."  ",   hl = button },
-                                                { "Lazy",               hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "m",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { misc.package.."  ", hl = button },
+                                                { "Lazy",             hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "m",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         key     = "l",
                                         action  = "<cmd> Lazy <CR>",
@@ -136,11 +138,11 @@ return {
                                 },
                                 { -- UPDATE
                                         text    = {
-                                                { misc.newPackage.."  ",   hl = button },
-                                                { "Update plugins",        hl = label, width = width },
-                                                { "[",                     hl = button },
-                                                { "u",                     hl = label },
-                                                { "]",                     hl = button },
+                                                { misc.newPackage.."  ", hl = button },
+                                                { "Update plugins",      hl = label, width = width },
+                                                { "[",                   hl = button },
+                                                { "u",                   hl = label },
+                                                { "]",                   hl = button },
                                         },
                                         key     = "u",
                                         action  = "<cmd> Lazy update <CR>",
@@ -149,11 +151,11 @@ return {
                                 },
                                 { -- RESTART
                                         text    = {
-                                                { misc.restore.."  ",   hl = button },
-                                                { "Restart",            hl = label, width = width },
-                                                { "[",                  hl = button },
-                                                { "r",                  hl = label },
-                                                { "]",                  hl = button },
+                                                { misc.restore.."  ", hl = button },
+                                                { "Restart",          hl = label, width = width },
+                                                { "[",                hl = button },
+                                                { "r",                hl = label },
+                                                { "]",                hl = button },
                                         },
                                         key     = "r",
                                         action  = "<cmd> restart <CR>",
@@ -162,11 +164,11 @@ return {
                                 },
                                 { -- QUIT
                                         text    = {
-                                                { misc.quit.."  ",   hl = button },
-                                                { "Quit",            hl = label, width = width },
-                                                { "[",               hl = button },
-                                                { "q",               hl = label },
-                                                { "]",               hl = button },
+                                                { misc.quit.."  ", hl = button },
+                                                { "Quit",          hl = label, width = width },
+                                                { "[",             hl = button },
+                                                { "q",             hl = label },
+                                                { "]",             hl = button },
                                         },
                                         key     = "q",
                                         action  = "<cmd> qa <CR>",

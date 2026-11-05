@@ -1,3 +1,6 @@
+local T = require "utils.luq".Applicators.thunk
+require "snacks"
+
 local bo  = vim.bo
 local fn  = vim.fn
 local fs  = vim.fs
@@ -6,8 +9,6 @@ local uv  = vim.uv
 local api = vim.api
 local cmd = vim.cmd
 local env = vim.env
-
-require "snacks"
 
 hlq "SnacksPicker"
 { "", "Normal" }
@@ -184,22 +185,22 @@ local picker = {
         formatters = { file = { filename_list = true } },
 }
 
-local pick = function(_) return function() return Snacks.picker[_] () end end
+local pick = function(_) return Snacks.picker[_] () end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/snacks.nvim",
         keys = {
-                { "<leader>fr",        Snacks.rename.rename_file, desc = "Rename File" },
-                { "<leader>pr",        Snacks.profiler.scratch,   desc = "Rename File" },
-                { "<leader><leader>f", pick "files",              desc = "File Picker" },
-                { "<leader><leader>b", pick "buffers",            desc = "Buffer Picker" },
-                { "<leader><leader>w", pick "grep",               desc = "Grep Picker" },
-                { "<leader><leader>W", pick "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
-                { "<leader><leader>k", pick "keymaps",            desc = "Keymap (global)" },
-                { "<leader><leader>h", pick "highlights",         desc = "Highlight Picker" },
-                { "<leader><leader>d", pick "diagnostics_buffer", desc = "Show Buffer Diagnostics" },
-                { "<leader><leader>D", pick "diagnostics",        desc = "Show Workspace Symbols" },
+                { "<leader>fr",        Snacks.rename.rename_file,     desc = "Rename File" },
+                { "<leader>pr",        Snacks.profiler.scratch,       desc = "Rename File" },
+                { "<leader><leader>f", T (pick) "files",              desc = "File Picker" },
+                { "<leader><leader>b", T (pick) "buffers",            desc = "Buffer Picker" },
+                { "<leader><leader>w", T (pick) "grep",               desc = "Grep Picker" },
+                { "<leader><leader>W", T (pick) "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
+                { "<leader><leader>k", T (pick) "keymaps",            desc = "Keymap (global)" },
+                { "<leader><leader>h", T (pick) "highlights",         desc = "Highlight Picker" },
+                { "<leader><leader>d", T (pick) "diagnostics_buffer", desc = "Show Buffer Diagnostics" },
+                { "<leader><leader>D", T (pick) "diagnostics",        desc = "Show Workspace Symbols" },
         },
         opts = {
                 quickfile = { enabled = true },

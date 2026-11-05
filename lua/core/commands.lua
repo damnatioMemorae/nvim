@@ -1,8 +1,5 @@
-local o    = vim.o
 local bo   = vim.bo
 local fn   = vim.fn
-local fs   = vim.fs
-local wo   = vim.wo
 local api  = vim.api
 local cmd  = vim.cmd
 local lsp  = vim.lsp
@@ -48,54 +45,3 @@ end) {
                         :totable ()
             end,
     }
-
-do -- RUN ON SAVE
-        local current_job = nil
-        local function startTask(task, data)
-                local old   = current_job
-                current_job = fn.jobstart (task, {
-                        stdout_buffered = false,
-                        on_stdout       = data,
-                        on_err          = data,
-                        on_exit         = function()
-                                if current_job == old then
-                                        current_job = nil
-                                end
-                        end,
-                })
-                if old then fn.jobstop (old) end
-        end
-        local function attachToBuf(pattern, task)
-                local width = 30
-                local buf   = api.nvim_create_buf (false, true)
-                cmd "vsplit"
-                local win = api.nvim_get_current_win ()
-                api.nvim_win_set_buf (win, buf)
-                api.nvim_win_resize (win, math.floor (o.columns * 0.01 * width), -1)
-                wo[win].number         = false
-                wo[win].relativenumber = false
-                wo[win].statuscolumn   = " "
-                auq "BufWritePost" {
-                        group    = api.nvim_create_augroup ("RunOnSave", { clear = true }),
-                        pattern  = pattern,
-                        callback = function()
-                                local ns         = api.nvim_create_namespace "AutoRunner"
-                                local file       = api.nvim_buf_get_name (0)
-                                local root       = fs.root (0, { ".git" }) or ""
-                                local file_path  = fs.relpath (root, file)
-                                local line_count = api.nvim_buf_line_count (buf)
-                                api.nvim_buf_set_lines (buf, -1, -1, false, { file_path })
-                                api.nvim_buf_set_extmark (buf, ns, line_count, 0, { line_hl_group = "LspInlayHint" })
-                                local append_data = function(_, data)
-                                        if data then api.nvim_buf_set_lines (buf, -1, -1, false, data) end
-                                end
-                                startTask (task, append_data)
-                        end,
-                }
-        end
-        cmq "AutoRun" (function()
-                local pattern = fn.input "Pattern: "
-                local task    = vim.split (fn.input "Command: ", " ")
-                attachToBuf (pattern, task)
-        end) { desc = "Run program on save" }
-end

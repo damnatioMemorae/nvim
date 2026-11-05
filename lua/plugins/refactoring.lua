@@ -1,14 +1,15 @@
-local function r(_)
-        return function()
-                return require "refactoring"[_] ()
-        end
-end
+local T = require "utils.luq".Applicators.thunk
 
-submode { "n", "x" } "<LocalLeader>z" "Refactoring mode" {
-        { "i", r "inline_var",     expr = true, mode = { "n", "x" } },
-        { "I", r "inline_func",    expr = true, mode = { "n", "x" } },
-        { "e", r "extract_var",    expr = true, mode = { "n", "x" } },
-        { "E", r "extract_func",   expr = true, mode = { "n", "x" } },
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local refactor = function(_) return require "refactoring"[_] () end
+local nx       = { "n", "x" }
+local r        = T (refactor)
+submode { "n", "x" } "<LocalLeader>z" "Refactoring" {
+        { "i", r "inline_var",     expr = true, mode = nx },
+        { "I", r "inline_func",    expr = true, mode = nx },
+        { "e", r "extract_var",    expr = true, mode = nx },
+        { "E", r "extract_func",   expr = true, mode = nx },
         { "m", r "select_refactor" } }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

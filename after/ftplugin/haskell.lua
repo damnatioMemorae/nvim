@@ -1,3 +1,4 @@
+local g      = vim.g
 local o      = vim.o
 local bo     = vim.bo
 local fn     = vim.fn
@@ -8,87 +9,211 @@ local json   = vim.json
 local levels = vim.log.levels
 lsp.enable "hls"
 
-local q = Patterns
 local T = require "utils.luq".Applicators.thunk
 
 ---- ABBR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local lamb = abbr "\\"
-lamb "la"
-lamb "lb"
-lamb "ll"
+local lambda = abbr "\\"
+lambda "la"
+lambda "lb"
+lambda "ll"
 
 ---- HOOGLE --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local close_events = { "ModeChanged", "CursorMoved", "CursorMovedI", "InsertCharPre", "BufLeave", "WinLeave" }
-local function openFloat(lines, config)
-        config             = case (config) {
-                tray     = {
-                        close_events = {},
-                        relative     = "editor",
-                        offset_y     = o.lines,
-                        offset_x     = o.columns,
-                },
-                [q.tblq] = id,
-                _        = {},
-        }
-        local buf, win     = lsp.util.open_floating_preview (lines, "haskell", vim.tbl_extend ("keep", config, {
-                title        = "Hoogle",
-                title_pos    = "right",
-                focusable    = true,
-                close_events = close_events,
-                border       = Border.Default.Normal,
-                max_width    = math.floor (o.columns * 0.7),
-                max_height   = 15,
-                anchor_bias  = "above",
-                relative     = "cursor",
-        }))
-        bo[buf].filetype   = "haskell"
-        bo[buf].modifiable = false
-        return win, buf
+local init_state = {
+        win     = nil,
+        query   = nil,
+        count   = 1,
+        total   = 0,
+        results = {},
+        loading = false,
+}
+local state      = init_state
+local req_id     = 0
+
+---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local decode       = function(body)
+        local ok, res = pcall (json.decode, body)
+        return ok and type (res) == "table" and res or nil
+end
+local entities     = function(text)
+        return text
+            :gsub ("&gt;", ">")
+            :gsub ("&lt", "<")
+            :gsub ("&quot", '"')
+            :gsub ("&&39", "'")
+            :gsub ("&amp", "&")
+            :gsub ("&nbsp;", " ")
+end
+local sig          = function(text)
+        return entities (text or ""):gsub ("<[^>]+>", "")
+end
+local code         = function(code)
+        return "\n```haskell\n"..code:gsub ("^%s*\n", ""):gsub ("\n%s*$", "").."\n```\n"
+end
+local doc          = function(text)
+        return entities (
+                    (text or "")
+                    :gsub ("\r\n?", "\n")
+                    :gsub ("<pre[^>]*>(.-)</pre>", code)
+                    :gsub ("<tt[^>]*>(.-)</tt>", "%1")
+                    :gsub ("<h4[^>]*>%s*<b>(.-)</b>%s*</h4>", "\n### %1\n")
+                    :gsub ("<b>(.-)</b>", "**%1**")
+                    :gsub ("<i>(.-)</i>", "*%1*")
+                    :gsub ("<a[^>]*>(.-)</a>", "`%1`")
+                    :gsub ("<[^>]->", ""))
+            :gsub ("%-%&gt;", "->")
+            :gsub ("[ \t]+\n", "\n")
+            :gsub ("\n%s*\n%s*\n+", "\n\n")
+            :gsub ("^%s+", "")
+            :gsub ("%s+$", "")
+            :gsub (">>> ", ";;; ")
+end
+local format       = function(res)
+        local item  = sig (res.item)
+        local mod   = res.module or {}
+        local pkg   = res.package or {}
+        local docs  = doc (res.docs)
+        local lines = { "```haskell", item, "```" }
+        if mod.name and mod.name ~= "" then
+                vim.list_extend (lines, {
+                        "---", docs, "---",
+                        "Module:  ["..mod.name.."]("..(mod.url or "")..")",
+                        "Package: ["..pkg.name.."]("..(pkg.url or "")..")" })
+        end
+        return lines
+end
+local is_win_valid = function(win)
+        return win and api.nvim_win_is_valid (win)
+end
+local res_title    = function(cnt, total)
+        return ("%d/%d"):format (cnt, total)
+end
+local prev_index   = function(cnt, total)
+        return (cnt - 2) % total + 1
+end
+local next_index   = function(cnt, total)
+        return cnt % total + 1
 end
 
-local function hoogle(config)
-        local sym = fn.expand "<cword>"
-        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri_encode (sym)
-        return net.request ("GET", url, {}, function(err, res)
-                if err then
-                        vim.schedule (T (vim.notify) (tostring (err), levels.ERROR))
-                        return
-                end
-                local ok, results = pcall (json.decode, res.body)
-                if not ok then
-                        vim.schedule (T (vim.notify) ("Failed to parse Hoogle response", levels.ERROR))
-                        return
-                end
-                if not results or not results[1] then
-                        vim.schedule (T (vim.notify) ("No Hoogle results for "..sym))
-                        return
-                end
-                local item    = results[1].item or ""
-                item          = item:gsub ("<[^>]+>", "")
-                item          = item:gsub ("&gt", ">")
-                    :gsub ("&lt", "<")
-                    :gsub ("&amp", "&")
-                    :gsub ("&quot", '"')
-                    :gsub ("&&39", "'")
-                local mod     = results[1].module
-                local modname = mod and mod.name or ""
-                vim.schedule (function()
-                        local lines = { item }
-                        if modname ~= "" then
-                                table.insert (lines, "")
-                                table.insert (lines, "Module: "..modname)
-                        end
-                        local win = openFloat (lines, config)
-                        auq { "CursorMoved", "CursorMovedI" } { callback = function()
-                                if api.nvim_win_is_valid (win) then api.nvim_win_close (win, true) end
-                        end }
-                end)
+---- FLOATING WINDOW -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function closeFloat(win)
+        if is_win_valid (win) then api.nvim_win_close (win, true) end ---@diagnostic disable-line: param-type-mismatch
+end
+
+local function openFloat(lines, config)
+        local buf, win     = lsp.util.open_floating_preview (lines, "markdown", vim.tbl_extend ("keep", config or {}, {
+                title_pos    = "right",
+                close_events = { "ModeChanged", "CursorMoved", "CursorMovedI", "InsertCharPre" },
+                focusable    = true,
+                border       = Border.Default.Normal,
+                max_width    = math.floor (o.columns * 0.7),
+                max_height   = 35,
+                anchor_bias  = "below",
+                relative     = "cursor",
+        }))
+        bo[buf].modifiable = false
+        bo[buf].filetype   = "markdown"
+        return win
+end
+
+---- HTTP ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function fetch(query, callback)
+        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri_encode (query)
+        net.request ("GET", url, {}, function(err, res)
+                if err then return vim.schedule (T (callback) (nil, tostring (err))) end
+                local results = decode (res.body)
+                if not results then return vim.schedule (T (callback) (nil, "Failed to parse Hoogle response")) end
+                vim.schedule (T (callback) (results))
         end)
+end
+
+---- SEARCH --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function show(cnt)
+        local total = #state.results
+        if total == 0 then return end
+        local current = math.max (1, math.min (cnt, total))
+        local lines   = format (state.results[current])
+        closeFloat (state.win)
+        local win = openFloat (lines, { title = res_title (current, total) })
+        state     = vim.tbl_extend ("force", state, { win = win, count = current, total = total })
+end
+
+local function search(query)
+        if state.query == query then
+                if #state.results > 0 then show (state.count) end
+                if state.loading then if is_win_valid (state.win) then api.nvim_set_current_win (state.win) end end
+                return
+        end
+        req_id   = req_id + 1
+        local id = req_id
+        state    = { query = query, results = {}, count = 1, total = 0, loading = true }
+        fetch (query, function(results, err)
+                if id ~= req_id then return end
+                if not results then
+                        state = vim.tbl_extend ("force", state, { loading = false })
+                        return vim.notify (err, levels.ERROR)
+                end
+                if #results == 0 then
+                        state = vim.tbl_extend ("force", state, { results = {}, total = 0, loading = false })
+                        return vim.notify ("No Hoogle results for "..query)
+                end
+                state = vim.tbl_extend ("force", state, {
+                        results = results,
+                        total   = #results,
+                        count   = 1,
+                        loading = false,
+                })
+                show (1)
+        end)
+end
+
+---- CONTROL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function visual()
+        local reg   = fn.getregionpos (fn.getpos "v", fn.getpos ".")
+        local start = { reg[1][1][2], reg[1][1][3] }
+        local stop  = { reg[1][2][2], reg[1][2][3] }
+        local lines = api.nvim_buf_get_text (0, start[1] - 1, start[2] - 1, stop[1] - 1, stop[2] + 1, {})
+        local query = table.concat (lines, "\n"):gsub ("^%s+", ""):gsub ("%s+$", "")
+        if query == "" then return end
+        return vim.schedule (T (search) (query))
+end
+
+local function toggle()
+        if is_win_valid (state.win) then return api.nvim_set_current_win (state.win) end
+        return search (fn.expand "<cword>")
+end
+
+local function cycle(with)
+        if not is_win_valid (state.win) then return end
+        if not state.query or state.total < 2 then return end
+        show (case (with) {
+                prev = T (prev_index) (state.count, state.total),
+                next = T (next_index) (state.count, state.total) })
 end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bkmq { "J", hoogle }
--- bkmq { "J", T (hoogle) "tray" }
+local nx = { "n", "x" }
+bkmq { "J", toggle }
+bkmq { "J", visual, mode = "x" }
+bkmq { "<M-k>", T (cycle) "prev", mode = nx }
+bkmq { "<M-j>", T (cycle) "next", mode = nx }
+bkmq { "<M-Up>", T (cycle) "prev", mode = nx }
+bkmq { "<M-Down>", T (cycle) "next", mode = nx }
+bkmq { "<leader>j", function()
+        if not g.hoogle_last_query then
+                g.hoogle_last_query = fn.input "Hoogle query: "
+                search (g.hoogle_last_query)
+        end
+        search (g.hoogle_last_query)
+end }
+bkmq { "<leader>J", function()
+        g.hoogle_last_query = fn.input "Hoogle query: "
+        search (g.hoogle_last_query)
+end }

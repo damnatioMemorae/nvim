@@ -1,4 +1,9 @@
-local b      = vim.b
+local q = require "utils.luq".Matching.Patterns
+local I = require "utils.luq".Combinators.I
+local T = require "utils.luq".Applicators.thunk
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local v      = vim.v
 local bo     = vim.bo
 local uv     = vim.uv
@@ -8,9 +13,6 @@ local api    = vim.api
 local cmd    = vim.cmd
 local iter   = vim.iter
 local levels = vim.log.levels
-
-local q = require "utils.luq".Matching.Patterns
-local I = require "utils.luq".Combinators.I
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -111,51 +113,19 @@ local function gotoAltFile()
         if bo.buftype ~= "" then return notify ("Cannot do that in special buffer.", "warn") end
         case (getAltBuffer () or getAltOldfile ()) {
                 [q._nilq] = function(_) cmd.edit (_) end,
-                _         = function() notify ("No alt-buffer or oldfile available.", "warn") end,
-        }
+                _         = T (notify) ("No alt-buffer or oldfile available.", "warn") }
 end
 
 local function gotoMostChangedFile()
         local tgt, errmsg = getMostChangedFile ()
         if errmsg then return notify (errmsg, "warn") end
         case (tgt) {
-                [api.nvim_buf_get_name (0)] = function() notify ("Already at the most changed file.", "trace") end,
-                _                          = function(_) cmd.edit (_) end,
-        }
+                [api.nvim_buf_get_name (0)] = T (notify) ("Already at the most changed file.", "trace"),
+                _                           = function(_) cmd.edit (_) end }
 end
 
----- STATUSBAR -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-auq { "BufEnter", "FocusGained" } {
-        desc     = "Magnet: cache most changed file for statusbar",
-        group    = api.nvim_create_augroup ("MagnetStatusbar", { clear = true }),
-        callback = function()
-                vim.defer_fn (function() b.magnetMostChangedFile = getMostChangedFile () end, 10)
-        end,
-}
-
----@return  string
-local function mostChangedFileStatusbar()
-        local tgt = b.magnetMostChangedFile
-        if not tgt then return "" end
-        case (tgt) {
-                [api.nvim_buf_get_name (0)]           = "",
-                [{ getAltBuffer (), getAltOldfile () }] = "",
-        }
-        return vim.trim (fmtPathForStatusbar (tgt))
-end
-
----@return  string
-local function altFileStatusbar()
-        local alt_buf  = getAltBuffer ()
-        local alt_file = alt_buf or getAltOldfile ()
-        if not alt_file then return "" end
-        return vim.trim (fmtPathForStatusbar (alt_file))
-end
-
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
-        gotoAltFile              = gotoAltFile,
-        gotoMostChangedFile      = gotoMostChangedFile,
-        mostChangedFileStatusbar = mostChangedFileStatusbar,
-        altFileStatusbar         = altFileStatusbar,
+        gotoAltFile         = gotoAltFile,
+        gotoMostChangedFile = gotoMostChangedFile,
 }

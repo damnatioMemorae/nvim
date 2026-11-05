@@ -1,22 +1,27 @@
+local T = require "utils.luq".Applicators.thunk
+
 local function dial(increment, g)
-        return function()
-                local mode      = vim.fn.mode (true)
-                local is_visual = mode == "v" or mode == "V" or mode == "\22"
-                local func      = (increment and "inc" or "dec")..
-                    (g and "_g" or "_")..(is_visual and "visual" or "normal")
-                local group     = vim.g.dials_by_ft[vim.bo.filetype] or "default"
-                return require "dial.map"[func] (group)
-        end
+        local mode      = vim.fn.mode (true)
+        local is_visual = mode == "v" or mode == "V" or mode == "\22"
+        local func      = (increment
+                and "inc"
+                or "dec")..(g
+                and "_g"
+                or "_")..(is_visual
+                and "visual"
+                or "normal")
+        local group     = vim.g.dials_by_ft[vim.bo.filetype] or "default"
+        return require "dial.map"[func] (group)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "monaqa/dial.nvim",
         keys   = {
-                { "<C-a>",  dial (true),        expr = true, desc = "Dial increment", mode = { "n", "x" } },
-                { "<C-x>",  dial (false),       expr = true, desc = "Dial decrement", mode = { "n", "x" } },
-                { "g<C-a>", dial (true, true),  expr = true, desc = "Dial increment", mode = { "n", "x" } },
-                { "g<C-x>", dial (false, true), expr = true, desc = "Dial decrement", mode = { "n", "x" } },
+                { "<C-a>",  T (dial) (true),        expr = true, desc = "Dial increment", mode = { "n", "x" } },
+                { "<C-x>",  T (dial) (false),       expr = true, desc = "Dial decrement", mode = { "n", "x" } },
+                { "g<C-a>", T (dial) (true, true),  expr = true, desc = "Dial increment", mode = { "n", "x" } },
+                { "g<C-x>", T (dial) (false, true), expr = true, desc = "Dial decrement", mode = { "n", "x" } },
         },
         opts   = function()
                 local augend                     = require "dial.augend"

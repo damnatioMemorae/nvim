@@ -9,12 +9,10 @@ local config = {
         ignoreReplaceModeHelpers = { "markdown" },
 }
 
-local M = {}
-
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local ModeChanged = auq "ModeChanged"
-function M.setupReplaceModeHelpersForComments()
+local function setupReplaceModeHelpersForComments()
         ModeChanged {
                 desc     = "User: uppercase the line when leaving replace mode on a comment",
                 pattern  = "r:*",
@@ -51,7 +49,7 @@ end
 ---- COMMANDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param replaceModeLabel? any
-function M.commentHr(replaceModeLabel)
+local function commentHr(replaceModeLabel)
         assert (bo.commentstring ~= "", "Comment string not set for "..bo.ft)
         local start_ln = api.nvim_win_get_cursor (0)[1]
         local ln = start_ln
@@ -86,7 +84,7 @@ function M.commentHr(replaceModeLabel)
         end
 end
 
-function M.duplicateLineAsComment()
+local function duplicateLineAsComment()
         assert (bo.commentstring ~= "", "Comment string not set for "..bo.ft)
         local lnum, col       = unpack (api.nvim_win_get_cursor (0))
         local cur_line        = api.nvim_get_current_line ()
@@ -97,7 +95,7 @@ function M.duplicateLineAsComment()
 end
 
 ---@param where? "eol"|"above"|"below"
-function M.addComment(where)
+local function addComment(where)
         assert (bo.commentstring ~= "", "Comment string not set for "..bo.ft)
         local lnum = case (where) {
                 above = function() return api.nvim_win_get_cursor (0)[1] - 1 end,
@@ -135,4 +133,9 @@ function M.addComment(where)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return M
+return {
+        setupReplaceModeHelpersForComments = setupReplaceModeHelpersForComments,
+        commentHr                          = commentHr,
+        duplicateLineAsComment             = duplicateLineAsComment,
+        addComment                         = addComment,
+}

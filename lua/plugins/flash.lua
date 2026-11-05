@@ -1,14 +1,20 @@
+local T = require "utils.luq".Applicators.thunk
+
 local nxo   = { "n", "x", "o" }
-local flash = function(_) return function(__) return function() require "flash"[_] (__) end end end
+local flash = function(_)
+        return function(__)
+                require "flash"[_] (__)
+        end
+end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/flash.nvim",
         keys = {
-                { "R", flash "remote" (),                                                        mode = "o", desc = "Remote Flash" },
-                { "f", flash "jump" (),                                                          mode = nxo, desc = "Flash" },
-                { "F", flash "jump" { search = { mode = function(str) return "\\<"..str end } }, mode = nxo, desc = "Flash first" },
-                { "T", flash "treesitter" { actions = { ["m"] = "next", ["M"] = "prev" } },      mode = "o", desc = "Treesitter Search" },
+                { "R", flash "remote",                                                               mode = "o", desc = "Remote Flash" },
+                { "f", flash "jump",                                                                 mode = nxo, desc = "Flash" },
+                { "F", T (flash "jump") { search = { mode = function(str) return "\\<"..str end } }, mode = nxo, desc = "Flash first" },
+                { "T", T (flash "treesitter") { actions = { ["m"] = "next", ["M"] = "prev" } },      mode = "o", desc = "Treesitter Search" },
         },
         opts = {
                 jump      = { nohlsearch = true, autojump = true },

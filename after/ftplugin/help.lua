@@ -14,6 +14,6 @@ opt_l.concealcursor = "n"
 bkmq { "q", cmd.bwipeout, desc = "Quit", nowait = true }
 bkmq { "<M-w>", cmd.bwipeout, desc = "Quit" }
 
-guard { fn.expand "%:e", function() bkmq { "<LocalLeader>s", "gO", mode = "n", remap = true } end }
+if fn.expand "%:e" then bkmq { "<LocalLeader>s", "gO", mode = "n", remap = true } end
 
 cmd "wincmd L"

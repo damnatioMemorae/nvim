@@ -9,11 +9,10 @@ auq "QuickFixCmdPre" {
         pattern  = "make",
         callback = function()
                 for bufnr, _ in pairs (per_buffer) do
-                        vim.diagnostic.reset (qf_ns, bufnr)
+                        diagnostic.reset (qf_ns, bufnr)
                 end
                 require "table.clear" (per_buffer)
-        end,
-}
+        end }
 auq "QuickFixCmdPost" {
         pattern  = "make",
         callback = function()
@@ -31,5 +30,4 @@ auq "QuickFixCmdPost" {
                                 diagnostic.set (qf_ns, bufnr, dgl)
                         end
                 end
-        end,
-}
+        end }

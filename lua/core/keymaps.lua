@@ -1,3 +1,15 @@
+local com  = require "functions.comment"
+local mag  = require "functions.magnet"
+local eval = require "functions.inspect-and-eval"
+local nano = require "functions.nano-plugins"
+local term = require "functions.terminal"
+
+local q = require "utils.luq".Matching.Patterns
+local M = require "utils.luq".Applicators.memo
+local T = require "utils.luq".Applicators.thunk
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local b      = vim.b
 local bo     = vim.bo
 local fn     = vim.fn
@@ -17,21 +29,12 @@ local x  = "x"
 local nx = { "n", "x" }
 local ni = { "n", "i" }
 
-local com  = require "functions.comment"
-local mag  = require "functions.magnet"
-local eval = require "functions.inspect-and-eval"
-local nano = require "functions.nano-plugins"
-local term = require "functions.terminal"
-
-local q = require "utils.luq".Matching.Patterns
-local L = require "utils.luq".Applicators.eval
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 kmq -- META
 { "<C-s>", cmd.write, desc = "Save File" }
-    { "ZZ", term.exit "quit", desc = "Quit" }
-    { "ZR", term.exit "restart!", desc = "Restart" }
+    { "ZZ", T (term.exit) "quit", desc = "Quit" }
+    { "ZR", T (term.exit) "restart!", desc = "Restart" }
     { "ZQ", "<cmd>qall<CR>", desc = "Quit" }
     { "<LocalLeader>k", "<cmd>help!<CR>", desc = "Help", mode = nx }
     { "<leader>S", nano.teleSend "file", desc = "Send file via Telegram" }
@@ -42,6 +45,9 @@ kmq -- MOTIONS
     { "j", "gj", mode = nx }
     { "k", "gk", mode = nx }
     { "J", "2j", mode = o }
+    { ",", ",<c-g>u", mode = i }
+    { ".", ".<c-g>u", mode = i }
+    { ";", ";<c-g>u", mode = i }
     { "<C-a>", function()
             local node = vim.treesitter.get_node ()
             if node ~= nil then
@@ -58,7 +64,7 @@ kmq -- UNDO
 { "u", "<cmd>silent undo<CR>", desc = "Silent undo" }
     { "U", "<cmd>silent redo<CR>", desc = "Silent redo" }
     { "<LocalLeader>u", ":earlier ", desc = "Undo to earlier" }
-    { "<LocalLeader>U", function() cmd.later (vim.o.undolevels) end, desc = "Redo all" }
+    { "<LocalLeader>U", T (cmd.later) (vim.o.undolevels), desc = "Redo all" }
     { "<leader>u", function() -- UNDO TREE
             if not package.loaded["undotree"] then
                     cmd.packadd "nvim.undotree"
@@ -84,21 +90,6 @@ kmq -- SUBSTITUTE
     { "sp", '<cmd>noau normal! vip"_dP<CR>', desc = "Substitute inner paragraph" }
     { "sP", '<cmd>noau normal! vap"_dP<CR>', desc = "Substitute outer paragraph" }
 
--- { "sh", "vi%P", desc = "Substitute word" }
--- { "sH", "va%P", desc = "Substitute word" }
--- { "sw", "viwP", desc = "Substitute word" }
--- { "sW", "viWP", desc = "Substitute WORD" }
--- { "sb", "vibP", desc = "Substitute in parens" }
--- { "sB", "vabP", desc = "Substitute around parens" }
--- { "sr", "virP", desc = "Substitute in brackets" }
--- { "sR", "varP", desc = "Substitute around brackets" }
--- { "sc", "vicP", desc = "Substitute in braces" }
--- { "sC", "vacP", desc = "Substitute around braces" }
--- { "sq", "viqP", desc = "Substitute in quotes" }
--- { "sQ", "vaqP", desc = "Substitute around quotes" }
--- { "sp", "vipP", desc = "Substitute inner paragraph" }
--- { "sP", "vapP", desc = "Substitute outer paragraph" }
-
 kmq -- EDITING
 { "<", nano.toggleWordCasing, desc = "Toggle lower/Title case" }
     { ">", nano.camelSnakeToggle, desc = "Toggle camelCase and snake_case" }
@@ -110,9 +101,7 @@ kmq -- EDITING
     { "m", "J", desc = "Merge line up" }
     { "z.", "1z=", desc = "Fix spelling" }
     { "<C-Space>", '*N"_cgn', desc = "Repeatable edit (cword)", silent = true }
-    { "X", function() -- DELETE AT EOL
-            api.nvim_set_current_line (api.nvim_get_current_line ():sub (1, -2))
-    end, desc = "Delete char at EoL" }
+    { "X", function() api.nvim_set_current_line (api.nvim_get_current_line ():sub (1, -2)) end, desc = "Delete char at EoL" }
     { "zl", function() -- SPELL SUGGESTIONS
             local suggestions = fn.spellsuggest (fn.expand "<cword>")
             suggestions       = vim.list_slice (suggestions, 1, 9)
@@ -129,21 +118,12 @@ kmq -- EDITING
     end, desc = "Repeatable edit (selection)", mode = x, expr = true }
 
 iter { "(", ")", "[", "]", "{", "}", '"', "'", ",", ".", ";", ":", "\\", "?", "_" } -- APPEND TO EOL
-    :each (function(_)
-            kmq { "<leader>"..vim.trim (_), function()
-                    api.nvim_set_current_line (api.nvim_get_current_line ().._)
-            end }
+    :each (function(_) ---@param _ string
+            kmq { "<leader>"..vim.trim (_), function() api.nvim_set_current_line (api.nvim_get_current_line ().._) end }
     end)
 
 kmq -- TEMPLATE STRING
-{ "<M-t>", function()
-        require "functions.auto-template-str".insertTemplateStr ()
-end, desc = "Insert template string", mode = i }
-
-kmq -- INLINE CODE
-{ "<M-`>", [[wBi`<Esc>ea`<Esc>b]], desc = "Inline Code cword" }
-    { "<M-`>", "<Esc>`<i`<Esc>`>la`<Esc>", desc = "Inline Code selection", mode = x }
-    { "<M-`>", "``<Left>", desc = "Inline Code", mode = i }
+{ "<M-t>", require "functions.auto-template-str".insertTemplateStr, desc = "Insert template string", mode = i }
 
 kmq -- REGISTERS
 { "x", '"_x', mode = nx }
@@ -152,20 +132,29 @@ kmq -- REGISTERS
     { "p", "P", mode = x }
     { "p", "]p", desc = "Paste & indent" }
     { "dd", function() -- DONT SAVE EMPTY LINES
-            local line_empty = vim.trim (api.nvim_get_current_line ())
-            return line_empty == "" and '"_dd' or "dd"
+            return vim.trim (api.nvim_get_current_line ()) == "" and '"_dd' or "dd"
     end, expr = true }
 
-kmq -- YANK
-{ "<C-y>", "<cmd>%y<CR>", desc = "Yank all", silent = true }
-    { "y", function() -- STICKY
-            b.preYankCursor = api.nvim_win_get_cursor (0)
-            return "y"
-    end, mode = nx, expr = true }
-    { "Y", function() -- STICKY
-            b.preYankCursor = api.nvim_win_get_cursor (0)
-            return "y$"
-    end, expr = true, unique = false }
+do
+        kmq -- YANK
+        { "<C-y>", "<cmd>%y<CR>", desc = "Yank all", silent = true }
+            { "y", function() -- STICKY
+                    b.preYankCursor = api.nvim_win_get_cursor (0)
+                    return "y"
+            end, mode = nx, expr = true }
+            { "Y", function() -- STICKY
+                    b.preYankCursor = api.nvim_win_get_cursor (0)
+                    return "y$"
+            end, expr = true, unique = false }
+        auq "TextYankPost" {
+                desc     = "User: Sticky yank",
+                callback = function()
+                        if vim.v.event.operator == "y" and b.preYankCursor then
+                                api.nvim_win_set_cursor (0, b.preYankCursor)
+                                b.preYankCursor = nil
+                        end
+                end }
+end
 
 do -- YANKRING
         kmq { "<M-p>", '"1p', desc = "Paste from yankring" }
@@ -173,11 +162,8 @@ do -- YANKRING
                 desc     = "User: Yankring",
                 callback = function()
                         if vim.v.event.operator ~= "y" then return end
-                        for a = 9, 1, -1 do
-                                fn.setreg (tostring (a), fn.getreg (tostring (a - 1)))
-                        end
-                end,
-        }
+                        for a = 9, 1, -1 do fn.setreg (tostring (a), fn.getreg (tostring (a - 1))) end
+                end }
 end
 
 kmq -- STICKY PASTE AT EOL
@@ -194,22 +180,38 @@ kmq -- PASTE CHARWISE
         return "<C-g>u<C-r><C-o>+"
 end, desc = "Paste charwise", mode = i, expr = true }
 
+--[[ TEXTOBJECTS
+        iter {
+                { "c", "{", "curly" },
+                { "r", "[", "rectangular" },
+                { "m", "W", "WORD" },
+                { "q", '"', "double" },
+                { "z", "'", "single" },
+                { "e", "`", "backtick" },
+        }:each (function(_)
+                local remap, orig, label = unpack (_)
+                kmq
+                { "i"..remap, "i"..orig, desc = "inside "..label, mode = { "x", "o" } }
+                { "a"..remap, "a"..orig, desc = "outside "..label, mode = { "x", "o" } }
+        end)
+--]]
+
 kmq -- COMMENT OPERATOR
 { "q", "gc", desc = "Comment operator", mode = nx, remap = true }
     { "qq", "gcc", desc = "Comment line", remap = true }
 do -- MULTILINE COMMENT
         kmq
-        { "guu", "guu" }
-            { "u", "gc", desc = "Multiline comment", mode = o, remap = true }
+        { "u", "gc", desc = "Multiline comment", mode = o, remap = true }
+            { "guu", "guu" }
 end
 do -- COMMENTS
         kmq
-        { "q$", function() com.addComment "eol" end, desc = "Append Comment" }
-            { "qo", function() com.addComment "below" end, desc = "Comment Below" }
-            { "qO", function() com.addComment "above" end, desc = "Comment Above" }
-            { "qe", function() com.commentHr () end, desc = "Horizontal Divider" }
-            { "qw", function() com.commentHr "replaceMode" end, desc = "Horizontal Divider + Label" }
-            { "qy", function() com.duplicateLineAsComment () end, desc = "Duplicate Line as Comment" }
+        { "qe", com.commentHr, desc = "Divider" }
+            { "q$", T (com.addComment) "eol", desc = "Append Comment" }
+            { "qo", T (com.addComment) "below", desc = "Comment Below" }
+            { "qO", T (com.addComment) "above", desc = "Comment Above" }
+            { "qw", T (com.commentHr) "replaceMode", desc = "Divider + Label" }
+            { "qy", com.duplicateLineAsComment, desc = "Duplicate Line as Comment" }
         com.setupReplaceModeHelpersForComments ()
 end
 
@@ -225,10 +227,7 @@ kmq -- VISUAL MODE
     { "<M-V>", "<cmd>normal! oko<CR>", desc = "Select line below", mode = x }
     { "v", "<C-v>", desc = "`vv` starts visual block", mode = x }
     { "V", function()
-            cmd ("normal! "..case (fn.mode ()) {
-                    V = "ojo",
-                    _ = "V",
-            })
+            cmd ("normal! "..case (fn.mode ()) { V = "ojo", _ = "V" })
     end, desc = "Repeated `V` selects more lines", mode = x }
 
 kmq -- CMDLINE
@@ -238,6 +237,7 @@ kmq -- CMDLINE
     { "<right>", "<Space><BS><Right>", desc = "Cmdline move right", mode = c, unique = true }
     { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
     { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
+
 submode "n" "<M-x>" "Ex Commands" { -- CMDX
         { "<M-w>", ":%s///g<left><left><left>" },
         { "<M-w>", ":s///g<left><left><left>",           desc = "Substitute", mode = x },
@@ -247,7 +247,7 @@ submode "n" "<M-x>" "Ex Commands" { -- CMDX
         { "<M-c>", function()
                 cmd "w"
                 if vim.o.makeprg == "" or vim.o.makeprg == "make" then
-                        local makeprg = fn.input "makeprg: "
+                        local makeprg = fn.input "Compile command: "
                         api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
                         cmd "silent! make!"
                 end
@@ -255,24 +255,21 @@ submode "n" "<M-x>" "Ex Commands" { -- CMDX
                 auq "BufWritePost" { command = "silent! make!" }
         end },
         { "<M-C>", function()
-                local makeprg = fn.input "makeprg: "
+                local makeprg = fn.input "Compile command: "
                 api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
                 if makeprg then cmd "silent! make!" end
                 auq "BufWritePost" { command = "silent! make!" }
         end } }
 
 do -- CMD SPLIT
-        local function split(mode)
+        local split = function(mode)
                 return function()
-                        local command   = L (fn.getcmdline) ()
+                        local command   = M (fn.getcmdline) ()
                         local shell_cmd = command:match "^!%s*(.*)"
-                        if shell_cmd then
-                                command = L (string.format) ("%s terminal %s", mode, shell_cmd)
-                        end
-                        if not command:match ("^%s*"..vim.pesc (mode).."%s+") then
-                                command = L (string.format) ("%s %s", mode, command)
-                        end
-                        return "<C-\\>e"..fn.string (command).."<CR><CR>"
+                        return "<C-\\>e"..fn.string (guard {
+                                    { shell_cmd,                                          M (string.format) ("%s terminal %s", mode, shell_cmd) },
+                                    { not command:match ("^%s*"..vim.pesc (mode).."%s+"), M (string.format) ("%s terminal %s", mode, shell_cmd) } })
+                            .."<CR><CR>"
                 end
         end
 
@@ -294,28 +291,28 @@ end, desc = "Cmdline Paste", mode = c, expr = true }
             vim.notify (cmdline (), nil, { title = "Copied" })
     end, desc = "Yank cmdline", mode = c }
     { "<BS>", function() -- DISABLE BS ON EMPTY CMDLINE
-            if fn.getcmdline () ~= "" then return "<BS>" end
+            return fn.getcmdline () ~= "" and "<BS>"
     end, desc = "disable <BS> when cmdline is empty", mode = c, expr = true, unique = false }
 
 kmq -- TERMINAL
 { "<M-Esc>", "<C-\\><C-n>", mode = "t" }
     { "<M-n>", term.new, desc = "Terminal new", mode = "t" }
     { "<M-o>", term.pick, desc = "pick terminal", mode = "t" }
-    { "<M-T>", term.goTo (-1), desc = "Terminal prev", mode = "t" }
-    { "<M-t>", term.goTo (1), desc = "Terminal next", mode = "t" }
-    { "<leader>t", term.toggle "vert", desc = "Terminal vertical split", mode = { "n", "t" } }
-    { "<leader>T", term.toggle "hor", desc = "Terminal horizontal split", mode = { "n", "t" } }
-    { "<leader><leader>t", term.toggle "full", desc = "Terminal fullscreen toggle", mode = { "n", "t" } }
+    { "<M-T>", T (term.goTo) (-1), desc = "Terminal prev", mode = "t" }
+    { "<M-t>", T (term.goTo) (1), desc = "Terminal next", mode = "t" }
+    { "<leader>t", T (term.toggle) "vert", desc = "Terminal vertical split", mode = { "n", "t" } }
+    { "<leader>T", T (term.toggle) "hor", desc = "Terminal horizontal split", mode = { "n", "t" } }
+    { "<leader><leader>t", T (term.toggle) "full", desc = "Terminal fullscreen toggle", mode = { "n", "t" } }
 
 kmq -- INSPECT
 { "<leader>ii", "<cmd>Inspect<CR>", desc = "Inspect at cursor" }
     { "<leader>it", ts.inspect_tree, desc = "TS tree" }
     { "<leader>iq", ts.query.edit, desc = "TS query" }
+    { "<leader>ib", eval.bufferInfo, desc = "Buffer info" }
     { "<leader>in", eval.nodeAtCursor, desc = "Node at cursor" }
     { "<leader>ia", eval.inspectNodeAncestors, desc = "Node ancestors" }
-    { "<leader>iL", function() cmd.edit (lsp.log.get_filename ()) end, desc = "LSP log" }
     { "<leader>il", eval.lspCapabilities, desc = "LSP capabilities" }
-    { "<leader>ib", eval.bufferInfo, desc = "Buffer info" }
+    { "<leader>iL", T (cmd.edit) (lsp.log.get_filename ()), desc = "LSP log" }
     { "<leader><leader>x", eval.runFile, desc = "Run file" }
     { "<leader>ye", function() -- YANK LAST EX COMMAND
             local command    = vim.trim (fn.getreg ":")
@@ -329,9 +326,7 @@ kmq -- INSPECT
 kmq -- EVAL
 { "<leader>ie", eval.evalNvimLua, desc = "Eval" }
     { "<CR>", eval.evalNvimLua, desc = "Eval", mode = x, ft = "lua" }
-    { "<leader>id", function() -- NEXT DIAGNOSTIC
-            vim.notify (vim.inspect (diag.get_next ()), nil, { ft = "lua" })
-    end, desc = "Next diagnostic" }
+    { "<leader>id", T (vim.notify) (vim.inspect (diag.get_next ()), nil, { ft = "lua" }), desc = "Next diagnostic" }
     { "<leader>iE", function() -- EVAL LUA EXPRESSION
             local selection = fn.mode () == "n" and "" or fn.getregion (fn.getpos ".", fn.getpos "v")[1]
             return ":lua  = "..selection
@@ -342,7 +337,7 @@ kmq -- WINDOW
     { "<M-W>", "<cmd>only<CR>", desc = "Close other windows" }
     { "<M-n>", "<cmd>vertical split #<CR>", desc = "Split altfile" }
     { "<C-n>", "<cmd>messages<CR>", desc = "Open messages window/pager" }
-submode "n" "<leader>w" "Win Mode" { -- WINDOW
+submode "n" "<leader>w" "Win" { -- WINDOW
         { "h",       "<C-w>h",  nowait = true },
         { "j",       "<C-w>j",  nowait = true },
         { "k",       "<C-w>k",  nowait = true },
@@ -359,15 +354,10 @@ kmq -- BUFFER
     { "<M-B>", mag.gotoMostChangedFile, desc = "Most changed file" }
     { "<M-w>", function() -- DELETE WINDOW/BUFFER
             cmd "silent! update"
-            if bo.buftype == "terminal" then
-                    cmd "bwipeout!"
-                    return
-            end
+            if bo.buftype == "terminal" then return cmd "bwipeout!" end
             if pcall (cmd.close) then return end
             local buf_cnt = fn.getbufinfo { buflisted = 1 }
-            if #buf_cnt == 1 then
-                    return vim.notify ("Only one buffer open", levels.WARN)
-            end
+            if #buf_cnt == 1 then return vim.notify ("Only one buffer open", levels.WARN) end
             cmd "bdelete"
     end, desc = "Close window/buffer" }
     { "H", function() -- PREVIOUS BUFFER
@@ -385,9 +375,9 @@ do -- MACROS
         local edit = "7"
         local play = "9"
         kmq
-        { rec, nano.startOrStopRecording (rec, reg), desc = "Start/stop recording" }
-            { play, nano.playRecording (reg), desc = "Play recording" }
-            { edit, nano.editMacro (reg), desc = "Edit macro" }
+        { rec, T (nano.startOrStopRecording) (rec, reg), desc = "Start/stop recording" }
+            { play, T (nano.playRecording) (reg), desc = "Play recording" }
+            { edit, T (nano.editMacro) (reg), desc = "Edit macro" }
 end
 
 kmq -- REFACTORING
@@ -396,14 +386,11 @@ kmq -- REFACTORING
     { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "LSP rename: camel/snake" }
 
 iter { "d", "D" }:each (function(_) -- GOTO DIAGNOSTICS
-        kmq { "<M-".._..">", function()
-                diag.jump { count = case (_) { [q.lower] = 1, [q.upper] = -1 }, float = false }
-        end }
+        kmq { "<M-".._..">", T (diag.jump) { count = case (_) { [q.lower] = 1, [q.upper] = -1 }, float = false } }
 end)
 
 kmq -- MULTICURSOR
-{ "Q", "zq", mode = nx }
-    { "<C-q>", "Q" }
+{ "<C-q>", "zq", mode = nx }
     { "q<LocalLeader>", "q=" }
     { "<M-,>", function()
             cmd "norm! ]C"
@@ -417,23 +404,13 @@ kmq -- MULTICURSOR
             cmd "norm! j"
             cmd "norm! 1Q"
             cmd "norm! k"
-
-            --[[
-                cmd "norm! [C"
-                cmd "norm! j"
-                cmd "norm! 1Q"
-                cmd "norm! ]C"
-                cmd "norm! k"
-                cmd "norm! 1q="
-            --]]
     end }
     { "<M-m>", function()
             local ns  = api.nvim_create_namespace "nvim.multicursor"
             -- local pat = [[pattern]]
             local pat = fn.expand "<cword>"
-            for _, m in ipairs (fn.matchbufline ("%", pat, 1, "$")) do
-                    api.nvim_buf_set_extmark (0, ns, m.lnum - 1, m.byteidx, {})
-            end
+            iter (fn.matchbufline ("%", pat, 1, "$"))
+                :each (function(_) api.nvim_buf_set_extmark (0, ns, _.lnum - 1, _.byteidx, {}) end) ---@diagnostic disable-line: undefined-field
             cmd "norm! 1q="
     end, mode = nx }
     { "QQ", function()
@@ -443,13 +420,9 @@ kmq -- MULTICURSOR
                             if ev.data.lhs == "QQ" then return end
                             cmd "normal! 2q="
                             return true
-                    end,
-            }
+                    end }
     end }
-    { "<C-c>", function()
-            local mc_ns = api.nvim_create_namespace "nvim.multicursor"
-            api.nvim_buf_clear_namespace (0, mc_ns, 0, -1)
-    end }
+    { "<C-c>", T (api.nvim_buf_clear_namespace) (0, api.nvim_create_namespace "nvim.multicursor", 0, -1) }
 
 kmq -- TOGGLE
 { "<leader>oc", Toggle.concealLvl, desc = "Toggle Conceal" }

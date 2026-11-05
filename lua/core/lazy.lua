@@ -46,12 +46,8 @@ require "lazy".setup {
                                 local line   = api.nvim_get_current_line ()
                                 local issue  = line:match "#(%d+)"
                                 local commit = line:match (("%x"):rep (6).."+")
-                                if issue then
-                                        ui.open (url.."/issues/"..issue)
-                                end
-                                if commit then
-                                        ui.open (url.."/commit/"..commit)
-                                end
+                                if issue then ui.open (url.."/issues/"..issue) end
+                                if commit then ui.open (url.."/commit/"..commit) end
                         end, desc = "Open issue/commit" },
                 },
         },
@@ -59,36 +55,6 @@ require "lazy".setup {
         diff             = { cmd = "browser" },
         change_detection = { enabled = true, notify = false },
         readme           = { enabled = true, skip_if_doc_exists = false },
-        performance      = {
-                rtp = {
-                        disabled_plugins = {
-                                "cfilter",
-                                "difftool",
-                                "editorconfig",
-                                "ft-shada",
-                                "gzip",
-                                "health",
-                                "justify",
-                                "man.lua",
-                                "msgpack",
-                                "netrwPlugin",
-                                "nohlsearch",
-                                "osc52",
-                                "rplugin",
-                                "spec",
-                                "spellfile",
-                                "swapmouse",
-                                "tar",
-                                "tarPlugin",
-                                "termdebug",
-                                "tohtml",
-                                "tutor",
-                                "undotree",
-                                "zip",
-                                "zipPlugin",
-                        },
-                },
-        },
 }
 
 ---- TEST FOR DUPLICATE KEYS -----------------------------------------------------------------------------------------------------------------------------------------------------------------

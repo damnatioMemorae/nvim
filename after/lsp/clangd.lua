@@ -1,10 +1,14 @@
+local T = require "utils.luq".Applicators.thunk
+
 local g      = vim.g
+local fn     = vim.fn
 local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
+local tokens = vim.lsp.semantic_tokens
 
-local T = require "utils.luq".Applicators.thunk
+g.nproc = tonumber (fn.system { "nproc" }) - 1
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -18,8 +22,7 @@ local function sourceHeader(bufnr, client)
         client:request (method_name, params, function(err, result)
                                 if err then error (tostring (err)) end
                                 if not result then
-                                        vim.notify "corresponding file cannot be determined"
-                                        return
+                                        return vim.notify "corresponding file cannot be determined"
                                 end
                                 cmd.edit (vim.uri_to_fname (result))
                         end, bufnr)
@@ -52,50 +55,54 @@ local LspTokenUpdate = auq "LspTokenUpdate"
 local function semanticTokens()
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "variable"
-                        and token.modifiers.globalScope
-                        and not token.modifiers.readonly
-                        and not token.modifiers.defaultLibrary
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "variable"
+                        and modifiers.globalScope
+                        and not modifiers.readonly
+                        and not modifiers.defaultLibrary
                         then
-                                lsp.semantic_tokens.highlight_token (
-                                        token, ctx.buf, ctx.data.client_id, "varGlobScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varGlobScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "variable"
-                        and token.modifiers.functionScope
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "variable"
+                        and modifiers.functionScope
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token (
-                                        token, ctx.buf, ctx.data.client_id, "varFuncScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varFuncScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "constructor"
-                        and token.modifiers.identifier
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "constructor"
+                        and modifiers.identifier
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token (
-                                        token, ctx.buf, ctx.data.client_id, "varClassScope")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "varClassScope")
                         end
                 end,
         }
         LspTokenUpdate {
                 callback = function(ctx)
-                        local token = ctx.data.token
-                        if  token.type == "cppType"
-                        and token.modifiers.identifier
-                        and not token.modifiers.readonly
+                        local token     = ctx.data.token
+                        local type      = token.type
+                        local modifiers = token.modifiers
+                        if  type == "cppType"
+                        and modifiers.identifier
+                        and not modifiers.readonly
                         then
-                                lsp.semantic_tokens.highlight_token (
-                                        token, ctx.buf, ctx.data.client_id, "LspInlayHint")
+                                tokens.highlight_token (token, ctx.buf, ctx.data.client_id, "LspInlayHint")
                         end
                 end,
         }
@@ -124,6 +131,7 @@ local command = {
         "--rename-file-limit=0",
 }
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@type vim.lsp.Config
 return {
         cmd             = command,

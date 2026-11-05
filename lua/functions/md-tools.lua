@@ -18,8 +18,7 @@ local function wrap(startWrap, endWrap)
         if not endWrap then endWrap = startWrap end
         local mode = fn.mode ()
         if mode == "V" then
-                vim.notify ("Visual line mode not supported", levels.WARN)
-                return
+                return vim.notify ("Visual line mode not supported", levels.WARN)
         end
         local row, col     = unpack (api.nvim_win_get_cursor (0))
         local use_big_word = startWrap == "`"
@@ -27,8 +26,7 @@ local function wrap(startWrap, endWrap)
         if mode == "n" then
                 local cursor_char = api.nvim_get_current_line ():sub (col + 1, col + 1)
                 if not cursor_char:find "%w" and not use_big_word then
-                        vim.notify ("String under cursor is not a word or number.", levels.WARN)
-                        return
+                        return vim.notify ("String under cursor is not a word or number.", levels.WARN)
                 end
                 text = startWrap == "`" and fn.expand "<cWORD>" or fn.expand "<cword>"
         elseif mode == "v" then
@@ -160,8 +158,7 @@ local function followMdlinkOrWikilink()
                 ln = ln + 1
                 if ln > total_lines or ln > row + max_forward then
                         local msg = ("Could not find URL, mdlink, or wikilink within %d lines."):format (max_forward)
-                        vim.notify (msg, levels.WARN)
-                        return
+                        return vim.notify (msg, levels.WARN)
                 end
                 line               = api.nvim_buf_get_lines (0, ln - 1, ln, false)[1]
                 local mdlink_start = line:find (mdlink_pattern)

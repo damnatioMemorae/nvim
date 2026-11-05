@@ -28,8 +28,6 @@ local function newTerminal(name)
         api.nvim_set_option_value ("modified",  true,  { buf = 0 })
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local last_term = nil
 local function openTerminal(kind)
         local buf = nil
@@ -69,26 +67,24 @@ local function openTerminal(kind)
         api.nvim_set_option_value ("winhighlight", "Normal:Normal", { win = win })
 end
 
+---- EXPORT --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local function goTo(n)
-        return function()
-                local terms = terminals ()
-                local cur   = api.nvim_get_current_buf ()
-                case (iter (terms):enumerate ():find (function(_, buf) return buf == cur end)) {
-                        [q.nilq] = id,
-                        _        = function(i)
-                                local next = (i + n - 1) % #terms + 1
-                                api.nvim_win_set_buf (0, terms[next])
-                                cmd "startinsert"
-                        end }
-        end
+        local terms = terminals ()
+        local cur   = api.nvim_get_current_buf ()
+        case (iter (terms):enumerate ():find (function(_, buf) return buf == cur end)) {
+                [q.nilq] = id,
+                _        = function(i)
+                        local next = (i + n - 1) % #terms + 1
+                        api.nvim_win_set_buf (0, terms[next])
+                        cmd "startinsert"
+                end }
 end
 
 local function toggle(term)
-        return function()
-                if bo.buftype ~= "terminal" then return openTerminal (term) end
-                last_term = api.nvim_get_current_buf ()
-                cmd "close"
-        end
+        if bo.buftype ~= "terminal" then return openTerminal (term) end
+        last_term = api.nvim_get_current_buf ()
+        cmd "close"
 end
 
 local function new()
@@ -98,45 +94,41 @@ end
 
 local function pick()
         local items = iter (fn.getbufinfo { bufloaded = 1 })
-            :filter (function(bufinfo)
-                    return bo[bufinfo.bufnr].buftype == "terminal"
-                        and bufinfo.bufnr ~= api.nvim_get_current_buf ()
+            :filter (function(_) ---@param _ vim.fn.getbufinfo.ret.item
+                    return bo[_.bufnr].buftype == "terminal" and _.bufnr ~= api.nvim_get_current_buf ()
             end)
             :totable ()
         case (#items) {
                 [0] = T (api.nvim_echo) ({ { "No other terminals found" } }, false, {}),
                 [1] = function()
                         api.nvim_win_set_buf (0, items[1].bufnr)
-                        cmd.startinsert ()
+                        cmd "startinsert"
                 end,
                 _   = T (ui.select) (items, { prompt = "Terminals", format_item = function(item)
                                              return fn.fnamemodify (item.name, ":t")
                                      end }, function(item)
                                              if item ~= nil then api.nvim_win_set_buf (0, item.bufnr) end
-                                             cmd.startinsert ()
-                                     end),
-        }
+                                             cmd "startinsert"
+                                     end) }
 end
 
 local function exit(command)
-        return function()
-                local running_term = iter (api.nvim_list_bufs ())
-                    :filter (function(buf) return bo[buf].buftype == "terminal" and fn.bufloaded (buf) == 1 end)
-                    :find (function(buf)
-                            local job = b[buf].terminal_job_id
-                            return job and fn.jobwait ({ job }, 0)[1] == -1 and buf or nil
-                    end)
-                if running_term then
-                        api.nvim_echo ({ { fn.bufname (running_term).." has running process", "ErrorMsg" } }, false, {})
-                        last_term = running_term
-                        return
-                end
-                iter (vim.v.argv):each (function(arg)
-                        cmd (case (arg) {
-                                ["--embed"] = "quit",
-                                _           = command })
-                end)
+        local running_term = iter (api.nvim_list_bufs ())
+            :filter (function(buf) return bo[buf].buftype == "terminal" and fn.bufloaded (buf) == 1 end)
+            :find (function(buf)
+                    local job = b[buf].terminal_job_id
+                    return job and fn.jobwait ({ job }, 0)[1] == -1 and buf or nil
+            end)
+        if running_term then
+                api.nvim_echo ({ { fn.bufname (running_term).." has running process", "ErrorMsg" } }, false, {})
+                last_term = running_term
+                return
         end
+        iter (vim.v.argv):each (function(arg)
+                cmd (case (arg) {
+                        ["--embed"] = "quit",
+                        _           = command })
+        end)
 end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -147,14 +139,13 @@ auq "TermClose" {
         callback = function(ctx)
                 cmd "stopinsert"
                 bkmq { "q", function()
-                        goTo (1) ()
+                        goTo (1)
                         api.nvim_buf_delete (api.nvim_get_current_buf (), {})
                 end }
                 auq "TermEnter" {
                         desc    = "prevent terminal mode",
                         command = "startinsert",
-                        buffer  = ctx.buf,
-                }
+                        buffer  = ctx.buf }
         end,
 }
 

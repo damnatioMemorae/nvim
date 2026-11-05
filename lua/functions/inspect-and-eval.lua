@@ -1,3 +1,7 @@
+local T = require "utils.luq".Applicators.thunk
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local bo     = vim.bo
 local fn     = vim.fn
 local ts     = vim.treesitter
@@ -16,9 +20,7 @@ local function bufferInfo()
         local clients       = lsp.get_clients { bufnr = 0 }
         local longest_name  = vim
             .iter (clients)
-            :fold (0, function(acc, client)
-                    return math.max (acc, #client.name)
-            end)
+            :fold (0, function(acc, client) return math.max (acc, #client.name) end)
         local lsps          = vim.tbl_map (function(client)
                                                    local pad  = (" "):rep (math.min (longest_name - #client.name)).." "
                                                    local root = client.root_dir
@@ -40,19 +42,15 @@ local function bufferInfo()
                 "[cwd]       "..(uv.cwd () or "nil"):gsub ("/Users/%w+", pseudo_tilde),
                 "",
         } (guard {
-                #lsps > 0, function() return { "Attached LSPs with root", unpack (lsps) } end,
-                function() return { "No LSPs attached" } end,
-        })
+                { #lsps > 0, { "Attached LSPs with root", unpack (lsps) } },
+                "No LSPs attached" })
         vim.notify (table.concat (out, "\n"), level, opts)
 end
 
 local function nodeAtCursor()
         local config   = { hlDuration = 1500, hlGroup = "Search", maxChildren = 4 }
         local ok, node = pcall (ts.get_node)
-        if not (ok and node) then
-                vim.notify ("No node under cursor", levels.DEBUG)
-                return
-        end
+        if not (ok and node) then return vim.notify ("No node under cursor", levels.DEBUG) end
         local parent = node:parent () and node:parent ():type () or "."
         local tree   = { parent, "└── "..node:type () }
         for childIdx = 1, config.maxChildren do
@@ -80,19 +78,13 @@ local function nodeAtCursor()
                         api.nvim_buf_add_highlight (0, ns, config.hlGroup, end_row, 0, end_col)
                 end,
         }
-        vim.defer_fn (function() api.nvim_buf_clear_namespace (0, ns, 0, -1) end, config.hlDuration)
-        vim.defer_fn (function()
-                              local count_ns = api.nvim_create_namespace "searchCounter"
-                              api.nvim_buf_clear_namespace (0, count_ns, 0, -1)
-                      end, 1)
+        vim.defer_fn (T (api.nvim_buf_clear_namespace) (0, ns, 0, -1),                                        config.hlDuration)
+        vim.defer_fn (T (api.nvim_buf_clear_namespace) (0, api.nvim_create_namespace "searchCounter", 0, -1), 1)
 end
 
 local function lspCapabilities()
         local clients = lsp.get_clients { bufnr = 0 }
-        if #clients == 0 then
-                vim.notify ("No LSPs attached", levels.WARN)
-                return
-        end
+        if #clients == 0 then return vim.notify ("No LSPs attached", levels.WARN) end
         ui.select (clients, {
                            prompt      = "Select LSP:",
                            kind        = "plain",
@@ -104,8 +96,7 @@ local function lspCapabilities()
                            local text  = "-- for a full view, open in notification history\n"..vim.inspect {
                                    capabilities        = client.capabilities,
                                    server_capabilities = client.server_capabilities,
-                                   config              = client.config,
-                           }
+                                   config              = client.config }
                            vim.notify (text, level, opts)
                    end)
 end
@@ -119,12 +110,11 @@ local function evalNvimLua()
                 vim.notify (vim.inspect (out), level, opts)
         end
         case (fn.mode ()) {
-                n = function() ui.input ({ prompt = "", win = { ft = "lua" } }, eval) end,
+                n = T (ui.input) ({ prompt = "", win = { ft = "lua" } }, eval),
                 _ = function()
                         cmd.normal { '"zy', bang = true }
                         eval (fn.getreg "z")
-                end,
-        }
+                end }
 end
 
 local function runFile()
@@ -132,21 +122,15 @@ local function runFile()
         local ft          = bo.filetype
         local filepath    = api.nvim_buf_get_name (0)
         local has_shebang = api.nvim_buf_get_lines (0, 0, 1, false)[1]:find "^#!"
-        if filepath:find "nvim" then
-                return case (ft) { [{ "lua", "sh" }] = cmd "source" }
-        end
-        if not has_shebang then
-                return vim.notify ("File has no shebang", levels.WARN)
-        end
+        if filepath:find "nvim" then return case (ft) { [{ "lua", "sh" }] = cmd "source" } end
+        if not has_shebang then return vim.notify ("File has no shebang", levels.WARN) end
         cmd "! chmod +x %"
         return ft == "sh" and cmd "! ./%" or cmd "! %"
 end
 
 local function inspectNodeAncestors()
         local node = ts.get_node ()
-        if not node then
-                return vim.notify ("No node under cursor", levels.WARN)
-        end
+        if not node then return vim.notify ("No node under cursor", levels.WARN) end
         local ancestors = {}
         while node do
                 table.insert (ancestors, 1, node:type ())
@@ -156,6 +140,7 @@ local function inspectNodeAncestors()
         vim.notify (out, nil, { title = "Node ancestors" })
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         bufferInfo           = bufferInfo,
         nodeAtCursor         = nodeAtCursor,

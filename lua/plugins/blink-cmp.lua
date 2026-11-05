@@ -39,7 +39,7 @@ local completion = {
                 draw               = {
                         gap        = 0,
                         align_to   = "kind_icon",
-                        treesitter = { "lsp" },
+                        -- treesitter = { "lsp" },
                         columns    = { { "kind_icon" }, { "label" } },
                         components = {
                                 kind_icon   = { ellipsis = false },
@@ -75,10 +75,8 @@ local sources    = {
                         max_items    = 40,
                         enabled      = function()
                                 if vim.bo.ft ~= "lua" then return true end
-
-                                local col          = vim.api.nvim_win_get_cursor (0)[2]
-                                local chars_before = vim.api.nvim_get_current_line ():sub (col - 2, col)
-
+                                local col                    = vim.api.nvim_win_get_cursor (0)[2]
+                                local chars_before           = vim.api.nvim_get_current_line ():sub (col - 2, col)
                                 local luadoc_but_not_comment = not chars_before:find "^%-%-?$"
                                     and not chars_before:find "%s%-%-?"
                                 return luadoc_but_not_comment
@@ -215,7 +213,7 @@ hlq "BlinkCmp"
     { "AbbrDeprecated", "DiagnosticDeprecated" }
     { "LabelDescription", "Comment" }
     { "LabelDetail", "Comment" }
-    { "LabelMatch", "Visual" }
+    { "LabelMatch", "PmenuMatch" }
     { "Menu", "Pmenu" }
     { "MenuBorder", "PmenuBorder" }
     { "MenuSelection", "pmenuSel" }
@@ -228,6 +226,7 @@ hlq "BlinkCmp"
     { "ScrollBarThumb", "PmenuThumb" }
     { "ScrollBarGutter", "PmenuSbar" }
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "saghen/blink.cmp",
         version      = "*",

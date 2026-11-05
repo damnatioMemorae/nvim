@@ -7,11 +7,11 @@ return {
                         start              = "sl",
                         start_with_preview = "sL",
                 },
-                options = {
+                options  = {
                         split_pattern   = "",
                         justify_side    = "left",
                         merge_delimiter = "",
                 },
-                silent = true,
+                silent   = true,
         },
 }

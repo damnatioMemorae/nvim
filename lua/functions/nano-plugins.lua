@@ -17,51 +17,45 @@ local T = require "utils.luq".Applicators.thunk
 ---@param toggleKey string
 ---@param reg string
 local function startOrStopRecording(toggleKey, reg)
-        return function()
-                assert (#toggleKey == 1, "toggleKey must be a single character")
-                local not_recording = fn.reg_recording () == ""
-                if not_recording then
-                        cmd.normal { "q"..reg, bang = true }
-                        return
-                end
-                local prev_macro = fn.getreg (reg)
-                cmd.normal { "q", bang = true }
-                local macro = fn.getreg (reg):sub (1, -(#toggleKey + 1))
-                if macro ~= "" then
-                        fn.setreg (reg, macro)
-                        local msg = fn.keytrans (macro)
-                        vim.notify (msg, levels.TRACE, { title = "Recorded", icon = "󰃽" })
-                else
-                        fn.setreg (reg, prev_macro)
-                        vim.notify ("Aborted.", levels.TRACE, { title = "Recording", icon = "󰃾" })
-                end
+        assert (#toggleKey == 1, "toggleKey must be a single character")
+        local not_recording = fn.reg_recording () == ""
+        if not_recording then
+                cmd.normal { "q"..reg, bang = true }
+                return
+        end
+        local prev_macro = fn.getreg (reg)
+        cmd.normal { "q", bang = true }
+        local macro = fn.getreg (reg):sub (1, -(#toggleKey + 1))
+        if macro ~= "" then
+                fn.setreg (reg, macro)
+                local msg = fn.keytrans (macro)
+                vim.notify (msg, levels.TRACE, { title = "Recorded", icon = "󰃽" })
+        else
+                fn.setreg (reg, prev_macro)
+                vim.notify ("Aborted.", levels.TRACE, { title = "Recording", icon = "󰃾" })
         end
 end
 
 ---@param reg string vim register (single letter)
 local function playRecording(reg)
-        return function()
-                local has_recording = fn.getreg (reg) ~= ""
-                if has_recording then
-                        cmd.normal { "@"..reg, bang = true }
-                else
-                        local msg = "There is no recording."
-                        vim.notify (msg, levels.WARN, { title = "Recording", icon = "󰃾" })
-                end
+        local has_recording = fn.getreg (reg) ~= ""
+        if has_recording then
+                cmd.normal { "@"..reg, bang = true }
+        else
+                local msg = "There is no recording."
+                vim.notify (msg, levels.WARN, { title = "Recording", icon = "󰃾" })
         end
 end
 
 local function editMacro(reg)
-        return function()
-                local macro_content = fn.getreg (reg)
-                local title         = ("macro [%s]"):format (reg)
-                local fun           = function(input)
-                        if not input then return end
-                        fn.setreg (reg, input)
-                        vim.notify (input, nil)
-                end
-                ui.input ({ prompt = title, default = macro_content }, fun)
+        local macro_content = fn.getreg (reg)
+        local title         = ("macro [%s]"):format (reg)
+        local fun           = function(input)
+                if not input then return end
+                fn.setreg (reg, input)
+                vim.notify (input, nil)
         end
+        ui.input ({ prompt = title, default = macro_content }, fun)
 end
 
 ---- TOGGLE CASE ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -94,8 +88,7 @@ local function toggleWordCasing()
         local command     = case (fn.expand "<cword>") {
                 [q.upper] = "guiw",
                 [q.lower] = "guiwgewgUl",
-                _         = "gUiw",
-        }
+                _         = "gUiw" }
         cmd.normal { command, bang = true }
         api.nvim_win_set_cursor (0, prev_cursor)
 end
@@ -113,10 +106,9 @@ local function camelSnakeLspRename()
         local title         = "LSP Rename"
         local rename        = T (lsp.buf.rename)
         guard {
-                cword:find (snake_pattern), rename (camel_cased),
-                cword:find (camel_pattern), rename (snake_cased),
-                T (vim.notify) (msg, level, { title = title }),
-        }
+                { cword:find (snake_pattern), rename (camel_cased) },
+                { cword:find (camel_pattern), rename (snake_cased) },
+                T (vim.notify) (msg, level, { title = title }) }
 end
 
 ---- SMART DUPLICATE -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -125,13 +117,12 @@ local function smartDuplicate()
         local row, col   = unpack (api.nvim_win_get_cursor (0))
         local line       = api.nvim_get_current_line ()
         local target_col = ("---@param"):find "%-%-%-@%w+ " or line:find "[:=] " or col
-        local gsub       = T (function(...) return line:gsub (...) end)
         local com        = case (bo.filetype) {
-                javascript = gsub ("^(%s*)if(.+{)$", "%1} else if%2"),
-                python     = gsub ("^(%s*)if( .*:)$", "%1elif%2"),
-                lua        = gsub ("^(%s*)if( .* then)$", "%1elseif%2"),
-                zsh        = gsub ("^(%s*)if( .* then)$", "%1elif%2"),
-                css        = gsub ("(%a+):", {
+                javascript = line:gsub ("^(%s*)if(.+{)$", "%1} else if%2"),
+                python     = line:gsub ("^(%s*)if( .*:)$", "%1elif%2"),
+                lua        = line:gsub ("^(%s*)if( .* then)$", "%1elseif%2"),
+                zsh        = line:gsub ("^(%s*)if( .* then)$", "%1elif%2"),
+                css        = line:gsub ("(%a+):", {
                         top    = "bottom:",
                         bottom = "top:",
                         right  = "left:",
@@ -141,13 +132,12 @@ local function smartDuplicate()
                         width  = "height:",
                         height = "width:",
                 }),
-                markdown   = gsub ("^(%s*)(%d+)%. ", function(indent, num)
+                markdown   = line:gsub ("^(%s*)(%d+)%. ", function(indent, num)
                         return indent..tonumber (num) + 1 .. ". "
                 end),
-                _          = gsub ("^(%s*)(%d+)%. ", function(indent, num)
+                _          = line:gsub ("^(%s*)(%d+)%. ", function(indent, num)
                         return indent..tonumber (num) + 1 .. ". "
-                end),
-        }
+                end) }
         api.nvim_buf_set_lines (0, row, row, false, { com })
         api.nvim_win_set_cursor (0, { row + 1, target_col })
 end
@@ -158,7 +148,7 @@ end
 local function fF(char)
         local target  = fn.getcharstr ()
         local pattern = [[\V\C]]..target
-        fn.setreg ("/",    pattern)
+        fn.setreg ("/",     pattern)
         fn.search (pattern, char == "f" and "" or "b")
         v.searchforward = 1
 end
@@ -166,39 +156,35 @@ end
 ---- FORMATTING ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function formatWithFallback()
-        guard {
-                #lsp.get_clients { method = "textDocument/formatting", bufnr = 0 } > 0,
+        local function formatMd()
+                case (bo.ft) { markdown = function() cmd "silent update! %q":format (api.nvim_buf_get_name (0)) end }
+                lsp.buf.format ()
+        end
+        return guard {
+                { #lsp.get_clients { method = "textDocument/formatting", bufnr = 0 } > 0, formatMd },
                 function()
-                        case (bo.ft) { markdown = function() cmd "silent update! %q":format (api.nvim_buf_get_name (0)) end }
-                        lsp.buf.format ()
-                end, function()
-                cmd [[% substitute_\s\+$__e]]
-                cmd [[% substitute _\(\n\n\)\n\+_\1_e]]
-                cmd [[silent! /^\%(\n*.\)\@!/,$ delete]]
-        end }
+                        cmd [[% substitute_\s\+$__e]]
+                        cmd [[% substitute _\(\n\n\)\n\+_\1_e]]
+                        cmd [[silent! /^\%(\n*.\)\@!/,$ delete]]
+                end }
 end
 
 ---- SCROLL OTHER WINDOWS ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param lines integer
 local function scrollLspOrOtherWin(lines)
-        return function()
-                local winid = b.lsp_floating_preview
-                if not winid then
-                        local other_win = iter (api.nvim_tabpage_list_wins (0))
-                            :find (function(win)
-                                    local not_floating = api.nvim_win_get_config (win).relative == ""
-                                    local not_this_win = api.nvim_get_current_win () ~= win
-                                    return not_floating and not_this_win
-                            end)
-                        winid = other_win
-                end
-                if not winid then
-                        vim.notify ("No other window found", levels.WARN)
-                        return
-                end
-                api.nvim_win_call (winid, function() fn.winrestview { topline = fn.winsaveview ().topline + lines } end)
+        local winid = b.lsp_floating_preview
+        if not winid then
+                local other_win = iter (api.nvim_tabpage_list_wins (0))
+                    :find (function(win) ---@param win integer
+                            local not_floating = api.nvim_win_get_config (win).relative == ""
+                            local not_this_win = api.nvim_get_current_win () ~= win
+                            return not_floating and not_this_win
+                    end)
+                winid = other_win
         end
+        if not winid then return vim.notify ("No other window found.", levels.WARN) end
+        api.nvim_win_call (winid, T (fn.winrestview) { topline = fn.winsaveview ().topline + lines })
 end
 
 ---- TELEGRAM SEND -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -206,17 +192,13 @@ end
 local function send(mode, content)
         local args = case (mode) {
                 file = { "telegram-send", "--file" },
-                text = { "telegram-send", "--format", "markdown" },
-        }
+                text = { "telegram-send", "--format", "markdown" } }
         table.insert (args, content or "") ---@diagnostic disable-line: param-type-mismatch
         vim.system (args, {}, function(out) ---@diagnostic disable-line: param-type-mismatch
                 local ok = out.code == 0
-                vim.schedule (function()
-                        vim.notify (
-                                (ok and "Sent %s %s" or "Couldn't send %s %s"):format (mode, content),
-                                (ok and levels.INFO or levels.ERROR)
-                        )
-                end)
+                vim.schedule (T (vim.notify) (
+                        (ok and "Sent %s %s" or "Couldn't send %s %s"):format (mode, content),
+                        (ok and levels.INFO or levels.ERROR)))
         end)
 end
 
@@ -234,11 +216,12 @@ end
 
 ---@param mode "file"|"text"
 local function teleSend(mode)
-        local content = case (mode) {
-                text = makeText,
-                file = T (fn.expand) "%:p",
-        }
-        return function(_) return send (mode, _ or content) end
+        return function(content)
+                content = content or case (mode) {
+                        text = makeText,
+                        file = T (fn.expand) "%:p" }
+                send (mode, content)
+        end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

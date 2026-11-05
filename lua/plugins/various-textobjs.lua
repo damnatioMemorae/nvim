@@ -1,61 +1,62 @@
+local T = require "utils.luq".Applicators.thunk
+
 local fn  = vim.fn
 local hl  = vim.hl
 local ui  = vim.ui
 local api = vim.api
 local cmd = vim.cmd
 local xo  = { "x", "o" }
+
 local function to(_)
         return function(...)
                 local args = { ... }
-                return function()
-                        return require "various-textobjs"[_] (unpack (args))
-                end
+                return require "various-textobjs"[_] (unpack (args))
         end
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "chrisgrieser/nvim-various-textobjs",
-        enabled = true,
-        event   = "BufReadPost",
-        keys    = {
-                { "<Space>",  to "subword" "inner",                mode = "o", desc = "inner subword" },
-                { "i<Space>", to "subword" "outer",                mode = xo,  desc = "outer subword" },
-                { "a<Space>", to "subword" "outer",                mode = xo,  desc = "outer subword" },
-                -- { "v",        to "value" "inner",                  mode = "o", desc = "inner value" },
-                { "iv",       to "value" "inner",                  mode = xo,  desc = "inner value" },
-                { "av",       to "value" "outer",                  mode = xo,  desc = "outer value" },
-                { "ik",       to "key" "inner",                    mode = xo,  desc = "inner key" },
-                { "ak",       to "key" "outer",                    mode = xo,  desc = "outer key" },
-                { "n",        to "nearEoL" "",                     mode = xo,  desc = "near EoL" },
-                { "iQ",       to "doubleSquareBrackets" "inner",   mode = xo,  desc = "inner doubleSquareBrackets" },
-                { "aQ",       to "doubleSquareBrackets" "outer",   mode = xo,  desc = "outer doubleSquareBrackets" },
-                { "rp",       to "restOfParagraph" "",             mode = "o", desc = "rest of paragraph" },
-                { "ri",       to "restOfIndentation" "",           mode = "o", desc = "rest of indentation" },
-                { "rg",       "G",                                 mode = "o", desc = "rest of buffer" },
-                { "L",        to "url" "",                         mode = "o", desc = "URL" },
-                { "#",        to "cssColor" "outer",               mode = xo,  desc = "outer color" },
-                { ".",        to "emoji" "",                       mode = xo,  desc = "outer color" },
-                { "ii",       to "indentation" ("inner", "inner"), mode = xo,  desc = "inner indent" },
-                { "ai",       to "indentation" ("outer", "outer"), mode = xo,  desc = "outer indent" },
-                { "aj",       to "indentation" ("outer", "inner"), mode = xo,  desc = "top-border indent" },
-                { "iI",       to "greedyOuterIndentation" "inner", mode = xo,  desc = "inner greedy indent" },
-                { "aI",       to "greedyOuterIndentation" "outer", mode = xo,  desc = "outer greedy indent" },
-                { "i.",       to "chainMember" "inner",            mode = xo,  desc = "inner chainMember" },
-                { "a.",       to "chainMember" "outer",            mode = xo,  desc = "outer chainMember" },
-                { "iy",       to "pyTripleQuotes" "inner",         mode = xo,  desc = "inner tripleQuotes",        ft = "python" },
-                { "ay",       to "pyTripleQuotes" "outer",         mode = xo,  desc = "outer tripleQuotes",        ft = "python" },
-                { "iE",       to "mdFencedCodeBlock" "inner",      mode = xo,  desc = "inner CodeBlock",           ft = "markdown" },
-                { "aE",       to "mdFencedCodeBlock" "outer",      mode = xo,  desc = "outer CodeBlock",           ft = "markdown" },
-                { "il",       to "mdlink" "inner",                 mode = xo,  desc = "inner md-link",             ft = "markdown" },
-                { "al",       to "mdlink" "outer",                 mode = xo,  desc = "outer md-link",             ft = "markdown" },
-                { "is",       to "cssSelector" "inner",            mode = xo,  desc = "inner selector",            ft = "css" },
-                { "as",       to "cssSelector" "outer",            mode = xo,  desc = "outer selector",            ft = "css" },
-                { "i|",       to "shellPipe" "inner",              mode = "o", desc = "inner pipe",                ft = "sh" },
-                { "a|",       to "shellPipe" "outer",              mode = "o", desc = "outer pipe",                ft = "sh" },
+        event = "BufReadPost",
+        keys  = {
+                { "<Space>",  T (to "subword") "inner",                mode = "o", desc = "inner subword" },
+                { "i<Space>", T (to "subword") "outer",                mode = xo,  desc = "outer subword" },
+                { "a<Space>", T (to "subword") "outer",                mode = xo,  desc = "outer subword" },
+                -- { "v",        T(to) "value" "inner",                  mode = "o", desc = "inner value" },
+                { "iv",       T (to "value") "inner",                  mode = xo,  desc = "inner value" },
+                { "av",       T (to "value") "outer",                  mode = xo,  desc = "outer value" },
+                { "ik",       T (to "key") "inner",                    mode = xo,  desc = "inner key" },
+                { "ak",       T (to "key") "outer",                    mode = xo,  desc = "outer key" },
+                { "n",        T (to "nearEoL") "",                     mode = xo,  desc = "near EoL" },
+                { "iQ",       T (to "doubleSquareBrackets") "inner",   mode = xo,  desc = "inner doubleSquareBrackets" },
+                { "aQ",       T (to "doubleSquareBrackets") "outer",   mode = xo,  desc = "outer doubleSquareBrackets" },
+                { "rp",       T (to "restOfParagraph") "",             mode = xo,  desc = "rest of paragraph" },
+                { "ri",       T (to "restOfIndentation") "",           mode = xo,  desc = "rest of indentation" },
+                { "rg",       "G",                                     mode = "o", desc = "rest of buffer" },
+                { "L",        T (to "url") "",                         mode = "o", desc = "URL" },
+                { "#",        T (to "cssColor") "outer",               mode = xo,  desc = "outer color" },
+                { ".",        T (to "emoji") "",                       mode = xo,  desc = "outer color" },
+                { "ii",       T (to "indentation") ("inner", "inner"), mode = xo,  desc = "inner indent" },
+                { "ai",       T (to "indentation") ("outer", "outer"), mode = xo,  desc = "outer indent" },
+                { "aj",       T (to "indentation") ("outer", "inner"), mode = xo,  desc = "top-border indent" },
+                { "iI",       T (to "greedyOuterIndentation") "inner", mode = xo,  desc = "inner greedy indent" },
+                { "aI",       T (to "greedyOuterIndentation") "outer", mode = xo,  desc = "outer greedy indent" },
+                { "i.",       T (to "chainMember") "inner",            mode = xo,  desc = "inner chainMember" },
+                { "a.",       T (to "chainMember") "outer",            mode = xo,  desc = "outer chainMember" },
+                { "iy",       T (to "pyTripleQuotes") "inner",         mode = xo,  desc = "inner tripleQuotes",        ft = "python" },
+                { "ay",       T (to "pyTripleQuotes") "outer",         mode = xo,  desc = "outer tripleQuotes",        ft = "python" },
+                { "iE",       T (to "mdFencedCodeBlock") "inner",      mode = xo,  desc = "inner CodeBlock",           ft = "markdown" },
+                { "aE",       T (to "mdFencedCodeBlock") "outer",      mode = xo,  desc = "outer CodeBlock",           ft = "markdown" },
+                { "il",       T (to "mdlink") "inner",                 mode = xo,  desc = "inner md-link",             ft = "markdown" },
+                { "al",       T (to "mdlink") "outer",                 mode = xo,  desc = "outer md-link",             ft = "markdown" },
+                { "is",       T (to "cssSelector") "inner",            mode = xo,  desc = "inner selector",            ft = "css" },
+                { "as",       T (to "cssSelector") "outer",            mode = xo,  desc = "outer selector",            ft = "css" },
+                { "i|",       T (to "shellPipe") "inner",              mode = "o", desc = "inner pipe",                ft = "sh" },
+                { "a|",       T (to "shellPipe") "outer",              mode = "o", desc = "outer pipe",                ft = "sh" },
                 { -- DELETE SURROUNDING INDENTATION
                         "dsi",
                         function()
-                                to "indentation" ("outer", "outer") ()
+                                to "indentation" ("outer", "outer")
                                 if not fn.mode () == "V" then return end
                                 cmd.normal { "<", bang = true }
                                 local start_border_ln = api.nvim_buf_get_mark (0, "<")[1]
@@ -71,7 +72,7 @@ return {
                         "ysii",
                         function()
                                 local start_pos = api.nvim_win_get_cursor (0)
-                                to "indentation" ("outer", "outer") ()
+                                to "indentation" ("outer", "outer")
                                 if not fn.mode () == "V" then return end
                                 cmd.normal { "V", bang = true }
                                 api.nvim_win_set_cursor (0, start_pos)
@@ -104,7 +105,7 @@ return {
                         desc = "Smart URL Opener",
                 },
         },
-        opts    = {
+        opts  = {
                 textobjs = {
                         indentation = { blanksAreDelimiter = false },
                         subword     = { noCamelToPascalCase = true },

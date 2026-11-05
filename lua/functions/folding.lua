@@ -1,3 +1,5 @@
+local T = require "utils.luq".Applicators.thunk
+
 local g         = vim.g
 local o         = vim.o
 local v         = vim.v
@@ -11,8 +13,6 @@ local opt_local = vim.opt_local
 local levels    = vim.log.levels
 
 g.fold_mode = "rec"
-
-local T = require "utils.luq".Applicators.thunk
 
 hlDyn "FoldText" "LspInlayHint"
 
@@ -161,8 +161,7 @@ local function winCall(winid, f)
         return case (winid) {
                 [api.nvim_get_current_win ()] = T (f) (),
                 [0]                           = T (f) (),
-                _                             = T (api.nvim_win_call) (winid, f),
-        }
+                _                             = T (api.nvim_win_call) (winid, f) }
 end
 
 ---@param winid number
@@ -175,13 +174,13 @@ end
 ---@param lnum number
 ---@return number
 local function foldClosed(winid, lnum)
-        return winCall (winid, function() return fn.foldclosed (lnum) end)
+        return winCall (winid, T (fn.foldclosed) (lnum))
 end
 
 ---@param winid number
 ---@param view table
 local function restView(winid, view)
-        winCall (winid, function() fn.winrestview (view) end)
+        return winCall (winid, T (fn.winrestview) (view))
 end
 
 ---@return number
@@ -189,7 +188,7 @@ local function getCurLnum()
         return api.nvim_win_get_cursor (0)[1]
 end
 
-local function gotoPrevFold()
+local function prev()
         local cnt      = v.count1
         local view     = saveView (0)
         local cur_lnum = getCurLnum ()
@@ -243,17 +242,12 @@ end
 local function getMaxFoldLvl()
         return iter (fn.range (1, api.nvim_buf_line_count (0)))
             :enumerate ()
-            :map (function(lnum) return fn.foldlevel (lnum) end)
+            -- :map (function(lnum) return fn.foldlevel (lnum) end)
+            :map (fn.foldlevel)
             :fold (0, math.max)
 end
 local function setFoldLvl(lvl)
-        local range = { 0, 9 }
-        return function()
-                guard {
-                        lvl >= range[1], function() wo.foldlevel = lvl end,
-                        lvl <= range[1], function() wo.foldlevel = lvl end,
-                }
-        end
+        wo.foldlevel = (lvl >= 0 and lvl <= 9) and lvl
 end
 local function closeTopLvl()
         cmd.normal { "zR", bang = true }
@@ -265,37 +259,41 @@ local function openTopLvl()
 end
 local function oc(a)
         return function(b)
-                return function()
-                        case (g.fold_mode) {
-                                rec = function() cmd ("normal! "..a) end,
-                                one = function() cmd ("normal! "..b) end,
-                        }
-                end
+                cmd ("normal! "..case (g.fold_mode) {
+                        rec = a,
+                        one = b })
+        end
+end
+local function wrapper(act)
+        return function()
+                local mtd        = vim.o.foldmethod
+                vim.o.foldmethod = mtd
+                return type (act) == "function" and act () or (type (act) == "string" and cmd ("normal! "..act))
         end
 end
 
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local mode = { "n", "x" }
-submode "n" "<M-z>" "Fold Mode" {
-        { "K",       "zm",         desc = "Fold Reduce",    nowait = true, mode = mode },
-        { "J",       "zr",         desc = "Fold Increase",  nowait = true, mode = mode },
-        { "H",       "zM",         desc = "Fold close all", nowait = true, mode = mode },
-        { "L",       "zR",         desc = "Fold open all",  nowait = true, mode = mode },
-        { "k",       gotoPrevFold, desc = "Fold prev",      nowait = true },
-        { "j",       "zj^",        desc = "Fold next",      nowait = true },
-        { "h",       "zC^",        desc = "Fold close",     nowait = true },
-        { "l",       "zO^",        desc = "Fold open",      nowait = true },
-        { "<Up>",    gotoPrevFold, desc = "Fold prev",      nowait = true },
-        { "<Down>",  "zj^",        desc = "Fold next",      nowait = true },
-        { "<Left>",  "zc^",        desc = "Fold close",     nowait = true },
-        { "<Right>", "zo^",        desc = "Fold open",      nowait = true } }
+local nx = { "n", "x" }
+submode "n" "<M-z>" "Fold" {
+        { "K",       "zm",  desc = "Fold Reduce",    nowait = true, mode = nx },
+        { "J",       "zr",  desc = "Fold Increase",  nowait = true, mode = nx },
+        { "H",       "zM",  desc = "Fold close all", nowait = true, mode = nx },
+        { "L",       "zR",  desc = "Fold open all",  nowait = true, mode = nx },
+        { "k",       prev,  desc = "Fold prev",      nowait = true },
+        { "j",       "zj^", desc = "Fold next",      nowait = true },
+        { "h",       "zC^", desc = "Fold close",     nowait = true },
+        { "l",       "zO^", desc = "Fold open",      nowait = true },
+        { "<Up>",    prev,  desc = "Fold prev",      nowait = true },
+        { "<Down>",  "zj^", desc = "Fold next",      nowait = true },
+        { "<Left>",  "zc^", desc = "Fold close",     nowait = true },
+        { "<Right>", "zo^", desc = "Fold open",      nowait = true } }
 
 kmq
-{ "<Up>", gotoPrevFold, desc = "Fold prev" }
-    { "<Down>", "zj^", desc = "Fold next" }
-    { "<Left>", "zc^", desc = "Fold close" }
-    { "<Right>", "zo^", desc = "Fold open" }
+{ "<Up>", wrapper (prev), desc = "Fold prev" }
+    { "<Down>", wrapper "zj^", desc = "Fold next" }
+    { "<Left>", wrapper "zc^", desc = "Fold close" }
+    { "<Right>", wrapper "zo^", desc = "Fold open" }
 
 iter { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
-    :each (function(_) keymapq { "<M-".._..">", setFoldLvl (tonumber (_) - 1) } end)
+    :each (function(_) keymapq { "<M-".._..">", T (setFoldLvl) (tonumber (_) - 1) } end)

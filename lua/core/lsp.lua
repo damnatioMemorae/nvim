@@ -1,3 +1,9 @@
+local nano = require "functions.nano-plugins"
+local M    = require "utils.luq".Applicators.memo
+local T    = require "utils.luq".Applicators.thunk
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local g      = vim.g
 local v      = vim.v
 local o      = vim.o
@@ -13,10 +19,6 @@ local lsp    = vim.lsp
 local diag   = vim.diagnostic
 local iter   = vim.iter
 local levels = vim.log.levels
-
-local nano = require "functions.nano-plugins"
-local L    = require "utils.luq".Applicators.eval
-local T    = require "utils.luq".Applicators.thunk
 
 ---- DIAGNOSTICS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -93,7 +95,6 @@ local signature        = {
         max_width    = math.floor (o.columns * 0.5),
 }
 local hover            = {
-        -- close_events = close_events,
         border      = Border.Default.Normal,
         title       = "",
         title_pos   = "left",
@@ -107,7 +108,6 @@ local hover            = {
         max_width   = math.floor (o.columns * 0.5),
 }
 local float            = {
-        close_events  = close_events,
         anchor_bias   = "below",
         border        = Border.Default.Normal,
         title         = "",
@@ -126,17 +126,7 @@ local CursorHold      = auq "CursorHold"
 local CursorMoved     = auq "CursorMoved"
 local CompleteChanged = auq "CompleteChanged"
 local CursorHoldMoved = auq { "CursorHold", "CursorMoved" }
-
-local augroup                = T (api.nvim_create_augroup)
-local lsp_augroup            = augroup ("LSP", { clear = true })
-local hint_augroup           = augroup ("LSP inlay hints", { clear = false })
-local doc_augroup            = augroup ("LSP document highlight", { clear = true })
-local col_augroup            = augroup ("LSP document color", { clear = true })
-local comp_augroup           = augroup ("LSP completion", { clear = true })
-local compdoc_augroup        = augroup ("LSP completion doc", { clear = true }) ---@diagnostic disable-line: unused-local
-local detatch_augroup        = augroup ("LSP detatch", { clear = true }) ---@diagnostic disable-line: unused-local
-local auto_hover_augroup     = augroup ("LSP auto hover", { clear = true }) ---@diagnostic disable-line: unused-local
-local on_type_format_augroup = augroup ("LSP detatch", { clear = true })
+local augroup         = api.nvim_create_augroup
 
 ---@param client vim.lsp.Client
 ---@param _group string
@@ -148,7 +138,7 @@ local function compDoc(client, _group, bufnr, debounce) ---@diagnostic disable-l
         CompleteChanged {
                 desc     = "LSP completion documentation",
                 buffer   = bufnr,
-                group    = comp_augroup (),
+                group    = augroup ("LSP completion", { clear = true }),
                 callback = function()
                         ---@cast timer uv.uv_timer_t
                         timer:stop ()
@@ -181,8 +171,7 @@ local function compDoc(client, _group, bufnr, debounce) ---@diagnostic disable-l
                         timer:start (debounce, 0, vim.schedule_wrap (function()
                                 client:request (lsp.protocol.Methods.completionItem_resolve, item, aboba, bufnr)
                         end))
-                end,
-        }
+                end }
 end
 
 ---@alias LspHandler fun(client: vim.lsp.Client, buf: number)
@@ -190,7 +179,7 @@ end
 local function autoHover(client, buf)
         CursorHold {
                 desc     = "User: Show LSP hover doc automatically",
-                group    = auto_hover_augroup (),
+                group    = augroup ("LSP auto hover", { clear = true }),
                 pattern  = "*",
                 callback = function()
                         if not g.autoHover then return end
@@ -212,8 +201,7 @@ local function autoHover(client, buf)
                                                         border      = Border.Default.Normal,
                                                 })
                                         end, buf)
-                end,
-        }
+                end }
 end
 
 ---@type LspHandler
@@ -267,10 +255,9 @@ local function inlayHints(client, buf)
         if fn.has "nvim-0.10" == 1 and g.inlayHints and client:supports_method "textDocument/inlayHint" then
                 CursorHoldMoved {
                         desc     = "User: LSP inlay hints",
-                        group    = hint_augroup (),
+                        group    = augroup ("LSP inlay hints", { clear = false }),
                         buffer   = buf,
-                        callback = function() lsp.inlay_hint.enable (false) end,
-                }
+                        callback = T (lsp.inlay_hint.enable) (false) }
         end
 end
 
@@ -279,11 +266,10 @@ local function documentColor(client, buf)
         if fn.has "nvim-0.12" == 1 and client:supports_method "textDocument/documentColor" then
                 CursorHoldMoved {
                         desc     = "User: LSP document color",
-                        group    = col_augroup (),
+                        group    = augroup ("LSP document color", { clear = true }),
                         buffer   = buf,
-                        -- callback = function() lsp.document_color.enable(true, nil, { style = "background" }) end,
-                        callback = function() lsp.document_color.enable (false) end,
-                }
+                        -- callback = T (lsp.document_color.enable) (true, nil, { style = "background" }),
+                        callback = T (lsp.document_color.enable) (false) }
         end
 end
 
@@ -292,7 +278,7 @@ local function documentHighlight(client, buf)
         if fn.mode () ~= "i" and fn.has "nvim-0.11" == 1 and client:supports_method ("textDocument/documentHighlight", 0) then
                 CursorMoved {
                         desc     = "User: LSP Highlight symbol under cursor",
-                        group    = doc_augroup (),
+                        group    = augroup ("LSP document highlight", { clear = true }),
                         buffer   = buf,
                         callback = function()
                                 local timer = uv.new_timer () ---@cast timer uv.uv_timer_t
@@ -310,8 +296,7 @@ local function documentHighlight(client, buf)
                                         lsp.buf.clear_references ()
                                         if not in_string then lsp.buf.document_highlight () end
                                 end))
-                        end,
-                }
+                        end }
         end
 end
 
@@ -320,10 +305,9 @@ local function onTypeFormat(client, buf) ---@diagnostic disable-line: unused-loc
         if fn.has "nvim-0.11" == 1 and client:supports_method ("textDocument/documentHighlight", 0) then
                 CursorMoved {
                         desc     = "User: LSP format while typing",
-                        group    = on_type_format_augroup (),
+                        group    = augroup ("LSP detatch", { clear = true }),
                         buffer   = buf,
-                        callback = function() lsp.on_type_formatting.enable (true, { lient_id = client }) end,
-                }
+                        callback = T (lsp.on_type_formatting.enable) (true, { lient_id = client }) }
         end
 end
 
@@ -346,12 +330,11 @@ local opts  = {
 
 auq "LspAttach" {
         desc     = "LSP stuff",
-        group    = lsp_augroup (),
+        group    = augroup ("LSP", { clear = true }),
         callback = function(ctx)
-                local client = L (function() return assert (lsp.get_client_by_id (ctx.data.client_id)) end)
+                local client = M (function() return assert (lsp.get_client_by_id (ctx.data.client_id)) end)
                 iter (opts):each (function(func, enabled) if enabled then funcs[func] (client (), ctx.buf) end end)
-        end,
-}
+        end }
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -359,8 +342,8 @@ kmq
 { "<leader>ok", Toggle.autoHover, desc = "Auto Hover Toggle" }
     { "J", lsp.buf.signature_help, desc = "Signature Help" }
     { "K", lsp.buf.hover, desc = "Hover Documentation", unique = false }
-    { "<M-j>", nano.scrollLspOrOtherWin (5), desc = "Scroll other win", remap = true }
-    { "<M-k>", nano.scrollLspOrOtherWin (-5), desc = "Scroll other win", remap = true }
+    { "<M-j>", T (nano.scrollLspOrOtherWin) (5), desc = "Scroll other win" }
+    { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "Scroll other win" }
     { "<leader>d", diag.setloclist, desc = "Diagnostic loclist" }
     { "<leader>D", diag.setqflist, desc = "Diagnostic quickfix" }
     { "<LocalLeader>f", "gF", desc = ("LSP Goto ").."File" }

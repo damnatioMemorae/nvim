@@ -565,13 +565,17 @@ _linq --> SpecialChar
 -- "@markup"
 -- "@markup.heading"                    = { link      = "Title"          },
 -- "@markup.heading.1.delimiter.vimdoc"
--- "@markup.heading.1.markdown"         = { fg        = colors.ivory,    bg        = colors.base, bold = false },
 -- "@markup.heading.2.delimiter.vimdoc"
--- "@markup.heading.2.markdown"         = { fg        = colors.subtext1, bg        = colors.base, bold = false },
--- "@markup.heading.3.markdown"         = { fg        = colors.overlay2, bg        = colors.base, bold = false },
--- "@markup.heading.4.markdown"         = { fg        = colors.overlay1, bg        = colors.base, bold = false },
--- "@markup.heading.5.markdown"         = { fg        = colors.overlay0, bg        = colors.base, bold = false },
--- "@markup.heading.6.markdown"         = { fg        = colors.surface2, bg        = colors.base, bold = false },
+
+local heading = hlq "@markup.heading."
+heading
+{ "1.markdown", { fg = colors.red } }
+    { "2.markdown", { fg = colors.red } }
+    { "3.markdown", { fg = colors.red } }
+    { "4.markdown", { fg = colors.red } }
+    { "5.markdown", { fg = colors.red } }
+    { "6.markdown", { fg = colors.red } }
+
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },
 -- "@markup.link"                       = { link      = "Underlined"     },

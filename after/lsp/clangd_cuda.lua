@@ -11,8 +11,8 @@ local function sourceHeader(bufnr)
         local method_name = "textDocument/switchSourceHeader"
         local client      = lsp.get_clients { bufnr = bufnr, name = "clangd" }[1]
         if not client then
-                return vim.notify (("method %s is not supported by any servers active on the current buffer"):format (
-                        method_name))
+                return vim.notify (("method %s is not supported by any servers active on the current buffer")
+                        :format (method_name))
         end
         local params = lsp.util.make_text_document_params (bufnr)
         ---@diagnostic disable-next-line: unknown-diag-code
@@ -22,8 +22,7 @@ local function sourceHeader(bufnr)
                                         error (tostring (err))
                                 end
                                 if not result then
-                                        vim.notify "corresponding file cannot be determined"
-                                        return
+                                        return vim.notify "corresponding file cannot be determined"
                                 end
                                 cmd.edit (vim.uri_to_fname (result))
                         end, bufnr)

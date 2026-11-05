@@ -14,7 +14,8 @@ optq -- O
 "o"
     { "laststatus", 3 }
     { "cmdheight", 0 }
-    { "cmdwinheight", 20 }
+    { "cmdwinheight", 1 }
+    { "lazyredraw", true }
     { "showcmd", false }
     { "showcmdloc", "last" }
     { "number", true }
@@ -115,7 +116,7 @@ optq -- O
 optq -- OPT
 "opt"
     { "iskeyword", vim.opt.iskeyword:append "@,48-57,_,-,192-255" }
-    { "sessionoptions", { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp", "folds" } }
+    { "sessionoptions", { "buffers", "curdir", "folds", "globals", "help", "tabpages", "terminal", "winsize" } }
 
 ---- SPELL ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
