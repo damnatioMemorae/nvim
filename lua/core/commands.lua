@@ -18,8 +18,7 @@ cmq "Scratch" (function() -- SCRATCH
         cmd "rightb 30new"
         local buf = api.nvim_get_current_buf ()
         iter { filetype = "scratch", buftype = "nofile", bufhidden = "wipe", swapfile = false, modifiable = true }
-            :enumerate ()
-            :map (function(name, value) api.nvim_set_option_value (name, value, { buf = buf }) end)
+            :each (function(name, value) api.nvim_set_option_value (name, value, { buf = buf }) end) ---@param name string
 end) { desc = "Open a scratch buffer", nargs = 0 }
 
 cmq "LspCapabilities" (function(ctx) -- LSP CAPABILITIES
@@ -39,9 +38,8 @@ end) {
             desc     = "Get LSP capabilities",
             nargs    = 1,
             complete = function()
-                    return vim
-                        .iter (lsp.get_clients { bufnr = 0 })
-                        :map (function(client) return client.name end)
+                    return iter (lsp.get_clients { bufnr = 0 })
+                        :map (function(client) return client.name end) ---@param client vim.lsp.Client
                         :totable ()
             end,
     }

@@ -8,7 +8,8 @@ end
 
 local l = T (move "line")
 local s = T (move "selection")
-submode { "n", "x" } "<C-m>" "Move" {
+kmq { "<CR>", "<Nop>" }
+submode { "n", "x" } "<C-m>" "move" {
         { { "<C-k>", "<up>" },    l "up" },
         { { "<C-j>", "<down>" },  l "down" },
         { { "<C-h>", "<left>" },  l "left" },

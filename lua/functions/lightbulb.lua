@@ -57,11 +57,10 @@ local function update(bufnr, lnum)
         end
 end
 
-local timer = uv.new_timer ()
+local timer = uv.new_timer () ---@cast timer uv.uv_timer_t
 local function debounce(bufnr, lnum)
-        ---@cast timer uv.uv_timer_t
         timer:stop ()
-        timer:start (50, 0, T (vim.schedule) (T (update) (bufnr, lnum)))
+        timer:start (50, 0, vim.schedule_wrap (T (update) (bufnr, lnum)))
 end
 
 auq "CursorMoved" { callback = function(ctx) debounce (ctx.buf, api.nvim_win_get_cursor (0)[1]) end }

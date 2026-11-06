@@ -275,7 +275,7 @@ end
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local nx = { "n", "x" }
-submode "n" "<M-z>" "Fold" {
+submode "n" "<M-z>" "fold" {
         { "K",       "zm",  desc = "Fold Reduce",    nowait = true, mode = nx },
         { "J",       "zr",  desc = "Fold Increase",  nowait = true, mode = nx },
         { "H",       "zM",  desc = "Fold close all", nowait = true, mode = nx },

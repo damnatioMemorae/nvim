@@ -50,7 +50,7 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
         local changed_files, change_count = {}, 0
         if result.changes then
                 changed_files = iter (vim.tbl_keys (result.changes))
-                    :map (function(uri) return "- "..fs.basename (vim.uri_to_fname (uri)) end)
+                    :map (function(uri) return "- "..fs.basename (vim.uri_to_fname (uri)) end) ---@param uri string
                     :totable ()
                 change_count  = iter (result.changes)
                     :fold (0, function(sum, _, ch) return sum + #(ch.edits or ch) end)
@@ -72,7 +72,7 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
                 local file_list = table.concat (changed_files, "\n")
                 msg             = ("%s in [%d] files\n%s"):format (msg, #changed_files, file_list ())
         end
-        vim.notify (msg, levels.WARN, { title = "Renamed with LSP", icon = "󰑕" })
+        vim.notify (msg, levels.WARN, { title = "Renamed with LSP" })
         if #changed_files > 1 then cmd "silent! wall" end
 end
 
@@ -133,14 +133,13 @@ local augroup         = api.nvim_create_augroup
 ---@param bufnr integer
 ---@param debounce integer
 local function compDoc(client, _group, bufnr, debounce) ---@diagnostic disable-line: unused-local
-        local timer = uv.new_timer ()
+        local timer = uv.new_timer () ---@cast timer uv.uv_timer_t
         if not timer then vim.notify ("Cannot create timer", levels.ERROR) end
         CompleteChanged {
                 desc     = "LSP completion documentation",
                 buffer   = bufnr,
                 group    = augroup ("LSP completion", { clear = true }),
                 callback = function()
-                        ---@cast timer uv.uv_timer_t
                         timer:stop ()
                         local client_id = vim.tbl_get (v.completed_item, "user_data", "nvim", "lsp", "client_id")
                         if client_id ~= client.id then return end

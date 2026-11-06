@@ -1,3 +1,6 @@
+local T = require "utils.luq".Applicators.thunk
+local q = require "utils.luq".Matching.Patterns
+
 local b      = vim.b
 local v      = vim.v
 local bo     = vim.bo
@@ -9,30 +12,25 @@ local lsp    = vim.lsp
 local iter   = vim.iter
 local levels = vim.log.levels
 
-local q = require "utils.luq".Matching.Patterns
-local T = require "utils.luq".Applicators.thunk
-
 ---- MACRO ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param toggleKey string
 ---@param reg string
 local function startOrStopRecording(toggleKey, reg)
+        api.nvim_exec_autocmds "CursorHold"
         assert (#toggleKey == 1, "toggleKey must be a single character")
         local not_recording = fn.reg_recording () == ""
-        if not_recording then
-                cmd.normal { "q"..reg, bang = true }
-                return
-        end
+        if not_recording then return cmd.normal { "q"..reg, bang = true } end
         local prev_macro = fn.getreg (reg)
         cmd.normal { "q", bang = true }
         local macro = fn.getreg (reg):sub (1, -(#toggleKey + 1))
         if macro ~= "" then
                 fn.setreg (reg, macro)
                 local msg = fn.keytrans (macro)
-                vim.notify (msg, levels.TRACE, { title = "Recorded", icon = "󰃽" })
+                vim.notify (msg, levels.TRACE, { title = "Recorded" })
         else
                 fn.setreg (reg, prev_macro)
-                vim.notify ("Aborted.", levels.TRACE, { title = "Recording", icon = "󰃾" })
+                vim.notify ("Aborted", levels.TRACE, { title = "Recording" })
         end
 end
 
@@ -43,7 +41,7 @@ local function playRecording(reg)
                 cmd.normal { "@"..reg, bang = true }
         else
                 local msg = "There is no recording."
-                vim.notify (msg, levels.WARN, { title = "Recording", icon = "󰃾" })
+                vim.notify (msg, levels.WARN, { title = "Recording" })
         end
 end
 

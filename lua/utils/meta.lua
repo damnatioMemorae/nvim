@@ -315,9 +315,11 @@ local function submode(modes)
                                                                         silent = true,
                                                                 })
                                                                 g.submode = ""
+                                                                api.nvim_exec_autocmds "CursorHold"
                                                         end,
                                                         { buffer = buf, desc = "Exit submode: "..name, silent = true })
                                         g.submode = name
+                                        api.nvim_exec_autocmds "CursorHold"
                                 end
                                 vim.keymap.set (entry_modes, pref, enter, { desc = name, silent = true })
                         end

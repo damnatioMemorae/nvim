@@ -47,7 +47,7 @@ local function shortPath(path)
         local name      = case (fmod ":.") {
                 [q.self] = T (fmod) ":~",
                 _        = T () }
-        local is_raw    = function(str)
+        local is_raw    = function(str) ---@param str string
                 for _, pattern in ipairs (as_raw) do
                         if string.match (str, pattern) then return true end
                 end
@@ -56,7 +56,7 @@ local function shortPath(path)
         local parts     = vim.split (name, sep, { trimempty = true })
         local shortened = iter (parts)
             :enumerate ()
-            :map (function(i, part)
+            :map (function(i, part) ---@param part string
                     return guard {
                             { is_raw (part) or i == 1 or i == #parts, T (part) },
                             { string.match (part, "^%."),             T (fn.strcharpart) (part, 0, 2) },
@@ -101,7 +101,7 @@ o.quickfixtextfunc = function(info)
                 }
         end
         local ttt = iter (list.items)
-            :map (function(item) return prep (item) end)
+            :map (prep)
             :totable ()
         vim.schedule (T (applyHighlights) (list.qfbufnr, ttt))
         return getLines (ttt)

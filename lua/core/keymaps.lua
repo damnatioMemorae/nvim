@@ -238,7 +238,7 @@ kmq -- CMDLINE
     { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
     { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
 
-submode "n" "<M-x>" "Ex Commands" { -- CMDX
+submode "n" "<M-x>" "ex-commands" { -- Ex-Commands
         { "<M-w>", ":%s///g<left><left><left>" },
         { "<M-w>", ":s///g<left><left><left>",           desc = "Substitute", mode = x },
         { "<M-x>", "<cmd>@:<CR>" },
@@ -337,7 +337,7 @@ kmq -- WINDOW
     { "<M-W>", "<cmd>only<CR>", desc = "Close other windows" }
     { "<M-n>", "<cmd>vertical split #<CR>", desc = "Split altfile" }
     { "<C-n>", "<cmd>messages<CR>", desc = "Open messages window/pager" }
-submode "n" "<leader>w" "Win" { -- WINDOW
+submode "n" "<leader>w" "window" { -- WINDOW
         { "h",       "<C-w>h",  nowait = true },
         { "j",       "<C-w>j",  nowait = true },
         { "k",       "<C-w>k",  nowait = true },

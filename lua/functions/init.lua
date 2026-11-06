@@ -9,6 +9,5 @@ req
     { "fuzzy", "CmdlineEnter" }
     { "lightbulb", "LspAttach" }
     { "sessions", "VimEnter" }
-    { "aboba", "UiEnter" }
     { "ui2", "UiEnter" }
     { "image", "UiEnter" }

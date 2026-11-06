@@ -89,7 +89,7 @@ local swap = tst "swap"
 
 local jp = jump "prev"
 local jn = jump "next"
-submode (nxo) "<M-f>" "TS Jump" {
+submode (nxo) "<M-f>" "tree-jump" {
         { "<M-q>", T (jn "outer") "comment",     nowait = true },
         { "<M-Q>", T (jp "outer") "comment",     nowait = true },
         { "<M-a>", T (jn "inner") "parameter",   nowait = true },
@@ -107,7 +107,7 @@ submode (nxo) "<M-f>" "TS Jump" {
 
 local sp = swap "prev"
 local sn = swap "next"
-submode (nxo) "<M-F>" "TS Swap" {
+submode (nxo) "<M-F>" "tree-swap" {
         { "<M-Q>", T (sp "outer") "comment",     nowait = true },
         { "<M-q>", T (sn "outer") "comment",     nowait = true },
         { "<M-A>", T (sp "inner") "parameter",   nowait = true },

@@ -13,15 +13,6 @@ local function macro()
         local icon = icons "exe" "extension"
         return { rec ~= "" and (icon[1].." ") or "", group = icon[2] }
 end
-local function submode()
-        return vim.g.submode == ""
-            and ""
-            or {
-                    { "[",           group = "Comment" },
-                    { vim.g.submode, group = "WarningMsg" },
-                    { "] ",          group = "Comment" },
-            }
-end
 local function path(props)
         local relhead = fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":~:.:h")
         local arrow   = " "..Icon.Arrows.rightBig.." "
@@ -30,30 +21,31 @@ local function path(props)
         return iter (parts)
             :enumerate ()
             :map (function(i, item)
-                    return {
+                    return { ---@diagnostic disable-line: missing-return-value
                             { icon[1],                     group = icon[2] },
                             { " "..item,                   group = "Comment" },
-                            { i < #parts and arrow or " ", group = "Comment" },
-                    }
+                            { i < #parts and arrow or " ", group = "Comment" } }
             end)
             :totable ()
 end
 local function diagnostics(props)
         local counts = { error = 0, warn = 0, hint = 0 }
-        iter (diag.get (props.buf)):map (function(diagnostic)
-                case (diagnostic.severity) {
+        iter (diag.get (props.buf)):map (function(_) ---@param _ vim.Diagnostic
+                return case (_.severity) {
                         [1] = function() counts.error = counts.error + 1 end,
                         [2] = function() counts.warn = counts.warn + 1 end,
-                        [4] = function() counts.hint = counts.hint + 1 end,
-                }
+                        [4] = function() counts.hint = counts.hint + 1 end }
         end)
-        return {
+        return vim.g.submode == "" and {
                 { "[",               group = "Comment" },
                 { counts.error.." ", group = "DiagnosticSignError" },
                 { counts.warn.." ",  group = "DiagnosticSignWarn" },
                 { counts.hint,       group = "DiagnosticSignHint" },
                 { "] ",              group = "Comment" },
-        }
+        } or {
+                { "[",           group = "Comment" },
+                { vim.g.submode, group = "OkMsg" },
+                { "] ",          group = "Comment" } }
 end
 local function ftName(props)
         local filename = { { fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":t:r"), group = "Comment" } }
@@ -72,11 +64,9 @@ local function render(props)
                 { macro () },
                 { path (props) },
                 { diagnostics (props) },
-                { submode () },
                 { ftType (props) },
                 { ftName (props) },
-                { " " },
-        }
+                { " " } }
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -89,7 +79,7 @@ return {
         end,
         opts  = {
                 render             = render,
-                debounce_threshold = { rising = 0, falling = 0 },
+                debounce_threshold = { rising = 1, falling = 1 },
                 hide               = { only_win = false },
                 window             = {
                         padding = 0,

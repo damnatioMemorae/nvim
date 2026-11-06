@@ -20,7 +20,7 @@ local levels = vim.log.levels
 ---@param oneOf string[]
 ---@return boolean
 local function matchesOneOf(path, oneOf)
-        return iter (oneOf):any (function(_) return path:find (_, nil, true) ~= nil end)
+        return iter (oneOf):any (function(_) return path:find (_, nil, true) ~= nil end) ---@param _ string|number
 end
 
 ---@param msg string
@@ -50,7 +50,7 @@ local function getAltBuffer()
         if listed_bufs == 1 then return end
         table.sort (listed_bufs, function(a, _) return a.lastused > _.lastused end)
         local alt_buf = iter (listed_bufs)
-            :find (function(_)
+            :find (function(_) ---@param _ vim.fn.getbufinfo.ret.item
                     local valid       = api.nvim_buf_is_valid (_.bufnr)
                     local non_special = bo[_.bufnr].buftype == "" and _.name ~= ""
                     local not_current = api.nvim_get_current_buf () ~= _.bufnr
@@ -63,11 +63,11 @@ end
 ---@return string?
 local function getAltOldfile()
         iter (v.oldfiles)
-            :map (function(_)
+            :map (function(_) ---@param _ string
                     local exists    = uv.fs_stat (_) ~= nil
                     local ignored   = matchesOneOf (_, { "/COMMIT_EDITMSG", fn.stdpath "data" })
                     local same_file = _ == api.nvim_buf_get_name (0)
-                    if exists and not ignored and not same_file then return _ end
+                    return (exists and not ignored and not same_file) and _
             end)
 end
 
@@ -80,14 +80,14 @@ local function getMostChangedFile()
         local git_ls_response = vim.system { "git", "ls-files", "--others", "--exclude-standard" }:wait ()
         local new_files       = git_ls_response ~= "" and vim.split (git_ls_response.stdout, "\n") or {}
         iter (new_files)
-            :each (function(_)
+            :each (function(_) ---@param _ string
                     vim.system { "git", "add", "--intent-to-add", "--", _ }:wait ()
             end)
         local git_response  = vim.system { "git", "-C", git_root_path, "diff", "--numstat" }:wait ()
         local changed_files = vim.split (git_response.stdout, "\n", { trimempty = true })
         if #changed_files == 0 then return nil, "No files with changes found." end
         local most_changed_file = iter (changed_files)
-            :fold ({}, function(_, __)
+            :fold ({}, function(_, __) ---@param __ string
                     local lines_added, lines_deleted, rel_path = __:match "(%d+)%s+(%d+)%s+(.+)"
                     local is_binary                            = not (lines_added and lines_deleted and rel_path)
                     if is_binary then return _ end

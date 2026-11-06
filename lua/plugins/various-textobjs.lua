@@ -64,7 +64,7 @@ return {
                                 local before          = api.nvim_win_get_cursor (0)
                                 cmd (end_border_ln.." delete")
                                 cmd (start_border_ln.." delete")
-                                vim.defer_fn (function() api.nvim_win_set_cursor (0, before) end, 1)
+                                vim.defer_fn (T (api.nvim_win_set_cursor) (0, before), 1)
                         end,
                         desc = "Delete surrounding indent",
                 },
@@ -95,12 +95,9 @@ return {
                         "<LocalLeader>x",
                         function()
                                 to "url" ""
-                                if not fn.mode ():find "v" then
-                                        return cmd.normal "gx"
-                                end
+                                if not fn.mode ():find "v" then return cmd.normal "gx" end
                                 cmd.normal { '"zy', bang = true }
-                                local url = fn.getreg "z"
-                                ui.open (url)
+                                ui.open (fn.getreg "z")
                         end,
                         desc = "Smart URL Opener",
                 },
