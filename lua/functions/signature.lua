@@ -1,9 +1,8 @@
+local X = require "utils.luq".matching.pattern
+
 local cmd  = vim.cmd
 local lsp  = vim.lsp
 local iter = vim.iter
-
-local q  = require "utils.luq".Matching.Patterns
-local id = require "utils.luq".Functions.id
 
 local function getActiveParamIndex(_signature)
         local line          = vim.api.nvim_get_current_line ()
@@ -18,17 +17,15 @@ local function getActiveParamIndex(_signature)
                 case (char) {
                         [{ "(", "[", "{" }] = function() depth = depth + 1 end,
                         [{ ")", "]", "}" }] = function() depth = depth - 1 end,
-                        [","]               = function() if depth == 0 then count = count + 1 end end,
-                }
+                        [","]               = function() if depth == 0 then count = count + 1 end end }
         end
         return count
 end
 
 local function getParamLabel(param, sig)
         return case (param.label) {
-                [q.strq] = id,
-                [q.tblq] = function(_) return sig.label:sub (_[1] + 1, _[2]) end,
-        } or ""
+                [X.strq] = id,
+                [X.tblq] = function(_) return sig.label:sub (_[1] + 1, _[2]) end } or ""
 end
 
 local function signatureToChunks(sig)

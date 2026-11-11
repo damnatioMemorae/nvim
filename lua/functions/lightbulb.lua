@@ -1,4 +1,4 @@
-local T = require "utils.luq".Applicators.thunk
+local T = require "utils.luq".applicator.thunk
 
 local fn   = vim.fn
 local uv   = vim.uv

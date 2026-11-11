@@ -1,4 +1,4 @@
-local T = require "utils.luq".Applicators.thunk
+local T = require "utils.luq".applicator.thunk
 
 local kinds = Icon.Kinds
 local misc  = Icon.Misc
@@ -12,7 +12,6 @@ local pick = function(_)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 return {
         "folke/snacks.nvim",
         opts = {

@@ -1,11 +1,11 @@
+local T = flipq (require "utils.luq".applicator.thunk)
+
 ---@diagnostic disable: missing-parameter
 local bo     = vim.bo
 local fn     = vim.fn
 local ts     = vim.treesitter
 local api    = vim.api
 local levels = vim.log.levels
-
-local T = flipq (require "utils.luq".Applicators.thunk)
 
 ---@param msg string
 local function warn(msg) vim.notify (msg, levels.WARN) end
@@ -63,8 +63,7 @@ function FiletypeFuncs.python(node)
         local node_type   = case (node.type ()) {
                 string                         = T (node),
                 escape_sequence                = T (node.parent ():parent ()),
-                [node.type ():find "^string_"] = T (node:parent ()),
-        }
+                [node.type ():find "^string_"] = T (node:parent ()) }
         updateNode (node_type, "{}", transformer, nil, 2)
 end
 
@@ -73,8 +72,7 @@ function FiletypeFuncs.javascript(node)
         local transformer = function(nodeText) return "`"..nodeText:sub (2, -2).."`" end
         local node_type   = case (node.type ()) {
                 [{ "string", "template_string" }]          = T (node),
-                [{ "string_fragment", "escape_sequence" }] = T (node:parent ()),
-        }
+                [{ "string_fragment", "escape_sequence" }] = T (node:parent ()) }
         updateNode (node_type, "${}", transformer, nil, 2)
 end
 

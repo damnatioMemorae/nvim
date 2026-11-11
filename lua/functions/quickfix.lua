@@ -1,3 +1,6 @@
+local X = require "utils.luq".matching.pattern
+local T = require "utils.luq".applicator.thunk
+
 local g         = vim.g
 local o         = vim.o
 local bo        = vim.bo
@@ -6,9 +9,6 @@ local api       = vim.api
 local cmd       = vim.cmd
 local iter      = vim.iter
 g.quickfix_mode = "c"
-
-local q = require "utils.luq".Matching.Patterns
-local T = require "utils.luq".Applicators.thunk
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -45,7 +45,7 @@ local function shortPath(path)
         local as_raw    = { "nvim$" }
         local fmod      = curry (fn.fnamemodify, 2) (path)
         local name      = case (fmod ":.") {
-                [q.self] = T (fmod) ":~",
+                [X.self] = T (fmod) ":~",
                 _        = T () }
         local is_raw    = function(str) ---@param str string
                 for _, pattern in ipairs (as_raw) do
@@ -120,8 +120,8 @@ local toggle = function(key, h, w)
         local function perc(_) return function(__) return math.floor (o[_] * __ * 0.01) end end
         local prefix   = "silent! "..g.quickfix_mode
         local split    = case (key) {
-                [q.lower] = { "", "resize "..perc "lines" (h or 50) },
-                [q.upper] = { "wincmd L", "vertical resize "..perc "columns" (w or 50) } }
+                [X.lower] = { "", "resize "..perc "lines" (h or 50) },
+                [X.upper] = { "wincmd L", "vertical resize "..perc "columns" (w or 50) } }
         local list_win = case (g.quickfix_mode) {
                 c = function() return fn.getqflist { winid = true }.winid ~= 0 end,
                 l = function() return fn.getloclist (0, { winid = true }).winid ~= 0 end }

@@ -1,12 +1,12 @@
+local X = require "utils.luq".matching.pattern
+local T = require "utils.luq".applicator.thunk
+local M = require "utils.luq".applicator.memo
+
 local com  = require "functions.comment"
 local mag  = require "functions.magnet"
 local eval = require "functions.inspect-and-eval"
 local nano = require "functions.nano-plugins"
 local term = require "functions.terminal"
-
-local q = require "utils.luq".Matching.Patterns
-local M = require "utils.luq".Applicators.memo
-local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -136,12 +136,11 @@ kmq -- REGISTERS
     end, expr = true }
 
 do
-        kmq -- YANK
-        { "<C-y>", "<cmd>%y<CR>", desc = "Yank all", silent = true }
-            { "y", function() -- STICKY
-                    b.preYankCursor = api.nvim_win_get_cursor (0)
-                    return "y"
-            end, mode = nx, expr = true }
+        kmq               -- YANK
+        { "y", function() -- STICKY
+                b.preYankCursor = api.nvim_win_get_cursor (0)
+                return "y"
+        end, mode = nx, expr = true }
             { "Y", function() -- STICKY
                     b.preYankCursor = api.nvim_win_get_cursor (0)
                     return "y$"
@@ -238,35 +237,50 @@ kmq -- CMDLINE
     { "<up>", "<C-p>", desc = "Cmdline completion scroll up", mode = c }
     { "<down>", "<C-n>", desc = "Cmdline completion scroll down", mode = c }
 
-submode "n" "<M-x>" "ex-commands" { -- Ex-Commands
-        { "<M-w>", ":%s///g<left><left><left>" },
-        { "<M-w>", ":s///g<left><left><left>",           desc = "Substitute", mode = x },
-        { "<M-x>", "<cmd>@:<CR>" },
-        { "<M-r>", ":luafile "..fn.stdpath "config".."/" },
-        { "<M-f>", ":find " },
+submode (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
+        { "<M-x>", "<cmd>@:<CR>",                                       desc = "Repeat last command" },
+        { "<M-y>", "<cmd>%y<CR><Esc>",                                  desc = "Yank entire buffer",          silent = true, oneshot = true },
+        { "<M-f>", ":find ",                                            desc = "Find file" },
+        { "<M-w>", ":s///g<left><left><left>",                          desc = "Find & replace",              mode = x },
+        { "<M-g>", T (nano.far "g") (),                                 desc = "Global command",              mode = x },
+        { "<M-g>", T (nano.far "g") (T (fn.input) "glob-pattern: "),    desc = "Global command" },
+        { "<M-G>", T (nano.far "g") (T (fn.expand) "<cword>"),          desc = "Global command" },
+        { "<M-w>", T (nano.far "%s") (T (fn.input) "search-pattern: "), desc = "Find & replace" },
+        { "<M-W>", T (nano.far "%s") (T (fn.expand) "<cword>"),         desc = "Replace <cword> under cursor" },
+        { "<M-r>", function()
+                local input   = fn.input "source-lua: "
+                local luafile = vim.endswith (input, ".lua") and input or input..".lua"
+                local command = "luafile "..fn.stdpath "config".."/"
+                return input ~= "" and cmd (command..luafile)
+        end, desc = "Source config file" },
         { "<M-c>", function()
                 cmd "w"
                 if vim.o.makeprg == "" or vim.o.makeprg == "make" then
-                        local makeprg = fn.input "Compile command: "
+                        local makeprg = fn.input "compile-command: "
                         api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
-                        cmd "silent! make!"
+                        cmd "silent! "
                 end
                 cmd "silent! make!"
                 auq "BufWritePost" { command = "silent! make!" }
-        end },
+        end, desc = "Use last compilation command" },
         { "<M-C>", function()
-                local makeprg = fn.input "Compile command: "
+                local makeprg = fn.input "compile-command: "
                 api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
                 if makeprg then cmd "silent! make!" end
                 auq "BufWritePost" { command = "silent! make!" }
-        end } }
+        end, desc = "Enter compilation command" },
+        { "<M-d>", function()
+                local input = fn.input "delete-line: "
+                return input ~= "" and cmd (":g/"..input.."/d")
+        end, desc = "Delete matching lines" } }
 
 do -- CMD SPLIT
         local split = function(mode)
                 return function()
                         local command   = M (fn.getcmdline) ()
                         local shell_cmd = command:match "^!%s*(.*)"
-                        return "<C-\\>e"..fn.string (guard {
+                        return "<C-\\>e"
+                            ..fn.string (guard {
                                     { shell_cmd,                                          M (string.format) ("%s terminal %s", mode, shell_cmd) },
                                     { not command:match ("^%s*"..vim.pesc (mode).."%s+"), M (string.format) ("%s terminal %s", mode, shell_cmd) } })
                             .."<CR><CR>"
@@ -337,15 +351,15 @@ kmq -- WINDOW
     { "<M-W>", "<cmd>only<CR>", desc = "Close other windows" }
     { "<M-n>", "<cmd>vertical split #<CR>", desc = "Split altfile" }
     { "<C-n>", "<cmd>messages<CR>", desc = "Open messages window/pager" }
-submode "n" "<leader>w" "window" { -- WINDOW
-        { "h",       "<C-w>h",  nowait = true },
-        { "j",       "<C-w>j",  nowait = true },
-        { "k",       "<C-w>k",  nowait = true },
-        { "l",       "<C-w>l",  nowait = true },
-        { "<up>",    "<C-w>3-", nowait = true },
-        { "<down>",  "<C-w>3+", nowait = true },
-        { "<left>",  "<C-w>3<", nowait = true },
-        { "<right>", "<C-w>3>", nowait = true } }
+submode "n" "<C-e>" "window" { -- WINDOW
+        { "<C-h>",     "<C-\\><C-n><C-w>h",  nowait = true, mode = { "n", "t" } },
+        { "<C-j>",     "<C-\\><C-n><C-w>j",  nowait = true, mode = { "n", "t" } },
+        { "<C-k>",     "<C-\\><C-n><C-w>k",  nowait = true, mode = { "n", "t" } },
+        { "<C-l>",     "<C-\\><C-n><C-w>l",  nowait = true, mode = { "n", "t" } },
+        { "<C-up>",    "<C-\\><C-n><C-w>3-", nowait = true, mode = { "n", "t" } },
+        { "<C-down>",  "<C-\\><C-n><C-w>3+", nowait = true, mode = { "n", "t" } },
+        { "<C-left>",  "<C-\\><C-n><C-w>3<", nowait = true, mode = { "n", "t" } },
+        { "<C-right>", "<C-\\><C-n><C-w>3>", nowait = true, mode = { "n", "t" } } }
 
 kmq -- BUFFER
 { "&", "<C-^>", desc = "Toggle buffer", unique = false }
@@ -359,7 +373,7 @@ kmq -- BUFFER
             local buf_cnt = fn.getbufinfo { buflisted = 1 }
             if #buf_cnt == 1 then return vim.notify ("Only one buffer open", levels.WARN) end
             cmd "bdelete"
-    end, desc = "Close window/buffer" }
+    end, desc = "Close window/buffer", mode = { "n", "t" } }
     { "H", function() -- PREVIOUS BUFFER
             if bo.buftype ~= "" then return end
             cmd.bprevious ()
@@ -380,13 +394,8 @@ do -- MACROS
             { edit, T (nano.editMacro) (reg), desc = "Edit macro" }
 end
 
-kmq -- REFACTORING
-{ "<leader>fd", ":global //d<Left><Left>", desc = "delete matching lines" }
-    { "<LocalLeader>n", lsp.buf.rename, desc = "LSP rename" }
-    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "LSP rename: camel/snake" }
-
 iter { "d", "D" }:each (function(_) -- GOTO DIAGNOSTICS
-        kmq { "<M-".._..">", T (diag.jump) { count = case (_) { [q.lower] = 1, [q.upper] = -1 }, float = false } }
+        kmq { "<M-".._..">", T (diag.jump) { count = case (_) { [X.lower] = 1, [X.upper] = -1 }, float = false } }
 end)
 
 kmq -- MULTICURSOR

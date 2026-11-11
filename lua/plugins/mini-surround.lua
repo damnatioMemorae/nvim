@@ -5,7 +5,7 @@ return {
         opts    = {
                 custom_surroundings    = {
                         m = {
-                                input  = { "-" },
+                                input  = { "--" },
                                 output = { left = "--".."[[", right = "--".."]]" },
                         },
                 },

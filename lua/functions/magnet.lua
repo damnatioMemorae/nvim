@@ -1,8 +1,5 @@
-local q = require "utils.luq".Matching.Patterns
-local I = require "utils.luq".Combinators.I
-local T = require "utils.luq".Applicators.thunk
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local X = require "utils.luq".matching.pattern
+local T = require "utils.luq".applicator.thunk
 
 local v      = vim.v
 local bo     = vim.bo
@@ -36,7 +33,7 @@ local function fmtPathForStatusbar(path)
         local current = fs.basename (api.nvim_buf_get_name (0))
         local name    = case (fs.basename (path)) {
                 [current] = function(_) return fs.basename (fs.dirname (path)).."/".._ end,
-                _         = I,
+                _         = id,
         }
         local max     = 30
         return #name > max and vim.trim (name:sub (1, max)).."…" or name
@@ -112,7 +109,7 @@ end
 local function gotoAltFile()
         if bo.buftype ~= "" then return notify ("Cannot do that in special buffer.", "warn") end
         case (getAltBuffer () or getAltOldfile ()) {
-                [q._nilq] = function(_) cmd.edit (_) end,
+                [X._nilq] = function(_) cmd.edit (_) end,
                 _         = T (notify) ("No alt-buffer or oldfile available.", "warn") }
 end
 

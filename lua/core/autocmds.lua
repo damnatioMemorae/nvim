@@ -1,3 +1,5 @@
+local T = require "utils.luq".applicator.thunk
+
 local g       = vim.g
 local o       = vim.o
 local v       = vim.v
@@ -12,8 +14,6 @@ local opt     = vim.opt
 local opt_l   = vim.opt_local
 local iter    = vim.iter
 local augroup = vim.api.nvim_create_augroup
-
-local T = require "utils.luq".Applicators.thunk
 
 ---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -215,7 +215,6 @@ auq "FileType" {
                 "PlenaryTestPopup",
                 "spectre_panel",
                 "startuptime",
-                "terminal",
         },
         callback = function(ctx) kmq { "<Esc>", "<cmd>q<CR>", buf = ctx.buf, silent = true, nowait = true } end }
 

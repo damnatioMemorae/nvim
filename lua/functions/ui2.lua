@@ -1,3 +1,6 @@
+local ui2      = require "vim._core.ui2"
+local messages = require "vim._core.ui2.messages"
+
 local o    = vim.o
 local api  = vim.api
 local iter = vim.iter
@@ -8,8 +11,6 @@ local win_hl     = "PmenuDoc"
 local hl_str     = "Normal:"..win_hl..",FloatBorder:"..win_hl
 local border     = Border.Default.Normal
 
-local ui2          = require "vim._core.ui2"
-local messages     = require "vim._core.ui2.messages"
 local o_msg_show   = messages.msg_show
 local orig_set_pos = messages.set_pos
 

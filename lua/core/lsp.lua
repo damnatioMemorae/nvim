@@ -1,6 +1,6 @@
+local M    = require "utils.luq".applicator.memo
+local T    = require "utils.luq".applicator.thunk
 local nano = require "functions.nano-plugins"
-local M    = require "utils.luq".Applicators.memo
-local T    = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -345,8 +345,10 @@ kmq
     { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "Scroll other win" }
     { "<leader>d", diag.setloclist, desc = "Diagnostic loclist" }
     { "<leader>D", diag.setqflist, desc = "Diagnostic quickfix" }
-    { "<LocalLeader>f", "gF", desc = ("LSP Goto ").."File" }
     { "<LocalLeader>s", diag.open_float, desc = "Diagnostics open float" }
+    { "<LocalLeader>f", "gF", desc = ("LSP Goto ").."File" }
+    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "LSP rename: camel/snake" }
+    { "<LocalLeader>n", lsp.buf.rename, desc = "LSP rename" }
     { "<LocalLeader>D", lsp.buf.declaration, desc = "LSP Goto Declaration" }
     { "<LocalLeader>d", lsp.buf.definition, desc = "LSP Goto Definition" }
     { "<LocalLeader>r", lsp.buf.references, desc = "LSP Goto Reference" }

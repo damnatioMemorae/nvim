@@ -1,6 +1,7 @@
 local sig   = require "functions.signature".getSignatureChunks
 local icons = require "plugins.real-icons".makeIcon
 
+local g    = vim.g
 local o    = vim.o
 local bo   = vim.bo
 local fn   = vim.fn
@@ -36,16 +37,14 @@ local function diagnostics(props)
                         [2] = function() counts.warn = counts.warn + 1 end,
                         [4] = function() counts.hint = counts.hint + 1 end }
         end)
-        return vim.g.submode == "" and {
-                { "[",               group = "Comment" },
-                { counts.error.." ", group = "DiagnosticSignError" },
-                { counts.warn.." ",  group = "DiagnosticSignWarn" },
-                { counts.hint,       group = "DiagnosticSignHint" },
-                { "] ",              group = "Comment" },
-        } or {
-                { "[",           group = "Comment" },
-                { vim.g.submode, group = "OkMsg" },
-                { "] ",          group = "Comment" } }
+        return {
+                { "[",  group = "Comment" },
+                g.submode == "" and (diag.is_enabled () and {
+                        { counts.error.." ", group = "DiagnosticSignError" },
+                        { counts.warn.." ",  group = "DiagnosticSignWarn" },
+                        { counts.hint,       group = "DiagnosticSignHint" },
+                } or { "-diag", group = "" }) or { g.submode, group = "OkMsg" },
+                { "] ", group = "Comment" } }
 end
 local function ftName(props)
         local filename = { { fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":t:r"), group = "Comment" } }

@@ -1,4 +1,4 @@
-local T = require "utils.luq".Applicators.thunk
+local T = require "utils.luq".applicator.thunk
 
 local fn  = vim.fn
 local hl  = vim.hl
@@ -8,10 +8,7 @@ local cmd = vim.cmd
 local xo  = { "x", "o" }
 
 local function to(_)
-        return function(...)
-                local args = { ... }
-                return require "various-textobjs"[_] (unpack (args))
-        end
+        return function(...) return require "various-textobjs"[_] (...) end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

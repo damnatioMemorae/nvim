@@ -1,7 +1,5 @@
-local T = require "utils.luq".Applicators.thunk
-
 local g      = vim.g
-local env   = vim.env
+local env    = vim.env
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local iter   = vim.iter
@@ -78,7 +76,7 @@ local function notify(msg, level, opts)
         if not opts then opts = {} end
         opts.title = "Mason"
         opts.icon  = Icon.Misc.package
-        vim.schedule (T (vim.notify) (msg, levels[level:upper ()], opts))
+        fnot (msg, levels[level:upper ()], opts)
 end
 
 local function enableLsps()

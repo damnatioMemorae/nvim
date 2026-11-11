@@ -17,7 +17,7 @@ return {
                         cs         = { "clang_format" },
                         css        = { "prettier" },
                         go         = { "gofmt", "goimports" },
-                        -- haskell    = { "floskell" },
+                        haskell    = { "floskell" },
                         -- haskell    = { "fourmolu" },
                         -- haskell    = { "stylish-haskell" },
                         html       = { "prettierd", "prettier" },
@@ -35,6 +35,7 @@ return {
                         _          = { "trim_whitespace", "trim_newlines", "squeeze_blanks" },
                 },
                 formatters          = {
+                        floskell           = { args = "--config ~/.config/floskell/config.json" },
                         clang_format       = { args = { "--style=file" } },
                         shfmt              = { args = { "-ln=bash", "-i=8", "-ci" } },
                         shellcheck         = { args = "'$FILENAME' --format=diff --shell=bash | patch -p1 '$FILENAME'" },
@@ -44,8 +45,9 @@ return {
                                 format = function(_self, _ctx, lines, callback)
                                         local updated = vim.tbl_map (
                                                 function(line)
-                                                        return line:gsub ("/Users/%a+",
-                                                                          "$HOME"):gsub ("([^/\\])~/", "%1$HOME/")
+                                                        return line
+                                                            :gsub ("/Users/%a+", "$HOME")
+                                                            :gsub ("([^/\\])~/", "%1$HOME/")
                                                 end, lines)
                                         callback (nil, updated)
                                 end,

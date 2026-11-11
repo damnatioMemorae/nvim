@@ -1,5 +1,6 @@
-local T = require "utils.luq".Applicators.thunk
-local q = require "utils.luq".Matching.Patterns
+local X    = require "utils.luq".matching.pattern
+local T    = require "utils.luq".applicator.thunk
+local misc = require "utils.misc"
 
 local b      = vim.b
 local v      = vim.v
@@ -84,8 +85,8 @@ end
 local function toggleWordCasing()
         local prev_cursor = api.nvim_win_get_cursor (0)
         local command     = case (fn.expand "<cword>") {
-                [q.upper] = "guiw",
-                [q.lower] = "guiwgewgUl",
+                [X.upper] = "guiw",
+                [X.lower] = "guiwgewgUl",
                 _         = "gUiw" }
         cmd.normal { command, bang = true }
         api.nvim_win_set_cursor (0, prev_cursor)
@@ -138,6 +139,26 @@ local function smartDuplicate()
                 end) }
         api.nvim_buf_set_lines (0, row, row, false, { com })
         api.nvim_win_set_cursor (0, { row + 1, target_col })
+end
+
+---- FIND & REPLACE ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function far(command)
+        return function(fst)
+                local pat = fn.mode () == "v" and vim.trim (table.concat (misc.visLines (), "")) or fst ()
+                if pat ~= "" then
+                        local prompt = case (command) {
+                                ["%s"] = "replace ["..pat.."] with",
+                                g      = "["..pat.."] command" }
+                        local snd    = fn.input (prompt..": ")
+                        if snd then
+                                return pat ~= ""
+                                    and snd ~= ""
+                                    and (command == "%s" and snd ~= pat or command == "g")
+                                    and cmd (command.."/"..pat.."/"..snd)
+                        end
+                end
+        end
 end
 
 ---- f & F ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -194,9 +215,9 @@ local function send(mode, content)
         table.insert (args, content or "") ---@diagnostic disable-line: param-type-mismatch
         vim.system (args, {}, function(out) ---@diagnostic disable-line: param-type-mismatch
                 local ok = out.code == 0
-                vim.schedule (T (vim.notify) (
+                fnot (
                         (ok and "Sent %s %s" or "Couldn't send %s %s"):format (mode, content),
-                        (ok and levels.INFO or levels.ERROR)))
+                        (ok and levels.INFO or levels.ERROR))
         end)
 end
 
@@ -228,6 +249,7 @@ return {
         camelSnakeToggle     = camelSnakeToggle,
         editMacro            = editMacro,
         fF                   = fF,
+        far                  = far,
         formatWithFallback   = formatWithFallback,
         playRecording        = playRecording,
         scrollLspOrOtherWin  = scrollLspOrOtherWin,

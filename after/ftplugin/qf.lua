@@ -1,3 +1,5 @@
+local T = require "utils.luq".applicator.thunk
+
 local o     = vim.o
 local g     = vim.g
 local fn    = vim.fn
@@ -5,8 +7,6 @@ local api   = vim.api
 local cmd   = vim.cmd
 local iter  = vim.iter
 local opt_l = vim.opt_local
-
-local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -34,12 +34,13 @@ local jump = function(dir)
         cmd "wincmd p"
 end
 
+bkmq { "<CR>", "<CR>" }
+bkmq { "qq", T (jump) "first", desc = "List 1st", ft = "qf" }
+bkmq { "Q", T (jump) "last", desc = "List last", ft = "qf" }
+bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "List clear" }
 bkmq { "dd", function()
         local items = fn.getqflist ()
         local idx   = fn.line "."
         table.remove (items, idx)
         fn.setqflist (items, "r")
 end }
-bkmq { "qq", T (jump) "first", desc = "List 1st", ft = "qf" }
-bkmq { "Q", T (jump) "last", desc = "List last", ft = "qf" }
-bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "List clear" }

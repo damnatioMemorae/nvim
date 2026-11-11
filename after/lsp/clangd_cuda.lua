@@ -1,9 +1,9 @@
+local T = require "utils.luq".applicator.thunk
+
 local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
-
-local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -60,6 +60,7 @@ local function symbolInfo()
                                end, bufnr)
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         cmd          = { "clangd", "--background-index", "--background-index-priority=normal", "--query-driver=/opt/cuda/bin/nvcc" },
         filetypes    = { "cuda" },

@@ -1,12 +1,13 @@
-local opt_l = vim.opt_local
+local T = require "utils.luq".applicator.thunk
 
-local T = require "utils.luq".Applicators.thunk
+local opt_l = vim.opt_local
 
 local function md(_)
         return function(__)
                 return require "functions.md-tools"[_] (__)
         end
 end
+
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 opt_l.shiftwidth     = 8
@@ -41,10 +42,10 @@ bkmq { "<CR>", T (md "autoBullet") "<CR>", mode = "i", desc = "Auto-bullet <CR>"
 -- bkmq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
 -- bkmq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }
 
-local nxi = { "n", "x", "i" }
-bkmq { "<M-t>", T (md "cycle") "list", desc = "Cyclelist types", mode = nxi }
-bkmq { "<C-a>", T (md "cycle") "task", desc = "Cycle  task states", mode = nxi }
-bkmq { "<M-u>", T (md "wrap") "link", desc = "Link", mode = nxi }
-bkmq { "<M-s>", T (md "wrap") "**", desc = "Bold", mode = nxi }
-bkmq { "<M-i>", T (md "wrap") "_", desc = "Italic", mode = nxi }
-bkmq { "<M-e>", T (md "wrap") "`", desc = "Inline code", mode = nxi }
+-- local nxi = { "n", "x", "i" }
+-- bkmq { "<M-t>", T (md "cycle") "list", desc = "Cyclelist types", mode = nxi }
+-- bkmq { "<C-a>", T (md "cycle") "task", desc = "Cycle  task states", mode = nxi }
+-- bkmq { "<M-u>", T (md "wrap") "link", desc = "Link", mode = nxi }
+-- bkmq { "<M-s>", T (md "wrap") "**", desc = "Bold", mode = nxi }
+-- bkmq { "<M-i>", T (md "wrap") "_", desc = "Italic", mode = nxi }
+-- bkmq { "<M-e>", T (md "wrap") "`", desc = "Inline code", mode = nxi }

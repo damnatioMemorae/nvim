@@ -72,6 +72,7 @@ optq -- G
     { "codeLens", true }
     { "inlayHints", true }
     { "indentLines", true }
+    { "diag", true }
 
 optq -- O
 "o"

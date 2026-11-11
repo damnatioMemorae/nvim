@@ -27,8 +27,7 @@ local function toggleCodeLens()
         if g.codeLens then
                 _.toggle_globally ()
                 _.refresh ()
-                notify (msg, "Enabled")
-                return
+                return notify (msg, "Enabled")
         end
         _.toggle_globally ()
         _.refresh ()
@@ -42,8 +41,7 @@ local function toggleInlayHints()
         if g.inlayHints then
                 endhints.enable ()
                 lsp.inlay_hint.enable (g.inlayHints)
-                notify (msg, "Enabled")
-                return
+                return notify (msg, "Enabled")
         end
         endhints.disable ()
         lsp.inlay_hint.enable (g.inlayHints)
@@ -56,33 +54,31 @@ local function toggleIndentLines()
         if not loaded then return end
         if g.indentLines then
                 ibl.update { enabled = g.indentLines }
-                notify (msg, "Enabled")
-                return
+                return notify (msg, "Enabled")
         end
         ibl.update { enabled = g.indentLines }
         notify (msg, "Disabled")
 end
 local function toggleDiagnostics()
         local loaded, diagnostics = pcall (require, "tiny-inline-diagnostic")
-        g.conceal = not g.conceal
-        local msg = diag.ERROR.." ".."Diagnostics - "
+        g.diag = not g.diag
+        -- local msg = diag.ERROR.." ".."Diagnostics - "
         if not loaded then return end
-        if g.conceal then
+        if g.diag then
                 diagnostics.enable ()
-                diagnostic.enable (g.conceal)
-                notify (msg, "Enabled")
+                diagnostic.enable (g.diag)
+                -- notify (msg, "Enabled")
                 return
         end
         diagnostics.disable ()
-        diagnostic.enable (g.conceal)
-        notify (msg, "Disabled")
+        diagnostic.enable (g.diag)
+        -- notify (msg, "Disabled")
 end
 local function toggleAutoHover()
         g.autoHover = not g.autoHover
         local msg = kinds.Parameter.." ".."Auto Hover - "
         if g.autoHover then
-                notify (msg, "Enabled")
-                return
+                return notify (msg, "Enabled")
         end
         notify (msg, "Disabled")
 end

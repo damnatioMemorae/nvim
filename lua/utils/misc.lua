@@ -73,9 +73,28 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
                 end }
 end
 
+---- VISUAL --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+local function visReg()
+        local reg   = fn.getregionpos (fn.getpos "v", fn.getpos ".")
+        local start = { reg[1][1][2], reg[1][1][3] }
+        local stop  = { reg[1][2][2], reg[1][2][3] }
+        return { start, stop }
+end
+
+local function visLines()
+        local reg   = fn.getregionpos (fn.getpos "v", fn.getpos ".")
+        local start = { reg[1][1][2], reg[1][1][3] }
+        local stop  = { reg[1][2][2], reg[1][2][3] }
+        local lines = api.nvim_buf_get_text (0, start[1] - 1, start[2] - 1, stop[1] - 1, stop[2] + 1, {})
+        return lines
+end
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         addBackdrop = addBackdrop,
         parseHex    = parseHex,
         getHl       = getHl,
+        visReg      = visReg,
+        visLines    = visLines,
 }

@@ -1,4 +1,4 @@
-local T = require "utils.luq".Applicators.thunk
+local T = require "utils.luq".applicator.thunk
 
 local function dial(increment, g)
         local mode      = vim.fn.mode (true)

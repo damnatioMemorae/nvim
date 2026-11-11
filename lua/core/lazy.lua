@@ -28,7 +28,8 @@ require "lazy".setup {
         spec             = { import = "plugins" },
         defaults         = { lazy = true },
         dev              = { patterns = { "nvim" }, path = g.localRepos, fallback = true },
-        install          = { colorscheme = { "catppuccin-mocha" } },
+        -- install          = { colorscheme = { "catppuccin-mocha" } },
+        install          = { colorscheme = { "darkpuccin" } },
         git              = { log = { "--since=4 days ago" } },
         ui               = {
                 title       = " lazy.nvim ",

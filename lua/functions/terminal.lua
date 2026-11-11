@@ -1,3 +1,6 @@
+local X = require "utils.luq".matching.pattern
+local T = require "utils.luq".applicator.thunk
+
 local b    = vim.b
 local o    = vim.o
 local bo   = vim.bo
@@ -6,9 +9,6 @@ local ui   = vim.ui
 local api  = vim.api
 local cmd  = vim.cmd
 local iter = vim.iter
-
-local q = require "utils.luq".Matching.Patterns
-local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -38,7 +38,7 @@ local function openTerminal(kind)
                 if #terms > 0 then buf = terms[1] end
         end
         buf          = case (buf) {
-                [q.nilq] = api.nvim_create_buf (false, true),
+                [X.nilq] = api.nvim_create_buf (false, true),
                 _        = id }
         local config = case (kind) {
                 hor  = {
@@ -73,7 +73,7 @@ local function goTo(n)
         local terms = terminals ()
         local cur   = api.nvim_get_current_buf ()
         case (iter (terms):enumerate ():find (function(_, buf) return buf == cur end)) {
-                [q.nilq] = id,
+                [X.nilq] = id,
                 _        = function(i)
                         local next = (i + n - 1) % #terms + 1
                         api.nvim_win_set_buf (0, terms[next])
@@ -133,21 +133,22 @@ end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-auq "TermClose" {
-        desc     = "explicity close terminal",
-        nested   = true,
-        callback = function(ctx)
+local group = api.nvim_create_augroup ("my:terminal", { clear = true })
+auq { "TermOpen", "TermEnter", "BufWinEnter", "WinEnter" } {
+        desc    = "User: prevent terminal mode",
+        group   = group,
+        pattern = "term://*",
+        command = "startinsert" }
+auq { "TermLeave", "TermClose" } {
+        desc     = "User: explicity close terminal",
+        group    = group,
+        callback = function()
                 cmd "stopinsert"
                 bkmq { "q", function()
                         goTo (1)
                         api.nvim_buf_delete (api.nvim_get_current_buf (), {})
                 end }
-                auq "TermEnter" {
-                        desc    = "prevent terminal mode",
-                        command = "startinsert",
-                        buffer  = ctx.buf }
-        end,
-}
+        end }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {

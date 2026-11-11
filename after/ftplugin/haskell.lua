@@ -1,3 +1,6 @@
+local T   = require "utils.luq".applicator.thunk
+local reg = require "utils.misc".visLines
+
 local g      = vim.g
 local o      = vim.o
 local bo     = vim.bo
@@ -8,8 +11,6 @@ local net    = vim.net
 local json   = vim.json
 local levels = vim.log.levels
 lsp.enable "hls"
-
-local T = require "utils.luq".Applicators.thunk
 
 ---- ABBR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -175,10 +176,7 @@ end
 ---- CONTROL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function visual()
-        local reg   = fn.getregionpos (fn.getpos "v", fn.getpos ".")
-        local start = { reg[1][1][2], reg[1][1][3] }
-        local stop  = { reg[1][2][2], reg[1][2][3] }
-        local lines = api.nvim_buf_get_text (0, start[1] - 1, start[2] - 1, stop[1] - 1, stop[2] + 1, {})
+        local lines = reg ()
         local query = table.concat (lines, "\n"):gsub ("^%s+", ""):gsub ("%s+$", "")
         if query == "" then return end
         return vim.schedule (T (search) (query))

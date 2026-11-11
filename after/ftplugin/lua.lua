@@ -1,10 +1,10 @@
+local T = require "utils.luq".applicator.thunk
+
 local fn         = vim.fn
 local uv         = vim.uv
 local api        = vim.api
 local treesitter = vim.treesitter
 local augroup    = api.nvim_create_augroup
-
-local T = require "utils.luq".Applicators.thunk
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

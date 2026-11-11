@@ -92,8 +92,7 @@ local function memo(f)
         if type (f) ~= "function" then return function() return f end end
         return function(...)
                 local res
-                local args = { ... }
-                if res == nil then res = { f (unpack (args)) } end
+                if res == nil then res = { f (...) } end
                 return unpack (res)
         end
 end
@@ -312,7 +311,7 @@ end
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-M.Functions    = {
+M.func        = {
         dual  = dual,
         id    = id,
         const = const,
@@ -321,7 +320,7 @@ M.Functions    = {
         same  = same,
         fix   = fix,
 }
-M.List         = {
+M.list        = {
         fst     = fst,
         snd     = snd,
         lst     = lst,
@@ -334,16 +333,16 @@ M.List         = {
         zip     = zip,
         zipWith = zipWith,
 }
-M.Currying     = {
+M.currying    = {
         curry   = curry,
         uncurry = uncurry,
 }
-M.Conditionals = {
+M.conditional = {
         when   = when,
         unless = unless,
         guard  = guard,
 }
-M.Combinators  = {
+M.combinator  = {
         I = function(x) return x end,
         C = function(f) return function(x) return function(y) return f (y) (x) end end end,
         B = function(f) return function(g) return function(x) return f (g (x)) end end end,
@@ -361,13 +360,13 @@ M.Combinators  = {
                 end)
         end,
 }
-M.Applicators  = {
+M.applicator  = {
         memo  = memo,
         thunk = thunk,
 }
-M.Matching     = {
-        case     = case,
-        Patterns = {
+M.matching    = {
+        case    = case,
+        pattern = {
                 allof = function() end,
                 same  = function() end,
                 self  = function(_) return _ end,

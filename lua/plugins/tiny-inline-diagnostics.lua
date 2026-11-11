@@ -4,6 +4,7 @@ hlq "TinyInlineDiagnosticVirtualText"
     { "Info", "DiagnosticVirtualTextInfo" }
     { "Hint", "DiagnosticVirtualTextHint" }
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "rachartier/tiny-inline-diagnostic.nvim",
         event    = "LspAttach",
