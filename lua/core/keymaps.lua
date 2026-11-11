@@ -352,14 +352,14 @@ kmq -- WINDOW
     { "<M-n>", "<cmd>vertical split #<CR>", desc = "Split altfile" }
     { "<C-n>", "<cmd>messages<CR>", desc = "Open messages window/pager" }
 submode "n" "<C-e>" "window" { -- WINDOW
-        { "<C-h>",     "<C-\\><C-n><C-w>h",  nowait = true, mode = { "n", "t" } },
-        { "<C-j>",     "<C-\\><C-n><C-w>j",  nowait = true, mode = { "n", "t" } },
-        { "<C-k>",     "<C-\\><C-n><C-w>k",  nowait = true, mode = { "n", "t" } },
-        { "<C-l>",     "<C-\\><C-n><C-w>l",  nowait = true, mode = { "n", "t" } },
-        { "<C-up>",    "<C-\\><C-n><C-w>3-", nowait = true, mode = { "n", "t" } },
-        { "<C-down>",  "<C-\\><C-n><C-w>3+", nowait = true, mode = { "n", "t" } },
-        { "<C-left>",  "<C-\\><C-n><C-w>3<", nowait = true, mode = { "n", "t" } },
-        { "<C-right>", "<C-\\><C-n><C-w>3>", nowait = true, mode = { "n", "t" } } }
+        { "<C-h>",     "<C-\\><C-n><C-w>h",  mode = { "n", "t" } },
+        { "<C-j>",     "<C-\\><C-n><C-w>j",  mode = { "n", "t" } },
+        { "<C-k>",     "<C-\\><C-n><C-w>k",  mode = { "n", "t" } },
+        { "<C-l>",     "<C-\\><C-n><C-w>l",  mode = { "n", "t" } },
+        { "<C-up>",    "<C-\\><C-n><C-w>3-", mode = { "n", "t" } },
+        { "<C-down>",  "<C-\\><C-n><C-w>3+", mode = { "n", "t" } },
+        { "<C-left>",  "<C-\\><C-n><C-w>3<", mode = { "n", "t" } },
+        { "<C-right>", "<C-\\><C-n><C-w>3>", mode = { "n", "t" } } }
 
 kmq -- BUFFER
 { "&", "<C-^>", desc = "Toggle buffer", unique = false }
