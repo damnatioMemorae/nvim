@@ -52,11 +52,11 @@ bkmq { "g/", function()
                 testString   = "",
         }
         require "rip-substitute.open-at-regex101".open (data)
-end, mode = "n", desc = "Open in regex101" }
+end, desc = "User: Open in regex101" }
 bkmq { "<M-s>", function()
         lsp.buf.code_action { context = { only = { "source.fixAll.ruff" } }, apply = true } ---@diagnostic disable-line: assign-type-mismatch,missing-fields
         vim.defer_fn (lsp.buf.format, 50)
-end, mode = "n", desc = "Fixall & Format" }
+end, desc = "User: Fixall & Format" }
 bkmq { "<leader>ci", function()
         lsp.buf.code_action { filter = function(a) return a.title:find "import" ~= nil end, apply = true }
-end, mode = "n", desc = "Import word under cursor" }
+end, desc = "User: Import word under cursor" }

@@ -38,8 +38,8 @@ local function plusPlusMinusMinus(sign)
         api.nvim_win_set_cursor (0, { row, col + diff })
 end
 
-bkmq { "+", T (plusPlusMinusMinus) "+", mode = "i", desc = "i++  i = i + 1" }
-bkmq { "-", T (plusPlusMinusMinus) "-", mode = "i", desc = "i--  i = i - 1" }
+bkmq { "+", T (plusPlusMinusMinus) "+", desc = "User: i++  i = i + 1", mode = "i" }
+bkmq { "-", T (plusPlusMinusMinus) "-", desc = "User: i--  i = i - 1", mode = "i" }
 
 ---- AUTO-COMMA FOR TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -64,4 +64,4 @@ bkmq { "<leader>ym", function()
         local reg      = ("require(%q)"):format (module)
         fn.setreg ("+", reg)
         vim.notify (reg, nil, { title = "Copied", ft = "lua" })
-end, mode = "n", desc = "Module (require)" }
+end, desc = "User: Module (require)" }

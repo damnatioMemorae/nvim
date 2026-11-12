@@ -338,22 +338,22 @@ auq "LspAttach" {
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 kmq
-{ "<leader>ok", Toggle.autoHover, desc = "Auto Hover Toggle" }
-    { "J", lsp.buf.signature_help, desc = "Signature Help" }
-    { "K", lsp.buf.hover, desc = "Hover Documentation", unique = false }
-    { "<M-j>", T (nano.scrollLspOrOtherWin) (5), desc = "Scroll other win" }
-    { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "Scroll other win" }
-    { "<leader>d", diag.setloclist, desc = "Diagnostic loclist" }
-    { "<leader>D", diag.setqflist, desc = "Diagnostic quickfix" }
-    { "<LocalLeader>s", diag.open_float, desc = "Diagnostics open float" }
-    { "<LocalLeader>f", "gF", desc = ("LSP Goto ").."File" }
-    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "LSP rename: camel/snake" }
-    { "<LocalLeader>n", lsp.buf.rename, desc = "LSP rename" }
-    { "<LocalLeader>D", lsp.buf.declaration, desc = "LSP Goto Declaration" }
-    { "<LocalLeader>d", lsp.buf.definition, desc = "LSP Goto Definition" }
-    { "<LocalLeader>r", lsp.buf.references, desc = "LSP Goto Reference" }
-    { "<LocalLeader>i", lsp.buf.implementation, desc = "LSP Goto Implementation" }
-    { "<LocalLeader>t", lsp.buf.type_definition, desc = "LSP Goto TypeDefinition" }
-    { "<LocalLeader>a", lsp.buf.code_action, desc = "LSP Code Action", mode = { "n", "x" } }
-    { "<LocalLeader>o", lsp.buf.document_symbol, desc = "LSP Symbols" }
-    { "<LocalLeader>O", lsp.buf.workspace_symbol, desc = "LSP Symbols" }
+{ "<leader>ok", Toggle.autoHover, desc = "User: Auto Hover Toggle" }
+    { "J", lsp.buf.signature_help, desc = "User: Signature Help" }
+    { "K", lsp.buf.hover, desc = "User: Hover Documentation", unique = false }
+    { "<M-j>", T (nano.scrollLspOrOtherWin) (5), desc = "User: Scroll other win" }
+    { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "User: Scroll other win" }
+    { "<leader>d", diag.setloclist, desc = "User: Diagnostic loclist" }
+    { "<leader>D", diag.setqflist, desc = "User: Diagnostic quickfix" }
+    { "<LocalLeader>s", diag.open_float, desc = "User: Diagnostics open float" }
+    { "<LocalLeader>f", "gF", desc = ("User: LSP Goto ").."File" }
+    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "User: LSP rename: camel/snake" }
+    { "<LocalLeader>n", lsp.buf.rename, desc = "User: LSP rename" }
+    { "<LocalLeader>D", lsp.buf.declaration, desc = "User: LSP Goto Declaration" }
+    { "<LocalLeader>d", lsp.buf.definition, desc = "User: LSP Goto Definition" }
+    { "<LocalLeader>r", lsp.buf.references, desc = "User: LSP Goto Reference" }
+    { "<LocalLeader>i", lsp.buf.implementation, desc = "User: LSP Goto Implementation" }
+    { "<LocalLeader>t", lsp.buf.type_definition, desc = "User: LSP Goto TypeDefinition" }
+    { "<LocalLeader>a", lsp.buf.code_action, desc = "User: LSP Code Action", mode = { "n", "x" } }
+    { "<LocalLeader>o", lsp.buf.document_symbol, desc = "User: LSP Symbols" }
+    { "<LocalLeader>O", lsp.buf.workspace_symbol, desc = "User: LSP Symbols" }

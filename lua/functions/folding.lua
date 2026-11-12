@@ -275,25 +275,25 @@ end
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local nx = { "n", "x" }
-submode "n" "<M-z>" "fold" {
-        { "K",       "zm",  desc = "Fold Reduce",    nowait = true, mode = nx },
-        { "J",       "zr",  desc = "Fold Increase",  nowait = true, mode = nx },
-        { "H",       "zM",  desc = "Fold close all", nowait = true, mode = nx },
-        { "L",       "zR",  desc = "Fold open all",  nowait = true, mode = nx },
-        { "k",       prev,  desc = "Fold prev",      nowait = true },
-        { "j",       "zj^", desc = "Fold next",      nowait = true },
-        { "h",       "zC^", desc = "Fold close",     nowait = true },
-        { "l",       "zO^", desc = "Fold open",      nowait = true },
-        { "<Up>",    prev,  desc = "Fold prev",      nowait = true },
-        { "<Down>",  "zj^", desc = "Fold next",      nowait = true },
-        { "<Left>",  "zc^", desc = "Fold close",     nowait = true },
-        { "<Right>", "zo^", desc = "Fold open",      nowait = true } }
+submode "n" "<C-l>" "fold" {
+        { "k",         prev,  desc = "Fold prev",      nowait = true },
+        { "j",         "zj^", desc = "Fold next",      nowait = true },
+        { "h",         "zC^", desc = "Fold close",     nowait = true },
+        { "l",         "zO^", desc = "Fold open",      nowait = true },
+        { "<C-Up>",    prev,  desc = "Fold prev",      nowait = true },
+        { "<C-Down>",  "zj^", desc = "Fold next",      nowait = true },
+        { "<C-Left>",  "zc^", desc = "Fold close",     nowait = true },
+        { "<C-Right>", "zo^", desc = "Fold open",      nowait = true },
+        { "<C-K>",     "zm",  desc = "Fold Reduce",    nowait = true, mode = nx },
+        { "<C-J>",     "zr",  desc = "Fold Increase",  nowait = true, mode = nx },
+        { "<C-H>",     "zM",  desc = "Fold close all", nowait = true, mode = nx },
+        { "<C-L>",     "zR",  desc = "Fold open all",  nowait = true, mode = nx } }
 
 kmq
-{ "<Up>", wrapper (prev), desc = "Fold prev" }
-    { "<Down>", wrapper "zj^", desc = "Fold next" }
-    { "<Left>", wrapper "zc^", desc = "Fold close" }
-    { "<Right>", wrapper "zo^", desc = "Fold open" }
+{ "<Up>", wrapper (prev), desc = "User: Fold prev" }
+    { "<Down>", wrapper "zj^", desc = "User: Fold next" }
+    { "<Left>", wrapper "zc^", desc = "User: Fold close" }
+    { "<Right>", wrapper "zo^", desc = "User: Fold open" }
 
 iter { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
     :each (function(_) keymapq { "<M-".._..">", T (setFoldLvl) (tonumber (_) - 1) } end)

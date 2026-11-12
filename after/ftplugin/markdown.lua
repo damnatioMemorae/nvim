@@ -33,11 +33,11 @@ abbr "→" "->"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-bkmq { "<leader>cu", md "addTitleToUrl", desc = "Add title to URL" }
+bkmq { "<leader>cu", md "addTitleToUrl", desc = "User: Add title to URL" }
 
-bkmq { "o", T (md "autoBullet") "o", desc = "Auto-bullet o" }
-bkmq { "O", T (md "autoBullet") "O", desc = "Auto-bullet O" }
-bkmq { "<CR>", T (md "autoBullet") "<CR>", mode = "i", desc = "Auto-bullet <CR>" }
+bkmq { "o", T (md "autoBullet") "o", desc = "User: Auto-bullet o" }
+bkmq { "O", T (md "autoBullet") "O", desc = "User: Auto-bullet O" }
+bkmq { "<CR>", T (md "autoBullet") "<CR>", desc = "User: Auto-bullet <CR>", mode = "i" }
 
 -- bkmq { "<C-Down>", "]]", desc = "Next heading", remap = true, silent = true }
 -- bkmq { "<C-Up>", "[[", desc = "Prev heading", remap = true, silent = true }

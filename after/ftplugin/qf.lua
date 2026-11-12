@@ -35,9 +35,9 @@ local jump = function(dir)
 end
 
 bkmq { "<CR>", "<CR>" }
-bkmq { "qq", T (jump) "first", desc = "List 1st", ft = "qf" }
-bkmq { "Q", T (jump) "last", desc = "List last", ft = "qf" }
-bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "List clear" }
+bkmq { "qq", T (jump) "first", desc = "User: List 1st", ft = "qf" }
+bkmq { "Q", T (jump) "last", desc = "User: List last", ft = "qf" }
+bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "User: List clear" }
 bkmq { "dd", function()
         local items = fn.getqflist ()
         local idx   = fn.line "."

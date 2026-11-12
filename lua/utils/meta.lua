@@ -332,9 +332,10 @@ local function submode(_modes)
                                                 end
                                         end
                                         pcall (vim.keymap.del, entry_modes, pref)
-                                        vim.keymap.set (entry_modes, "<Esc>", function()
+                                        pcall (vim.keymap.del, entry_modes, "<Esc>")
+                                        vim.keymap.set ("n", "<Esc>", function()
                                                                 exit (saved)
-                                                        end, { silent = true, desc = "Exit submode: "..name })
+                                                        end, { silent = true, desc = "User: Exit submode: "..name })
                                         updateSubmode (name)
                                 end
                                 vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })

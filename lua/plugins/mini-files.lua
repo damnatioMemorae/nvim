@@ -156,16 +156,16 @@ User { -- KEYMAPS
                 split "<M-v>" "belowright vertical"
                 split "<M-t>" "tab"
                 kmq
-                { lhs.."~", setCwd, buf = buf, desc = "Set cwd" }
-                    { lhs.."x", uiOpen, buf = buf, desc = "OS open" }
-                    { lhs.."y", yankPath, buf = buf, desc = "Yank path" }
-                    { ".", toggleDotfiles, buf = buf, desc = "Toggle hidden files" }
-                    { "dd", '"_dd', buf = buf, desc = "Delete" }
-                    { "<leader>dd", "dd", buf = buf, desc = "Delete" }
-                    { "<Up>", "<Up>", buf = buf, desc = "Move Up" }
-                    { "<Down>", "<Down>", buf = buf, desc = "Move Down" }
-                    { "<Left>", "<Left>", buf = buf, desc = "Move Left" }
-                    { "<Right>", "<Right>", buf = buf, desc = "Move Right" }
+                { lhs.."~", setCwd, desc = "User: Set cwd", buf = buf }
+                    { lhs.."x", uiOpen, desc = "User: OS open", buf = buf }
+                    { lhs.."y", yankPath, desc = "User: Yank path", buf = buf }
+                    { ".", toggleDotfiles, desc = "User: Toggle hidden files", buf = buf }
+                    { "dd", '"_dd', desc = "User: Delete", buf = buf }
+                    { "<leader>dd", "dd", desc = "User: Delete", buf = buf }
+                    { "<Up>", "<Up>", desc = "User: Move Up", buf = buf }
+                    { "<Down>", "<Down>", desc = "User: Move Down", buf = buf }
+                    { "<Left>", "<Left>", desc = "User: Move Left", buf = buf }
+                    { "<Right>", "<Right>", desc = "User: Move Right", buf = buf }
         end }
 
 local function image()

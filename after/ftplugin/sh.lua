@@ -13,4 +13,4 @@ abbr "=~" "~="
 bkmq { "<M-s>", function()
         cmd [[% substitute_/Users/\w\+/_$HOME/_e]]
         lsp.buf.format ()
-end, mode = "n", desc = " Format" }
+end, desc = "User: Format" }

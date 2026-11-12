@@ -133,15 +133,15 @@ local toggle = function(key, h, w)
         end }
 end
 
-iter { "q", "Q" }:each (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 25), desc = "Toggle List" } end)
+iter { "q", "Q" }:each (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 25), desc = "User: Toggle List" } end)
 kmq
-{ "<LocalLeader>q", Toggle.qfMode, desc = "Toggle List quickfix_mode" }
-    { "<M-Y>", pcmd ("silent "..g.quickfix_mode.."older"), desc = "List older" }
-    { "<M-y>", pcmd ("silent "..g.quickfix_mode.."newer"), desc = "List newer" }
-    { "<M-U>", T (item "prev") "last", desc = "List item prev" }
-    { "<M-u>", T (item "next") "first", desc = "List item next" }
-    { "<M-I>", T (item "Nfile") "last", desc = "List file prev" }
-    { "<M-i>", T (item "nfile") "first", desc = "List file next" }
+{ "<LocalLeader>q", Toggle.qfMode, desc = "User: Toggle List quickfix_mode" }
+    { "<M-Y>", pcmd ("silent "..g.quickfix_mode.."older"), desc = "User: List older" }
+    { "<M-y>", pcmd ("silent "..g.quickfix_mode.."newer"), desc = "User: List newer" }
+    { "<M-U>", T (item "prev") "last", desc = "User: List item prev" }
+    { "<M-u>", T (item "next") "first", desc = "User: List item next" }
+    { "<M-I>", T (item "Nfile") "last", desc = "User: List file prev" }
+    { "<M-i>", T (item "nfile") "first", desc = "User: List file next" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 cmd "packadd cfilter"
