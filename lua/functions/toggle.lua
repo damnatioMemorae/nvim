@@ -14,8 +14,7 @@ local function notify(msg, state)
         local args = case (state) {
                 Enabled  = { msg.."Enabled", levels.WARN },
                 Disabled = { msg.."Disabled", levels.ERROR },
-                _        = { msg, levels.WARN },
-        }
+                _        = { msg, levels.WARN } }
         vim.notify (unpack (args))
 end
 
@@ -96,8 +95,7 @@ local function toggleListMode()
                 [{ "loclist", "l" }]  = function()
                         g.quickfix_mode = "c"
                         vim.notify ("list: quickfix", levels.WARN)
-                end,
-        }
+                end }
 end
 local function toggleFoldMode()
         case (g.fold_mode) {
@@ -108,8 +106,7 @@ local function toggleFoldMode()
                 one = function()
                         g.fold_mode = "rec"
                         vim.notify ("fold: recursive", levels.WARN)
-                end,
-        }
+                end }
 end
 local function toggleAll()
         vim.schedule (function()

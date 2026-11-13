@@ -10,4 +10,3 @@ req
     { "lightbulb", "LspAttach" }
     { "sessions", "VimEnter" }
     { "ui2", "UiEnter" }
-    { "image", "UiEnter" }

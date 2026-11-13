@@ -9,6 +9,8 @@ local api  = vim.api
 local diag = vim.diagnostic
 local iter = vim.iter
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local function macro()
         local rec  = fn.reg_recording ()
         local icon = icons "exe" "extension"
@@ -44,7 +46,8 @@ local function diagnostics(props)
                         { counts.warn.." ",  group = "DiagnosticSignWarn" },
                         { counts.hint,       group = "DiagnosticSignHint" },
                 } or { "-diag", group = "" }) or { g.submode, group = "OkMsg" },
-                { "] ", group = "Comment" } }
+                { "] ", group = "Comment" },
+        }
 end
 local function ftName(props)
         local filename = { { fn.fnamemodify (api.nvim_buf_get_name (props.buf), ":t:r"), group = "Comment" } }
