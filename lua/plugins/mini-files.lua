@@ -6,7 +6,6 @@ local ui     = vim.ui
 local api    = vim.api
 local cmd    = vim.cmd
 local levels = vim.log.levels
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local border_width  = 1
@@ -19,6 +18,8 @@ hlq "MiniFiles"
     { "Border", "Normal" }
     { "BorderModified", "Normal" }
     { "CursorLine", "Visual" }
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function open()
         local mf = require "mini.files"
@@ -71,7 +72,7 @@ local function prefix(fsEntry)
         if not fsEntry or not fsEntry.path then return "", "" end
         local is_dir = fsEntry.fs_type == "directory"
         local icon   = require "plugins.real-icons".makeIcon (fsEntry.path) (is_dir and "directory" or "file")
-        return icon[1], icon[2]
+        return icon.text, icon.hl
 end
 local function setMark(id)
         return function(path) return function(desc) require "mini.files".set_bookmark (id, path, { desc = desc }) end end
@@ -168,20 +169,10 @@ User { -- KEYMAPS
                     { "<Right>", "<Right>", desc = "User: Move Right", buf = buf }
         end }
 
-local function image()
-        local id = vim.ui.img.set (
-                vim.fn.readblob "/home/q/Pictures/Screenshots/Screenshot_2026-11-01_02-15-02.png",
-                { row = 5, col = 10, width = 40, height = 20, zindex = 50 })
-        vim.ui.img.set (id, { row = 8, col = 12 })
-        local opts = vim.ui.img.get (id)
-        vim.ui.img.del (id)
-        vim.ui.img.del (math.huge)
-end
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "nvim-mini/mini.files",
-        keys = { { "<leader>e", open }, { "<leader>E", current }, { "<leader>im", image } },
+        keys = { { "<leader>e", open }, { "<leader>E", current } },
         opts = {
                 content  = { filter = nil, highlight = nil, prefix = prefix, sort = nil },
                 mappings = {

@@ -4,7 +4,7 @@ local fn = vim.fn
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-function _G.renderStatusCol()
+function vim.g.renderStatusCol()
         local cnt  = fn.foldclosedend (v.lnum) - v.lnum + 1
         local num  = v.relnum > 0 and v.relnum or v.lnum
         local line = fn.getline (v.lnum)
@@ -21,6 +21,5 @@ function _G.renderStatusCol()
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-o.statuscolumn = "%s%{%v:lua.renderStatusCol()%}"
+o.statuscolumn = "%s%{%v:lua.vim.g.renderStatusCol()%}"
 o.signcolumn   = "yes:1"

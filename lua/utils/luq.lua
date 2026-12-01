@@ -1,5 +1,4 @@
 ---- FUNCTIONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param f function
 ---@param n integer
 local function curry(f, n)
@@ -84,15 +83,18 @@ local function dual(f)
         return wrap (f)
 end
 
----- APPLICATORS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+---- APPLICATOR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@alias Applicand function|any
 ---@param f Applicand
 local function memo(f)
         if type (f) ~= "function" then return function() return f end end
+        local cached = false
+        local res
         return function(...)
-                local res
-                if res == nil then res = { f (...) } end
+                if not cached then
+                        res    = { f (...) }
+                        cached = true
+                end
                 return unpack (res)
         end
 end
@@ -108,7 +110,6 @@ local function thunk(f)
 end
 
 ---- PATTERN MATCHING ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function guard(branches)
         for _, branch in ipairs (branches) do
                 if type (branch) == "table" and branch[1] then
@@ -160,7 +161,6 @@ local function case(val)
 end
 
 ---- CONDITIONALS --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param condition boolean
 ---@return fun(val: any): any
 local function when(condition)
@@ -180,7 +180,6 @@ local function unless(condition)
 end
 
 ---- LIST ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param _ table
 ---@return any
 local function fst(_)
@@ -308,9 +307,8 @@ local function extl(dst)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local M = {}
+local M       = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 M.func        = {
         dual  = dual,
         id    = id,
@@ -365,13 +363,11 @@ M.applicator  = {
         thunk = thunk,
 }
 M.matching    = {
-        case    = case,
-        pattern = {
-                allof = function() end,
-                same  = function() end,
+        case      = case,
+        predicate = {
                 self  = function(_) return _ end,
-                lower = function(_) return _:lower () end, ---@param _ string
-                upper = function(_) return _:upper () end, ---@param _ string
+                lower = function(_) return _:lower () end,
+                upper = function(_) return _:upper () end,
                 _nilq = function(_) return _ ~= nil and _ end,
                 nilq  = function(_) return _ == nil and _ end,
                 tblq  = function(x) return type (x) == "table" and x end,
@@ -381,13 +377,14 @@ M.matching    = {
                 funq  = function(x) return type (x) == "function" and x end,
                 typq  = function(t) return function(x) return type (x) == t and x end end,
                 andq  = function(p) return function(_) return p[1] (_) and p[2] (_) end end,
-                gt    = function(x) return function(_) if type (_) == "number" then return _ > x and _ end end end, ---@param x number
-                bt    = function(x) return function(_) if type (_) == "number" then return #_ > x and #_ end end end, ---@param x number
-                lt    = function(x) return function(_) if type (_) == "number" then return _ < x and _ end end end, ---@param x number
-                eq    = function(x) return function(_) if type (_) == "number" then return _ == x and _ end end end, ---@param x number
-                neq   = function(x) return function(_) if type (_) == "number" then return _ ~= x and _ end end end, ---@param x number
-                gtq   = function(x) return function(_) if type (_) == "number" then return _ >= x and _ end end end, ---@param x number
-                ltq   = function(x) return function(_) if type (_) == "number" then return _ <= x and _ end end end, ---@param x number
+                eq    = function(x) return function(_) return _ == x and _ end end,
+                gt    = function(x) return function(_) return _ > x and _ end end,
+                lt    = function(x) return function(_) return _ < x and _ end end,
+                bt    = function(x) return function(_) return #_ > x and #_ end end,
+                neq   = function(x) return function(_) return _ ~= x and _ end end,
+                gtq   = function(x) return function(_) return _ >= x and _ end end,
+                ltq   = function(x) return function(_) return _ <= x and _ end end,
+                btq   = function(x) return function(_) return #_ >= x and #_ end end,
         },
 }
 setmetatable (M, {
@@ -401,6 +398,5 @@ setmetatable (M, {
                 end
         end,
 })
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return M

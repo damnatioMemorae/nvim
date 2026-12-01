@@ -26,7 +26,7 @@ return {
                 packs        = { datapack = { type = "vscode", path = fn.expand "~/.vscode-oss/extensions/superant.mc-dp-icons-4.0.2-universal/" } },
                 size         = { cols = 2, rows = 1, pixels = 128, padding = 6, trim = true },
                 integrations = {
-                        oil           = true,
+                        oil           = false,
                         fzf_lua       = false,
                         snacks_picker = true,
                 },
@@ -34,7 +34,7 @@ return {
         makeIcon   = function(type)
                 return function(category)
                         local i = require "real-icons".segment (category, type)
-                        return { i.text, i.hl }
+                        return { text = i.text, hl = i.hl }
                 end
         end,
         renderIcon = function(buf, row, col, icon)

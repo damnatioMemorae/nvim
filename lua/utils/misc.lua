@@ -6,7 +6,6 @@ local fn  = vim.fn
 local api = vim.api
 
 ---- HIGHLIGHTING --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param intColor number
 ---@return string
 local function parseHex(intColor)
@@ -19,8 +18,8 @@ end
 local function getHl(name, fallback)
         if fn.hlexists (name) then
                 local group = api.nvim_get_hl (0, { name = name })
-                local fg    = group.fg
-                local bg    = group.bg
+                local fg    = group.fg ---@cast fg number
+                local bg    = group.bg ---@cast bg number
                 return {
                         fg = fg == nil and "NONE" or parseHex (fg),
                         bg = bg == nil and "NONE" or parseHex (bg),
@@ -30,7 +29,6 @@ local function getHl(name, fallback)
 end
 
 ---- BACKDROP ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function isFloatingWin()
         local win = api.nvim_get_current_win ()
         return api.nvim_win_get_config (win).relative ~= ""
@@ -74,7 +72,6 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
 end
 
 ---- VISUAL --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function visReg()
         local reg   = fn.getregionpos (fn.getpos "v", fn.getpos ".")
         local start = { reg[1][1][2], reg[1][1][3] }
@@ -90,11 +87,34 @@ local function visLines()
         return lines
 end
 
+---- FILE IO -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local function readFile(filename)
+        local content
+        local f = io.open (filename, "r")
+        if f then
+                content = f:read "*a"
+                f:close ()
+        end
+        return content
+end
+
+local function readFileAsync(filename)
+        local file_fd = vim.uv.fs_open (filename, "r", 438)
+        if not file_fd then return nil end
+        local stat = vim.uv.fs_fstat (file_fd)
+        if not stat then return nil end
+        local data = vim.uv.fs_read (file_fd, stat.size, 0)
+        vim.uv.fs_close (file_fd)
+        return data
+end
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
-        addBackdrop = addBackdrop,
-        parseHex    = parseHex,
-        getHl       = getHl,
-        visReg      = visReg,
-        visLines    = visLines,
+        readFile      = readFile,
+        readFileAsync = readFileAsync,
+        addBackdrop   = addBackdrop,
+        parseHex      = parseHex,
+        getHl         = getHl,
+        visReg        = visReg,
+        visLines      = visLines,
 }

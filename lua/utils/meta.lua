@@ -1,6 +1,4 @@
-require "utils.luq" ()
-
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
 
 local g      = vim.g
@@ -10,25 +8,7 @@ local cmd    = vim.cmd
 local iter   = vim.iter
 local levels = vim.log.levels
 
----- FAST EVENT NOTIFY ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local function fastNotify(msg, level, opts)
-        return vim.in_fast_event ()
-            and vim.schedule (T (vim.notify) (msg, level, opts))
-            or vim.notify (msg, level, opts)
-end
-local function info(msg)
-        return fastNotify (msg, levels.INFO, {})
-end
-local function warn(msg)
-        return fastNotify (msg, levels.WARN, {})
-end
-local function err(msg)
-        return fastNotify (msg, levels.ERROR, {})
-end
-
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param scope "g"|"o"|"opt"
 ---@return fun(opt: any)
 local function option(scope)
@@ -53,7 +33,6 @@ local function optq(scope)
 end
 
 ---- HIGHLIGHT -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param name string
 ---@return fun(opts: table|string)
 local function hl(name)
@@ -100,7 +79,6 @@ local function _linq(link)
 end
 
 ---- MODULES -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param modname string
 ---@return any ...
 local function safeReq(modname)
@@ -139,7 +117,6 @@ local function req(dir)
 end
 
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@class MyConfig.Keymap : vim.keymap.set.Opts
 ---@field [1] string
 ---@field [2] string | function
@@ -212,20 +189,17 @@ local function pcmd(command)
         end
 end
 
-local function submode(_modes)
-        local function normalize(mode)
-                return type (mode) == "table" and mode or { mode }
-        end
+local function submap(_modes)
+        local function normalize(mode) return type (mode) == "table" and mode or { mode } end
         local entry_modes = normalize (_modes)
-        local function flag(value)
-                return value == true or value == 1
-        end
+        local function flag(value) return value == true or value == 1 end
         local function makeMapping(map, lhs) ---@param map vim.keymap.set.Opts
                 return {
-                        lhs   = lhs,
-                        rhs   = map[2],
-                        modes = normalize (map.mode or entry_modes), ---@diagnostic disable-line: undefined-field
-                        opts  = {
+                        lhs     = lhs,
+                        rhs     = map[2],
+                        modes   = normalize (map.mode or entry_modes), ---@diagnostic disable-line: undefined-field
+                        oneshot = flag (map.oneshot), ---@diagnostic disable-line: undefined-field
+                        opts    = {
                                 expr             = flag (map.expr),
                                 nowait           = flag (map.nowait),
                                 silent           = flag (map.silent),
@@ -279,19 +253,34 @@ local function submode(_modes)
                         script  = flag (map.script),
                         desc    = map.desc,
                 }
-                if map.replace_keycodes ~= nil then
-                        opts.replace_keycodes = flag (map.replace_keycodes)
-                end
-                if previous.buffer_local then
-                        opts.buffer = buf
-                end
+                if map.replace_keycodes ~= nil then opts.replace_keycodes = flag (map.replace_keycodes) end
+                if previous.buffer_local then opts.buffer = buf end
                 vim.keymap.set (map.mode, map.lhs, rhs, opts)
         end
-        local function installMappings(buf, mappings)
+        local function installMappings(buf, mappings, exit)
                 for _, mapping in ipairs (mappings) do
-                        local opts = vim.tbl_extend ("force", {}, mapping.opts)
+                        local opts  = vim.tbl_extend ("force", {}, mapping.opts)
                         opts.buffer = buf
-                        vim.keymap.set (mapping.modes, mapping.lhs, mapping.rhs, opts)
+                        local rhs   = mapping.rhs
+                        if mapping.oneshot then
+                                if type (rhs) == "function" then
+                                        local callback = rhs
+                                        rhs            = function(...)
+                                                local result = callback (...)
+                                                vim.schedule (exit)
+                                                return result
+                                        end
+                                else
+                                        local keys            = rhs
+                                        rhs                   = function()
+                                                vim.schedule (exit)
+                                                return keys
+                                        end
+                                        opts.expr             = true
+                                        opts.replace_keycodes = true
+                                end
+                        end
+                        vim.keymap.set (mapping.modes, mapping.lhs, rhs, opts)
                 end
         end
         local function cleanup(saved, mappings)
@@ -314,29 +303,29 @@ local function submode(_modes)
                         return function(keys)
                                 local mappings = makeMappings (keys)
                                 local enter
-                                local function updateSubmode(value)
-                                        g.submode = value
+                                local function updateSubmap(value)
+                                        g.submap = value
                                         api.nvim_exec_autocmds ("CursorHold", {})
                                 end
                                 local function exit(saved)
                                         cleanup (saved, mappings)
                                         vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })
-                                        updateSubmode ""
+                                        updateSubmap ""
                                 end
                                 enter = function()
                                         local saved = {}
                                         for _, buf in ipairs (api.nvim_list_bufs ()) do
                                                 if api.nvim_buf_is_loaded (buf) then
                                                         saved[buf] = saveMappings (buf, mappings)
-                                                        installMappings (buf, mappings)
+                                                        installMappings (buf, mappings, function() exit (saved) end)
                                                 end
                                         end
                                         pcall (vim.keymap.del, entry_modes, pref)
                                         pcall (vim.keymap.del, entry_modes, "<Esc>")
                                         vim.keymap.set ("n", "<Esc>", function()
                                                                 exit (saved)
-                                                        end, { silent = true, desc = "User: Exit submode: "..name })
-                                        updateSubmode (name)
+                                                        end, { silent = true, desc = "User: Exit submap: "..name })
+                                        updateSubmap (name)
                                 end
                                 vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })
                         end
@@ -345,24 +334,17 @@ local function submode(_modes)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local M = {}
+local M      = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 M.commands   = {
         ---@alias Cmd string|fun(args: vim.api.keyset.create_user_command.command_args)
         auq  = curry (api.nvim_create_autocmd, 2), ---@type fun(event: vim.api.keyset.events): fun(opts: vim.api.keyset.create_autocmd)
         cmq  = curry (api.nvim_create_user_command, 3), ---@type fun(name: string): fun(cmd: Cmd): fun(opts?: vim.api.keyset.user_command)
         bcmq = curry (api.nvim_buf_create_user_command, 4), ---@type fun(buf: integer): fun(name: string): fun(cmd: any): fun(opts?: vim.api.keyset.user_command)
 }
-M.notify     = {
-        fnot = fastNotify,
-        info = info,
-        warn = warn,
-        err  = err,
-}
 M.options    = { optq = optq }
 M.highlights = { hl = hl, hlDyn = hlDyn, hlq = hlq, _linq = _linq }
-M.keymaps    = { submode = submode, abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
+M.keymaps    = { submap = submap, abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
 M.modules    = { req = req, lazyReq = lazyReq, safeReq = safeReq }
 setmetatable (M, {
         __call = function(self)
@@ -373,6 +355,5 @@ setmetatable (M, {
                 end
         end,
 })
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return M

@@ -1,13 +1,11 @@
 local T = require "utils.luq".applicator.thunk
 
-local o     = vim.o
 local g     = vim.g
 local fn    = vim.fn
 local api   = vim.api
 local cmd   = vim.cmd
 local iter  = vim.iter
 local opt_l = vim.opt_local
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 opt_l.statuscolumn   = ""
@@ -16,16 +14,12 @@ opt_l.number         = false
 opt_l.buflisted      = false
 opt_l.relativenumber = false
 
-local height = function(perc) return math.floor (o.lines * perc * 0.01) end
-cmd ("resize "..height (30))
-
-local toggle = function(_) g.quickfix_mode = _ end
-iter (api.nvim_list_wins ()):each (function(win)
+local mut_mode = function(_) g.quickfix_mode = _ end
+iter (api.nvim_list_wins ()):each (function(win) ---@param  win integer
         local info = fn.getwininfo (win)[1]
         case (1) {
-                [info.quickfix] = T (toggle) "c",
-                [info.loclist]  = T (toggle) "l",
-        }
+                [info.quickfix] = T (mut_mode) "c",
+                [info.loclist]  = T (mut_mode) "l" }
 end)
 
 local jump = function(dir)
@@ -34,6 +28,7 @@ local jump = function(dir)
         cmd "wincmd p"
 end
 
+---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bkmq { "<CR>", "<CR>" }
 bkmq { "qq", T (jump) "first", desc = "User: List 1st", ft = "qf" }
 bkmq { "Q", T (jump) "last", desc = "User: List last", ft = "qf" }

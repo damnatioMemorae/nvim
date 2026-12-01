@@ -1,18 +1,18 @@
+local colors = require "core.colorscheme"
+
 local g   = vim.g
 local o   = vim.o
 local fn  = vim.fn
 local cmd = vim.cmd
 local api = vim.api
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 ---@param name string
 ---@return fun(opts: vim.api.keyset.highlight)
 local function h(name)
         return function(opts) api.nvim_set_hl (0, name, opts) end
 end
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local M = {}
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 cmd "highlight clear"
 
@@ -23,47 +23,7 @@ end
 o.termguicolors = true
 g.colors_name   = "darkppuccin"
 
-M.colors = {
-        ivory              = "#dce0e8",
-        spark              = "#add8e6",
-        rosewater          = "#f5e0dc",
-        flamingo           = "#f2cdcd",
-        pink               = "#f5c2e7",
-        mauve              = "#cba6f7",
-        red                = "#f38ba8",
-        maroon             = "#eba0ac",
-        peach              = "#fab387",
-        yellow             = "#f9e2af",
-        green              = "#a6e3a1",
-        teal               = "#94e2d5",
-        sky                = "#89dceb",
-        sapphire           = "#74c7ec",
-        blue               = "#89b4fa",
-        lavender           = "#b4befe",
-        text               = "#cdd6f4",
-        subtext1           = "#bac2de",
-        subtext0           = "#a6adc8",
-        overlay2           = "#9399b2",
-        overlay1           = "#7f849c",
-        overlay0           = "#6c7086",
-        surface2           = "#585b70",
-        surface1           = "#45475a",
-        surface0           = "#313244",
-        base               = "#1e1e2e",
-        mantle0            = "#191927",
-        mantle1            = "#14141f",
-        crust0             = "#0e0e16",
-        crust1             = "#11111b",
-        teal_transparent   = "#273741",
-        sky_transparent    = "#29383c",
-        green_transparent  = "#2c3932",
-        yellow_transparent = "#3d3835",
-        red_transparent    = "#3c2733",
-}
-
-local colors = M.colors
-
-g.terminal_color_0          = colors.crust0
+g.terminal_color_0          = colors.crust1
 g.terminal_color_1          = colors.red
 g.terminal_color_2          = colors.green
 g.terminal_color_3          = colors.yellow
@@ -79,65 +39,61 @@ g.terminal_color_12         = colors.sapphire
 g.terminal_color_13         = colors.mauve
 g.terminal_color_14         = colors.teal
 g.terminal_color_15         = colors.subtext0
-g.terminal_color_background = colors.crust0
+g.terminal_color_background = colors.crust1
 g.terminal_color_foreground = colors.text
 
 ---- COMMENTS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local comment = hlq "@comment."
-comment
-{ "todo", { fg = colors.crust0, bg = colors.rosewater, italic = true, bold = true } }     -- TODO:
-    { "note", { fg = colors.crust0, bg = colors.blue, italic = true, bold = true } }      -- NOTE: XXX:
-    { "hint", { fg = colors.crust0, bg = colors.sky, italic = true, bold = true } }       -- HINT: WIP:
-    { "warning", { fg = colors.crust0, bg = colors.yellow, italic = true, bold = true } } -- WARNING:
-    { "error", { fg = colors.crust0, bg = colors.red, italic = true, bold = true } }      -- FIXME:
+hlq "@comment."
+{ "todo", { fg = colors.crust1, bg = colors.rosewater, italic = true, bold = true } }     -- TODO:
+    { "note", { fg = colors.crust1, bg = colors.blue, italic = true, bold = true } }      -- NOTE: XXX:
+    { "hint", { fg = colors.crust1, bg = colors.sky, italic = true, bold = true } }       -- HINT: WIP:
+    { "warning", { fg = colors.crust1, bg = colors.yellow, italic = true, bold = true } } -- WARNING:
+    { "error", { fg = colors.crust1, bg = colors.red, italic = true, bold = true } }      -- FIXME:
     { "code", { fg = colors.teal, bg = colors.base, italic = false, bold = false } }      -- `code`
     { "url", { link = "@markup.link.url" } }                                              -- https://google.com
     { "bold", { fg = colors.surface2, bold = true } }                                     -- BOLD
 
 ---- DIANGOSTICS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local Diagnostic = hlq "Diagnostic"
-Diagnostic
-{ "Error", { fg = colors.red } }
+hlq -- Diagnostic
+"Diagnostic"
+    { "Ok", { fg = colors.green } }
+    { "Error", { fg = colors.red } }
     { "Warn", { fg = colors.yellow } }
     { "Info", { fg = colors.sky } }
     { "Hint", { fg = colors.teal } }
-    { "Ok", { fg = colors.green } }
 
-local DiagnosticSign = hlq "DiagnosticSign"
-DiagnosticSign
-{ "Error", { fg = colors.red } }
+hlq -- DiagnosticSign
+"DiagnosticSign"
+    { "Ok", { fg = colors.green } }
+    { "Error", { fg = colors.red } }
     { "Warn", { fg = colors.yellow } }
     { "Info", { fg = colors.sky } }
     { "Hint", { fg = colors.teal } }
-    { "Ok", { fg = colors.green } }
 
-local DiagnosticUnderline = hlq "DiagnosticUnderline"
-DiagnosticUnderline
-{ "Error", { bg = colors.mantle0 } }
-    { "Warn", { bg = colors.mantle0 } }
-    { "Info", { bg = colors.mantle0 } }
-    { "Hint", { bg = colors.mantle0 } }
-    { "Ok", { bg = colors.mantle0 } }
+hlq -- DiagnosticUnderline
+"DiagnosticUnderline"
+    { "Ok", { bg = colors.mantle1 } }
+    { "Error", { bg = colors.mantle1 } }
+    { "Warn", { bg = colors.mantle1 } }
+    { "Info", { bg = colors.mantle1 } }
+    { "Hint", { bg = colors.mantle1 } }
 
-local DiagnosticVirtualText = hlq "DiagnosticVirtualText"
-DiagnosticVirtualText
-{ "Error", { fg = colors.red, bg = colors.red_transparent } }
+hlq -- DiagnosticVirtualText
+"DiagnosticVirtualText"
+    { "Ok", { fg = colors.green, bg = colors.green_transparent } }
+    { "Error", { fg = colors.red, bg = colors.red_transparent } }
     { "Warn", { fg = colors.yellow, bg = colors.yellow_transparent } }
     { "Info", { fg = colors.sky, bg = colors.sky_transparent } }
     { "Hint", { fg = colors.teal, bg = colors.teal_transparent } }
-    { "Ok", { fg = colors.green, bg = colors.green_transparent } }
 
-local Symbol = hlq "Symbol"
-Symbol
-{ "Def", { fg = colors.spark, bg = colors.crust0 } }
-    { "Ref", { fg = colors.red, bg = colors.crust0 } }
-    { "Imp", { fg = colors.teal, bg = colors.crust0 } }
+hlq -- Symbol
+"Symbol"
+    { "Def", { fg = colors.spark, bg = colors.crust1 } }
+    { "Ref", { fg = colors.red, bg = colors.crust1 } }
+    { "Imp", { fg = colors.teal, bg = colors.crust1 } }
 
 h "DiagnosticUnnecessary" { link = "Dimmed" }
 h "DiagnosticDeprecated" { strikethrough = true }
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq
 "DiagnosticDeprecated"
@@ -205,8 +161,7 @@ _linq
 
 ---- SEARCH --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 h "Search" { bg = colors.yellow_transparent }
-h "CurSearch" { fg = colors.crust0, bg = colors.yellow, bold = true }
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+h "CurSearch" { fg = colors.crust1, bg = colors.yellow, bold = true }
 
 _linq --> colors.yellow,
 "CurSearch"
@@ -215,7 +170,7 @@ _linq --> colors.yellow,
     "MCursor"
 
 ---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-h "Normal" { bg = colors.crust0 }
+h "Normal" { bg = colors.crust1 }
 h "NormalFloat" { bg = colors.base }
 h "NonText" { fg = colors.surface0 }
 h "Dimmed" { dim = true }
@@ -226,15 +181,16 @@ h "Directory" { fg = colors.ivory }
 h "Visual" { bg = colors.surface0 }
 h "CursorLine" { fg = "NONE", bg = "NONE" }
 h "CursorLineNr" { fg = colors.ivory }
-h "Border" { fg = colors.crust0, bg = colors.crust0 }
--- h "FloatBorder" { fg = colors.crust1, bg = colors.crust1 }
+h "Border" { fg = colors.crust1, bg = colors.crust1 }
+-- h "FloatBorder" { fg = colors.crust0, bg = colors.crust0 }
 h "Backdrop" { bg = "#000000" }
 h "FoldTextInner" { fg = colors.surface2 }
-h "StatusLine" { bg = colors.mantle0 }
+h "StatusLine" { bg = colors.mantle1 }
 h "QfText" { fg = colors.subtext0 }
 h "Title" { fg = colors.teal }
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- h "WinSeparator" { link = "Comment" }
 
+---- EDITOR --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 _linq --> Special
 "Title"
     "FloatTitle"
@@ -248,7 +204,7 @@ _linq --> NONE
 "CursorLine"
     "Folded"
 
-_linq --> colors.crust0
+_linq --> colors.crust1
 "Normal"
     "NormalNC"
     "Ignore"
@@ -261,8 +217,8 @@ _linq --> colors.surface1
     "SignColumn"
     "ComplHint"
     "Whitespace"
-    "WinSeparator"
     "EndOfBuffer"
+    "VertSplit"
 
 _linq --> colors.surface0
 "Visual"
@@ -283,10 +239,6 @@ _linq --> Normal
     "StatusLineNC"
 
 _linq --> StatusLine
-"WinSeparator"
-    "VertSplit"
-
-_linq --> StatusLine
 "StatusLineNC"
     "TabLine"
     "StatusLineTermNC"
@@ -303,20 +255,27 @@ _linq --> NonText
 h "LspInlayHint" { fg = colors.surface2, bg = colors.base }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+---- FLOAT ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+hlq "FloatShadow"
+{ "", { bg = colors.surface1, blend = 80 } }
+    { "Through", { bg = colors.surface1, blend = 100 } }
+
+_linq --> Pmenu
+"FloatShadow"
+    "PmenuShadow"
+
+_linq --> Pmenu
+"FloatShadowThrough"
+    "PmenuShadowThrough"
+
 ---- PMENU ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local Pmenu = hlq "Pmenu"
-Pmenu
-{ "", { bg = colors.mantle1 } }
+hlq -- Pmenu
+"Pmenu"
+    { "", { bg = colors.mantle0 } }
     { "Doc", { bg = colors.base } }
     { "Match", { fg = colors.yellow } }
 
-local FloatShadow = hlq "FloatShadow"
-FloatShadow
-{ "", { bg = colors.surface1, blend = 80 } }
-    { "Through", { bg = colors.surface1, blend = 100 } }
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-_linq --> colors.crust1
+_linq --> colors.crust0
 "Pmenu"
     "PmenuBorder"
     "PmenuExtra"
@@ -330,14 +289,6 @@ _linq --> Visual
 _linq --> colors.yellow
 "PmenuMatch"
     "PmenuMatchSel"
-
-_linq --> Pmenu
-"FloatShadow"
-    "PmenuShadow"
-
-_linq --> Pmenu
-"FloatShadowThrough"
-    "PmenuShadowThrough"
 
 ---- SYNTAX --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 hlq
@@ -358,7 +309,6 @@ hlq
     { "Statement", { fg = colors.red } }
     { "Error", { fg = colors.red } }
     { "Label", { fg = colors.red } }
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _linq --> colors.sapphire
 "Conditional"
@@ -390,6 +340,7 @@ _linq --> colors.surface2
 
 _linq --> colors.surface2
 "Comment"
+    "WinSeparator"
     "LspCodeLens"
     "MoreMsg"
     "@comment"
@@ -490,8 +441,7 @@ _linq --> Special
     "QfLineNr"
     "@string.special"
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+---- TREESITTER ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 _linq --> Conceal
 "@conceal"
     "@conceal.heading.1"
@@ -567,14 +517,14 @@ _linq --> SpecialChar
 -- "@markup.heading.1.delimiter.vimdoc"
 -- "@markup.heading.2.delimiter.vimdoc"
 
-local heading = hlq "@markup.heading."
-heading
-{ "1.markdown", { fg = colors.red } }
-    { "2.markdown", { fg = colors.red } }
-    { "3.markdown", { fg = colors.red } }
-    { "4.markdown", { fg = colors.red } }
-    { "5.markdown", { fg = colors.red } }
-    { "6.markdown", { fg = colors.red } }
+hlq -- @markup.heading.
+"@markup.heading."
+    { "1.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "2.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "3.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "4.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "5.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "6.markdown", { fg = colors.red, bg = colors.surface0 } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },
@@ -596,6 +546,3 @@ heading
 -- "@lsp.type.modifier"
 -- "@lsp.type.regexp"
 -- "@lsp.type.typeParameter"
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return M

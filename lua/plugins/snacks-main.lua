@@ -205,7 +205,7 @@ return {
         opts = {
                 quickfile = { enabled = true },
                 lazygit   = { enabled = true },
-                input     = { enabled = true, icon = "" },
+                input     = { enabled = false, icon = "" },
                 picker    = picker,
                 profiler  = {
                         autocmds = true,

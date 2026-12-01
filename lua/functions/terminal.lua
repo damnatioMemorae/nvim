@@ -1,4 +1,4 @@
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
 
 local b    = vim.b
@@ -68,7 +68,6 @@ local function openTerminal(kind)
 end
 
 ---- EXPORT --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function goTo(n)
         local terms = terminals ()
         local cur   = api.nvim_get_current_buf ()
@@ -132,7 +131,6 @@ local function exit(command)
 end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local group = api.nvim_create_augroup ("my:terminal", { clear = true })
 auq { "TermOpen", "TermEnter", "BufWinEnter", "WinEnter" } {
         desc    = "User: prevent terminal mode",

@@ -1,3 +1,5 @@
+local fn   = vim.fn
+local fs   = vim.fs
 local iter = vim.iter
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -11,46 +13,14 @@ hlq "MiniHipatterns"
     { "Code", "@comment.code" }
     { "Url", "@comment.url" }
 
-local words = {
-        ["colors.ivory"]     = "#dce0e8",
-        ["colors.spark"]     = "#add8e6",
-        ["colors.rosewater"] = "#f5e0dc",
-        ["colors.flamingo"]  = "#f2cdcd",
-        ["colors.pink"]      = "#f5c2e7",
-        ["colors.mauve"]     = "#cba6f7",
-        ["colors.red"]       = "#f38ba8",
-        ["colors.maroon"]    = "#eba0ac",
-        ["colors.peach"]     = "#fab387",
-        ["colors.yellow"]    = "#f9e2af",
-        ["colors.green"]     = "#a6e3a1",
-        ["colors.teal"]      = "#94e2d5",
-        ["colors.sky"]       = "#89dceb",
-        ["colors.sapphire"]  = "#74c7ec",
-        ["colors.blue"]      = "#89b4fa",
-        ["colors.lavender"]  = "#b4befe",
-        ["colors.text"]      = "#cdd6f4",
-        ["colors.subtext1"]  = "#bac2de",
-        ["colors.subtext0"]  = "#a6adc8",
-        ["colors.overlay2"]  = "#9399b2",
-        ["colors.overlay1"]  = "#7f849c",
-        ["colors.overlay0"]  = "#6c7086",
-        ["colors.surface2"]  = "#585b70",
-        ["colors.surface1"]  = "#45475a",
-        ["colors.surface0"]  = "#313244",
-        ["colors.base"]      = "#1e1e2e",
-        ["colors.mantle"]    = "#14141f",
-        ["colors.mantle0"]   = "#191927",
-        ["colors.mantle1"]   = "#14141f",
-        ["colors.crust"]     = "#11111b",
-        ["colors.crust1"]    = "#11111b",
-        ["colors.crust0"]    = "#0e0e16",
-
-        ["colors.teal_transparent"]   = "#273741",
-        ["colors.sky_transparent"]    = "#29383c",
-        ["colors.green_transparent"]  = "#2c3932",
-        ["colors.yellow_transparent"] = "#3d3835",
-        ["colors.red_transparent"]    = "#3c2733",
-}
+local dirs = fs.dir (fn.stdpath "config".."/lua/core/")
+local function words()
+        return iter (dirs)
+            :fold ({}, function(acc, k, v)
+                    acc["colors."..k] = v
+                    return acc
+            end)
+end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
@@ -78,7 +48,7 @@ return {
                         return match
                 end
                 local function wordColorGroup(_, match)
-                        local hex = words[match]
+                        local hex = words ()[match]
                         if hex == nil then return nil end
                         return hi.compute_hex_color_group (hex, "bg")
                 end

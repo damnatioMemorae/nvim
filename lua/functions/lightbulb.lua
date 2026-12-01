@@ -26,29 +26,19 @@ end
 local function update(bufnr, lnum)
         if not api.nvim_buf_is_valid (bufnr) then return end
         if bufnr ~= api.nvim_get_current_buf () then return end
-
-        local line = api.nvim_buf_get_lines (bufnr, lnum - 1, lnum, false)[1] or ""
-
-        local params = {
+        local line               = api.nvim_buf_get_lines (bufnr, lnum - 1, lnum, false)[1] or ""
+        local params             = {
                 textDocument = lsp.util.make_text_document_params (),
-                context      = {
-                        diagnostics = lsp.diagnostic.from (
-                                diag.get (bufnr, { lnum = lnum - 1 })
-                        ),
-                },
+                context      = { diagnostics = lsp.diagnostic.from (diag.get (bufnr, { lnum = lnum - 1 })) },
                 range        = {
                         start   = { line = lnum - 1, character = 0 },
                         ["end"] = { line = lnum - 1, character = #line },
                 },
         }
-
         generation               = generation + 1
         local current_generation = generation
-
-        local clients = lsp.get_clients { bufnr = bufnr }
-
-        local supported = false
-
+        local clients            = lsp.get_clients { bufnr = bufnr }
+        local supported          = false
         for _, client in ipairs (clients) do
                 if client:supports_method "textDocument/codeAction" then
                         supported = true
@@ -58,21 +48,16 @@ local function update(bufnr, lnum)
                                         if not api.nvim_buf_is_valid (bufnr) then return end
                                         if bufnr ~= api.nvim_get_current_buf () then return end
                                         if api.nvim_win_get_cursor (0)[1] ~= lnum then return end
-
                                         local found = false
-
                                         for _, response in pairs (responses) do
                                                 if response.result and #response.result > 0 then
                                                         found = true
                                                         break
                                                 end
                                         end
-
                                         if found and not placed[bufnr] then
-                                                fn.sign_place (
-                                                        0, "CodeAction", "CodeAction", bufnr,
-                                                        { lnum = lnum, priority = 4000 }
-                                                )
+                                                fn.sign_place (0, "CodeAction", "CodeAction", bufnr,
+                                                               { lnum = lnum, priority = 4000 })
                                                 placed[bufnr] = true
                                         elseif not found and placed[bufnr] then
                                                 clear (bufnr)
@@ -81,10 +66,7 @@ local function update(bufnr, lnum)
                         end)
                 end
         end
-
-        if not supported then
-                clear (bufnr)
-        end
+        if not supported then clear (bufnr) end
 end
 
 local timer = uv.new_timer () ---@cast timer uv.uv_timer_t
@@ -94,17 +76,12 @@ local function debounce(bufnr, lnum)
 end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+auq "BufLeave" { callback = function(ctx)
+        generation = generation + 1
+        clear (ctx.buf)
+end }
+auq "DiagnosticChanged" { callback = function(ctx)
+        if ctx.buf ~= api.nvim_get_current_buf () then return end
+        debounce (ctx.buf, api.nvim_win_get_cursor (0)[1])
+end }
 auq "CursorHold" { callback = function(ctx) debounce (ctx.buf, api.nvim_win_get_cursor (0)[1]) end }
-
-auq "DiagnosticChanged" {
-        callback = function(ctx)
-                if ctx.buf ~= api.nvim_get_current_buf () then return end
-                debounce (ctx.buf, api.nvim_win_get_cursor (0)[1])
-        end }
-
-auq "BufLeave" {
-        callback = function(ctx)
-                generation = generation + 1
-                clear (ctx.buf)
-        end }

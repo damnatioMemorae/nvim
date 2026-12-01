@@ -1,4 +1,4 @@
-local X    = require "utils.luq".matching.pattern
+local X    = require "utils.luq".matching.predicate
 local T    = require "utils.luq".applicator.thunk
 local misc = require "utils.misc"
 
@@ -14,11 +14,10 @@ local iter   = vim.iter
 local levels = vim.log.levels
 
 ---- MACRO ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param toggleKey string
 ---@param reg string
 local function startOrStopRecording(toggleKey, reg)
-        api.nvim_exec_autocmds "CursorHold"
+        api.nvim_exec_autocmds "CursorHold" -- NOTE: for `incline.nvim`
         assert (#toggleKey == 1, "toggleKey must be a single character")
         local not_recording = fn.reg_recording () == ""
         if not_recording then return cmd.normal { "q"..reg, bang = true } end
@@ -58,7 +57,6 @@ local function editMacro(reg)
 end
 
 ---- TOGGLE CASE ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function camelSnakeToggle()
         local cword     = fn.expand "<cword>"
         local snake_pat = "_(%w)"
@@ -93,7 +91,6 @@ local function toggleWordCasing()
 end
 
 ---- LSP CASE RENAME -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function camelSnakeLspRename()
         local cword         = fn.expand "<cword>"
         local snake_pattern = "_(%w)"
@@ -111,7 +108,6 @@ local function camelSnakeLspRename()
 end
 
 ---- SMART DUPLICATE -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function smartDuplicate()
         local row, col   = unpack (api.nvim_win_get_cursor (0))
         local line       = api.nvim_get_current_line ()
@@ -142,7 +138,6 @@ local function smartDuplicate()
 end
 
 ---- FIND & REPLACE ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function far(command)
         return function(fst)
                 local pat = fn.mode () == "v" and vim.trim (table.concat (misc.visLines (), "")) or fst ()
@@ -155,14 +150,13 @@ local function far(command)
                                 return pat ~= ""
                                     and snd ~= ""
                                     and (command == "%s" and snd ~= pat or command == "g")
-                                    and cmd (command.."/"..pat.."/"..snd)
+                                    and cmd (command.."/"..pat.."/"..(command == "%s" and snd.."/g" or snd))
                         end
                 end
         end
 end
 
 ---- f & F ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param char "f"|"F"
 local function fF(char)
         local target  = fn.getcharstr ()
@@ -173,7 +167,6 @@ local function fF(char)
 end
 
 ---- FORMATTING ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function formatWithFallback()
         local function formatMd()
                 case (bo.ft) { markdown = function() cmd "silent update! %q":format (api.nvim_buf_get_name (0)) end }
@@ -189,7 +182,6 @@ local function formatWithFallback()
 end
 
 ---- SCROLL OTHER WINDOWS ------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param lines integer
 local function scrollLspOrOtherWin(lines)
         local winid = b.lsp_floating_preview
@@ -207,7 +199,6 @@ local function scrollLspOrOtherWin(lines)
 end
 
 ---- TELEGRAM SEND -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function send(mode, content)
         local args = case (mode) {
                 file = { "telegram-send", "--file" },
@@ -215,7 +206,7 @@ local function send(mode, content)
         table.insert (args, content or "") ---@diagnostic disable-line: param-type-mismatch
         vim.system (args, {}, function(out) ---@diagnostic disable-line: param-type-mismatch
                 local ok = out.code == 0
-                fnot (
+                vim.notify (
                         (ok and "Sent %s %s" or "Couldn't send %s %s"):format (mode, content),
                         (ok and levels.INFO or levels.ERROR))
         end)

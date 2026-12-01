@@ -9,7 +9,6 @@ local function md(_)
 end
 
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 opt_l.shiftwidth     = 8
 opt_l.tabstop        = 8
 opt_l.commentstring  = "<!-- %s -->"
@@ -25,16 +24,14 @@ opt_l.conceallevel  = 2
 opt_l.concealcursor = "n"
 
 -- hard-wrap when typing beyond `textwidth`
+-- vim.schedule (function() opt_l.formatoptions:append "t" end)
 vim.schedule (function() opt_l.formatoptions:append "t" end)
 
 ---- ABBREVIATIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 abbr "→" "->"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 bkmq { "<leader>cu", md "addTitleToUrl", desc = "User: Add title to URL" }
-
 bkmq { "o", T (md "autoBullet") "o", desc = "User: Auto-bullet o" }
 bkmq { "O", T (md "autoBullet") "O", desc = "User: Auto-bullet O" }
 bkmq { "<CR>", T (md "autoBullet") "<CR>", desc = "User: Auto-bullet <CR>", mode = "i" }

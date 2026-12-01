@@ -5,6 +5,7 @@ local g      = vim.g
 local o      = vim.o
 local bo     = vim.bo
 local fn     = vim.fn
+local ui     = vim.ui
 local api    = vim.api
 local lsp    = vim.lsp
 local net    = vim.net
@@ -13,14 +14,12 @@ local levels = vim.log.levels
 lsp.enable "hls"
 
 ---- ABBR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local lambda = abbr "\\"
 lambda "la"
 lambda "lb"
 lambda "ll"
 
 ---- HOOGLE --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local init_state = {
         win     = nil,
         query   = nil,
@@ -33,7 +32,6 @@ local state      = init_state
 local req_id     = 0
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local decode       = function(body)
         local ok, res = pcall (json.decode, body)
         return ok and type (res) == "table" and res or nil
@@ -99,7 +97,6 @@ local next_index   = function(cnt, total)
 end
 
 ---- FLOATING WINDOW -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function closeFloat(win)
         if is_win_valid (win) then api.nvim_win_close (win, true) end ---@diagnostic disable-line: param-type-mismatch
 end
@@ -121,9 +118,10 @@ local function openFloat(lines, config)
 end
 
 ---- HTTP ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function fetch(query, callback)
-        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri_encode (query)
+        if not query then return end
+        -- local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri_encode (query)
+        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..(query and vim.uri_encode (query) or "")
         net.request ("GET", url, {}, function(err, res)
                 if err then return vim.schedule (T (callback) (nil, tostring (err))) end
                 local results = decode (res.body)
@@ -133,7 +131,6 @@ local function fetch(query, callback)
 end
 
 ---- SEARCH --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function show(cnt)
         local total = #state.results
         if total == 0 then return end
@@ -174,7 +171,6 @@ local function search(query)
 end
 
 ---- CONTROL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function visual()
         local lines = reg ()
         local query = table.concat (lines, "\n"):gsub ("^%s+", ""):gsub ("%s+$", "")
@@ -196,8 +192,8 @@ local function cycle(with)
 end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local nx = { "n", "x" }
+local nx  = { "n", "x" }
+local cfg = { prompt = "", win = { ft = "haskell" } }
 bkmq { "J", toggle }
 bkmq { "J", visual, mode = "x" }
 bkmq { "<M-k>", T (cycle) "prev", mode = nx }
@@ -207,11 +203,13 @@ bkmq { "<M-Down>", T (cycle) "next", mode = nx }
 bkmq { "<leader>j", function()
         if not g.hoogle_last_query then
                 g.hoogle_last_query = fn.input "Hoogle query: "
-                search (g.hoogle_last_query)
+                -- g.hoogle_last_query = ui.input (cfg, T (search) (g.hoogle_last_query))
+                -- search (g.hoogle_last_query)
         end
         search (g.hoogle_last_query)
 end }
 bkmq { "<leader>J", function()
-        g.hoogle_last_query = fn.input "Hoogle query: "
-        search (g.hoogle_last_query)
+        g.hoogle_last_query = ui.input (cfg, T (search) (g.hoogle_last_query))
+        -- g.hoogle_last_query = fn.input "Hoogle query: "
+        -- search (g.hoogle_last_query)
 end }

@@ -1,14 +1,14 @@
+local T = require "utils.luq".applicator.thunk
+
 local g      = vim.g
 local env    = vim.env
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local iter   = vim.iter
 local levels = vim.log.levels
-
-local icons = Icon.Misc
+local icons  = Icon.Misc
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 hlq "Mason"
 { "Error", "DiagnosticError" }
     { "Muted", "Comment" }
@@ -30,8 +30,7 @@ hlq "Mason"
     { "HighlightBlockBoldSecondary", "Search" }
     { "Normal", "Normal" }
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+---- PACKAGES ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local ensure_installed = {
         ---- ASM ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         "asm-lsp",
@@ -58,8 +57,11 @@ local ensure_installed = {
         ---- HASKELL -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
         "hlint",
         "ormolu",
-        "fourmolu",
+        -- "fourmolu",
         -- "haskell-language-server",
+
+        ---- ELIXIR ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        "elixir-ls",
 
         ---- MISC --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
         "gdscript-formatter",
@@ -76,14 +78,14 @@ local function notify(msg, level, opts)
         if not opts then opts = {} end
         opts.title = "Mason"
         opts.icon  = Icon.Misc.package
-        fnot (msg, levels[level:upper ()], opts)
+        vim.notify (msg, levels[level:upper ()], opts)
 end
 
 local function enableLsps()
         local installed_packs  = require "mason-registry".get_installed_packages ()
         local lsp_config_names = iter (installed_packs)
             :fold ({}, function(acc, pack)
-                    table.insert (acc, pack.spec.neovim and pack.spec.neovim.lspconfig)
+                    table.insert (acc, pack.spec.neovim and pack.spec.neovim.lspconfig) ---@diagnostic disable-line: undefined-field
                     return acc
             end)
         lsp.enable (lsp_config_names)
@@ -99,11 +101,11 @@ local function installOrUpdate(pack, version)
                 if not success then
                         mode = version and "update" or "install"
                         msg  = ("[%s] failed to %s: %s"):format (pack.name, mode, error)
-                        notify (msg, "error", { id = "mason.install" })
+                        vim.schedule (T (notify) (msg, "error", { id = "mason.install" }))
                 end
                 mode = version and ("updated to %s"):format (version) or "installed"
                 msg  = ("[%s] %s "):format (pack.name, mode)
-                notify (msg, "info", { id = "mason.install" })
+                vim.schedule (T (notify) (msg, "info", { id = "mason.install" }))
         end)
 end
 
@@ -115,7 +117,7 @@ local function syncPackages()
                     :each (function(packName)
                             if not mason_reg.has_package (packName) then
                                     local msg = ("No package [%s] available."):format (packName)
-                                    return vim.notify (msg, vim.log.levels.WARN, { title = "mason" })
+                                    return vim.notify (msg, levels.WARN, { title = "mason" })
                             end
                             local pack = mason_reg.get_package (packName)
                             if not pack:is_installed () then return installOrUpdate (pack) end

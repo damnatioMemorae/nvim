@@ -1,9 +1,8 @@
 local T = require "utils.luq".applicator.thunk
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local bo     = vim.bo
 local fn     = vim.fn
+local hl     = vim.hl
 local ts     = vim.treesitter
 local uv     = vim.uv
 local ui     = vim.ui
@@ -20,7 +19,7 @@ local function bufferInfo()
         local clients       = lsp.get_clients { bufnr = 0 }
         local longest_name  = vim
             .iter (clients)
-            :fold (0, function(acc, client) return math.max (acc, #client.name) end)
+            :fold (0, function(acc, client) return math.max (acc, #client.name) end) ---@param client vim.lsp.ClientConfig
         local lsps          = vim.tbl_map (function(client)
                                                    local pad  = (" "):rep (math.min (longest_name - #client.name)).." "
                                                    local root = client.root_dir
@@ -65,19 +64,16 @@ local function nodeAtCursor()
         local end_row, end_col     = node:end_ ()
         local ns                   = api.nvim_create_namespace "node-highlight"
         case (start_row) {
-                end_row = function()
-                        api.nvim_buf_add_highlight (0, ns, config.hlGroup, start_row, start_col, end_col)
-                end,
+                end_row = T (hl.range) (0, ns, config.hlGroup, { start_row, start_col }, { start_row, end_col }),
                 _       = function()
-                        api.nvim_buf_add_highlight (0, ns, config.hlGroup, start_row, start_col, -1)
+                        hl.range (0, ns, config.hlGroup, { start_row, start_col }, { start_row, -1 })
                         local lnum = start_row + 1
                         while lnum < end_row do
-                                api.nvim_buf_add_highlight (0, ns, config.hlGroup, lnum, 0, -1)
+                                hl.range (0, ns, config.hlGroup, { lnum, 0 }, { lnum, -1 })
                                 lnum = lnum + 1
                         end
-                        api.nvim_buf_add_highlight (0, ns, config.hlGroup, end_row, 0, end_col)
-                end,
-        }
+                        hl.range (0, ns, config.hlGroup, { end_row, 0 }, { end_row, end_col })
+                end }
         vim.defer_fn (T (api.nvim_buf_clear_namespace) (0, ns, 0, -1),                                        config.hlDuration)
         vim.defer_fn (T (api.nvim_buf_clear_namespace) (0, api.nvim_create_namespace "searchCounter", 0, -1), 1)
 end

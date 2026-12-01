@@ -1,4 +1,4 @@
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
 
 local v      = vim.v
@@ -12,7 +12,6 @@ local iter   = vim.iter
 local levels = vim.log.levels
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param path string
 ---@param oneOf string[]
 ---@return boolean
@@ -40,7 +39,6 @@ local function fmtPathForStatusbar(path)
 end
 
 ---- GET FILES -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@return string?
 local function getAltBuffer()
         local listed_bufs = fn.getbufinfo { buflisted = 1 }
@@ -105,7 +103,6 @@ local function getMostChangedFile()
 end
 
 ---- GOTO ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function gotoAltFile()
         if bo.buftype ~= "" then return notify ("Cannot do that in special buffer.", "warn") end
         case (getAltBuffer () or getAltOldfile ()) {

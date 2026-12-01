@@ -17,7 +17,6 @@ g.fold_mode = "rec"
 hlDyn "FoldText" "LspInlayHint"
 
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 o.foldtext = function()
         local start   = fn.getline (v.foldstart)
         local indent  = start:match "^%s*" or ""
@@ -32,7 +31,6 @@ o.foldtext = function()
 end
 
 ---- INLINE FOLD ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local folds    = {}
 local prev_pos = {}
 
@@ -153,7 +151,6 @@ end
 auq "CursorMoved" { callback = keepCursorVisible }
 
 ---- NAVIGATION ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param winid number
 ---@param f fun(): any
 ---@return any
@@ -238,7 +235,6 @@ local function prev()
 end
 
 ---- OPERATIONS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function getMaxFoldLvl()
         return iter (fn.range (1, api.nvim_buf_line_count (0)))
             :enumerate ()
@@ -273,9 +269,8 @@ local function wrapper(act)
 end
 
 ---- KEYMAP --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local nx = { "n", "x" }
-submode "n" "<C-l>" "fold" {
+submap "n" "<C-l>" "fold" {
         { "k",         prev,  desc = "Fold prev",      nowait = true },
         { "j",         "zj^", desc = "Fold next",      nowait = true },
         { "h",         "zC^", desc = "Fold close",     nowait = true },

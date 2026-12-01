@@ -1,6 +1,7 @@
 ;extends
 
 [
+        (case)
         (bind)
         (list)
         (let_in)

@@ -1,16 +1,18 @@
-hlq "TinyInlineDiagnosticVirtualText"
-{ "Error", "DiagnosticVirtualTextError" }
-    { "Warn", "DiagnosticVirtualTextWarn" }
-    { "Info", "DiagnosticVirtualTextInfo" }
-    { "Hint", "DiagnosticVirtualTextHint" }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "rachartier/tiny-inline-diagnostic.nvim",
         event    = "LspAttach",
         priority = 5000,
         keys     = { { "<leader>od", Toggle.diagnostics, desc = "Toggle - LSP Diagnostics" } },
         opts     = {
+                hl      = {
+                        error        = "DiagnosticVirtualTextError",
+                        warn         = "DiagnosticVirtualTextWarn",
+                        info         = "DiagnosticVirtualTextInfo",
+                        hint         = "DiagnosticVirtualTextHint",
+                        arrow        = "NonText",
+                        background   = "CursorLine",
+                        mixing_color = "Normal",
+                },
                 signs   = {
                         left         = "",
                         right        = "",

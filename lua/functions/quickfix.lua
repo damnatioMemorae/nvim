@@ -1,4 +1,4 @@
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
 
 local g         = vim.g
@@ -11,7 +11,6 @@ local iter      = vim.iter
 g.quickfix_mode = "c"
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 hlq
 "Qf"
     { "LineNr", "String" }
@@ -19,7 +18,6 @@ hlq
     { "Filename", "Directory" }
 
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local ns = api.nvim_create_namespace "QfList"
 local type_hilights = {
         E     = "DiagnosticSignError",
@@ -29,6 +27,7 @@ local type_hilights = {
         H     = "DiagnosticSignHint",
         error = "DiagnosticSignError",
 }
+
 local function getLines(ttt)
         local lines = {}
         for _, tt in ipairs (ttt) do
@@ -40,6 +39,7 @@ local function getLines(ttt)
         end
         return lines
 end
+
 local function shortPath(path)
         local sep       = string.sub (package.config, 1, 1)
         local as_raw    = { "nvim$" }
@@ -65,6 +65,7 @@ local function shortPath(path)
             :totable ()
         return table.concat (shortened, sep)
 end
+
 local function applyHighlights(bufnr, ttt)
         api.nvim_buf_clear_namespace (bufnr, ns, 0, -1)
         for i, tt in ipairs (ttt) do
@@ -75,7 +76,8 @@ local function applyHighlights(bufnr, ttt)
                 end
         end
 end
-o.quickfixtextfunc = function(info)
+
+local function quickfixtextfunc(info)
         local what = { id = info.id, items = 1, qfbufnr = 1 }
         local list = case (info.quickfix) {
                 [1] = T (fn.getqflist) (what),
@@ -108,32 +110,28 @@ o.quickfixtextfunc = function(info)
 end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local item   = function(what)
+local function item(what)
         return function(fallback)
                 local prefix = "silent "..g.quickfix_mode
                 pcmd (prefix..what) (prefix..fallback)
                 cmd "normal! zv"
         end
 end
-local toggle = function(key, h, w)
+local function toggle(key, h, w)
         local function perc(_) return function(__) return math.floor (o[_] * __ * 0.01) end end
         local prefix   = "silent! "..g.quickfix_mode
-        local split    = case (key) {
-                [X.lower] = { "", "resize "..perc "lines" (h or 50) },
-                [X.upper] = { "wincmd L", "vertical resize "..perc "columns" (w or 50) } }
         local list_win = case (g.quickfix_mode) {
-                c = function() return fn.getqflist { winid = true }.winid ~= 0 end,
-                l = function() return fn.getloclist (0, { winid = true }).winid ~= 0 end }
-        cmd (list_win and prefix.."close" or prefix.."open")
+                c = T (fn.getqflist) { winid = true },
+                l = T (fn.getloclist) (0, { winid = true }) }
+        cmd (list_win.winid ~= 0 and prefix.."close" or prefix.."open")
         case (bo.buftype) { quickfix = function()
-                cmd (split[1])
-                cmd (split[2])
-                cmd "wincmd p"
+                api.nvim_win_set_config (list_win.winid, case (key) {
+                        [X.lower] = { split = "below", height = perc "lines" (h or 50) },
+                        [X.upper] = { split = "right", width = perc "columns" (w or 50) } })
         end }
 end
 
-iter { "q", "Q" }:each (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 25), desc = "User: Toggle List" } end)
+iter { "q", "Q" }:each (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 30), desc = "User: Toggle List" } end)
 kmq
 { "<LocalLeader>q", Toggle.qfMode, desc = "User: Toggle List quickfix_mode" }
     { "<M-Y>", pcmd ("silent "..g.quickfix_mode.."older"), desc = "User: List older" }
@@ -144,6 +142,7 @@ kmq
     { "<M-i>", T (item "nfile") "first", desc = "User: List file next" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+o.quickfixtextfunc = quickfixtextfunc
 cmd "packadd cfilter"
 cmq "Filter" (function(opts)
         local bang = ""

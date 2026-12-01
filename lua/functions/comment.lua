@@ -10,7 +10,6 @@ local config = {
 }
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local ModeChanged = auq "ModeChanged"
 local function setupReplaceModeHelpersForComments()
         ModeChanged {
@@ -47,7 +46,6 @@ local function setupReplaceModeHelpersForComments()
 end
 
 ---- COMMANDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param replaceModeLabel? any
 local function commentHr(replaceModeLabel)
         assert (bo.commentstring ~= "", "Comment string not set for "..bo.ft)

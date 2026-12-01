@@ -42,7 +42,7 @@ local function wrap(startWrap, endWrap)
                     or ""
                 insert        = ("[%s](%s)"):format (text, clipboard_url)
         end
-        local prev_opt    = opt.iskeyword:get ()
+        local prev_opt    = opt.iskeyword:get () ---@cast prev_opt vim.Option
         local should_undo = false
         if mode == "n" then
                 opt.iskeyword:append { startWrap:sub (1, 1), endWrap:sub (1, 1) }
@@ -65,8 +65,7 @@ local function wrap(startWrap, endWrap)
                         local cur_line = api.nvim_get_current_line ()
                         local new_line = cur_line:sub (1, col)..insert..cur_line:sub (col + 1)
                         api.nvim_set_current_line (new_line)
-                end,
-        }
+                end }
         if startWrap == "mdlink" then
                 api.nvim_win_set_cursor (0, { row, col + 1 })
                 if clipboard_url == "" and text ~= "" then cmd.normal { "f)", bang = true } end
@@ -116,8 +115,7 @@ local function autoBullet(key)
                         local next_line = continued..after_cur
                         api.nvim_buf_set_lines (0, row - 1, row, false, { before_cur, next_line })
                         api.nvim_win_set_cursor (0, { row + 1, #continued })
-                end,
-        }
+                end }
 end
 
 local function followMdlinkOrWikilink()
@@ -164,13 +162,14 @@ local function followMdlinkOrWikilink()
                 local mdlink_start = line:find (mdlink_pattern)
                 local wiki_start   = line:find (wikilink_pattern)
                 local url_start    = line:find (url_pattern)
-                local closest      = math.min (mdlink_start or math.huge, wiki_start or math.huge,
-                                               url_start or math.huge)
+                local closest      = math.min (mdlink_start
+                                               or math.huge, wiki_start
+                                               or math.huge, url_start
+                                               or math.huge)
                 case (closest) {
                         [mdlink_start] = function() mdlink = line:match (mdlink_pattern) end,
                         [wiki_start]   = function() wikilink = line:match (wikilink_pattern) end,
-                        [url_start]    = function() url = line:match (url_pattern) end,
-                }
+                        [url_start]    = function() url = line:match (url_pattern) end }
         end
         if mdlink or url then
                 local is_file_link = not url and not vim.startswith (mdlink, "http")
@@ -226,8 +225,7 @@ local function cycle(type)
                                     :gsub ("^(%s*)(.*)", "%1- [ ] %2")
                         end
                 end,
-                _    = function() error (("Unknown type for `.cycle()`: `%s`"):format (type)) end,
-        }
+                _    = function() error (("Unknown type for `.cycle()`: `%s`"):format (type)) end }
         api.nvim_set_current_line (updated)
         local diff = #updated - #cur_line
         api.nvim_win_set_cursor (0, { lnum, math.max (1, col + diff) })

@@ -59,7 +59,6 @@ require "lazy".setup {
 }
 
 ---- TEST FOR DUPLICATE KEYS -----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function checkForDuplicateKeys()
         local already_mapped = {}
         local function check(mode, lhs)

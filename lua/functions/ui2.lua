@@ -1,3 +1,4 @@
+local T        = require "utils.luq".applicator.thunk
 local ui2      = require "vim._core.ui2"
 local messages = require "vim._core.ui2.messages"
 
@@ -13,7 +14,6 @@ local border     = Border.Default.Normal
 
 local o_msg_show   = messages.msg_show
 local orig_set_pos = messages.set_pos
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local _targets = {
@@ -101,6 +101,8 @@ local skip_messages = {
         " lines indented",
 }
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 local function normalizedContent(src)
         if type (src) ~= "table" then return tostring (src or "") end
         return table.concat (iter (src)
@@ -110,67 +112,44 @@ local function normalizedContent(src)
                 :totable ())
 end
 
-local function overrideMsgWin()
-        local win = ui2.wins and ui2.wins.msg
-        if not (win and api.nvim_win_is_valid (win)) then return end
-        if api.nvim_win_get_config (win).hide then return end
-        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall (api.nvim_win_set_config, win, {
-                relative  = "editor",
-                anchor    = "NE",
-                row       = 2,
-                col       = o.columns,
-                border    = border,
-                style     = "minimal",
-                title     = last_title and { { last_title, last_hl } } or nil,
-                title_pos = last_title and "center" or nil,
-        })
-end
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local function overridePagerWin()
-        local win = ui2.wins and ui2.wins.pager
-        if not (win and api.nvim_win_is_valid (win)) then return end
-        if api.nvim_win_get_config (win).hide then return end
-        local height = api.nvim_win_get_height (win)
-        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall (api.nvim_win_set_config, win, {
-                border    = border,
-                height    = height,
-                style     = "minimal",
-                title     = last_title and { { last_title, last_hl } } or nil,
-                title_pos = last_title and "center" or nil,
-        })
+local function override(config)
+        return function(winType)
+                local win = ui2.wins and ui2.wins[winType]
+                if not (win and api.nvim_win_is_valid (win)) then return end
+                if api.nvim_win_get_config (win).hide then return end
+                local height = api.nvim_win_get_height (win)
+                pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
+                pcall (api.nvim_win_set_config, win, vim.tbl_extend ("keep", config or {}, {
+                        style     = "minimal",
+                        height    = height,
+                        border    = border,
+                        title     = last_title and { { last_title, last_hl } } or nil,
+                        title_pos = last_title and "center" or nil,
+                }))
+        end
 end
-
-local function overrideDialogWin()
-        local win = ui2.wins and ui2.wins.dialog
-        if not (win and api.nvim_win_is_valid (win)) then return end
-        if api.nvim_win_get_config (win).hide then return end
-        local height = api.nvim_win_get_height (win)
-        pcall (api.nvim_set_option_value, "winhighlight", hl_str, { win = win })
-        pcall (api.nvim_win_set_config, win, {
-                border    = border,
-                height    = height,
-                style     = "minimal",
-                title     = last_title and { { last_title, last_hl } } or nil,
-                title_pos = last_title and "center" or nil,
-        })
-end
-
+local msg_config = {
+        height   = nil,
+        relative = "editor",
+        anchor   = "NE",
+        row      = 2,
+        col      = o.columns,
+}
 messages.set_pos = function(tgt)
         orig_set_pos (tgt)
         case (tgt) {
-                pager  = overridePagerWin,
-                dialog = overrideDialogWin,
-                msg    = overrideMsgWin,
-                _      = overrideMsgWin }
+                dialog = override (),
+                pager  = override (),
+                msg    = override (msg_config),
+                _      = T (override (msg_config)) "msg" }
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 messages.msg_show = function(kind, content, replaceLast, history, append, id, trigger)
         if kind == "bufwrite" then return end
         local msg = normalizedContent (content)
-        if iter (skip_messages):any (function(pat) return msg:find (pat) ~= nil end) then ---@param pat string
-                return
-        end
+        if iter (skip_messages):any (function(pat) return msg:find (pat) ~= nil end) then return end ---@param pat string
         o_msg_show (kind, content, replaceLast, history, append, id, trigger)
 end

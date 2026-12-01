@@ -1,8 +1,9 @@
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 
 local cmd  = vim.cmd
 local lsp  = vim.lsp
 local iter = vim.iter
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function getActiveParamIndex(_signature)
         local line          = vim.api.nvim_get_current_line ()

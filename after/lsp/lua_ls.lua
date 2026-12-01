@@ -150,7 +150,6 @@ local function makeGlob(libs)
 end
 local function onInit(client)
         local path = uv.cwd ()
-
         if path == fn.stdpath "config" then
                 client.config.settings.Lua = vim.tbl_deep_extend ("force", client.config.settings.Lua, {
                         workspace       = { library = nvim_libs, ignoreDir = "templates" },
@@ -204,7 +203,7 @@ return {
                         language      = { fixIndent = true, completeAnnotation = true },
                         type          = { castNumberToInteger = true, checkTableShape = true, inferParamType = true },
                         typeFormat    = { config = { auto_complete_end = "true", auto_complete_table_sep = "true", format_line = "true" } },
-                        workspace     = { preloadFileSize = 20000, useGitignore = false },
+                        workspace     = { preloadFileSize = 20000, useGitignore = true },
                 },
         },
         on_init      = onInit,

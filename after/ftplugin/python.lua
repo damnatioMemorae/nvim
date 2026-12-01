@@ -17,14 +17,12 @@ opt_l.listchars:append { multispace = " " }
 opt_l.formatoptions:append "r"
 
 ---- VIRTUAL ENVIRONMENT -------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 vim.defer_fn (function()
                       local venv = (uv.cwd () or "").."/.venv"
                       if uv.fs_stat (venv) then env.VIRTUAL_ENV = venv end ---@diagnostic disable-line: name-style-check
               end, 1)
 
 ---- ABBREVIATIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 abbr "True" "true"
 abbr "False" "false"
 abbr "strip" "trim"
@@ -38,7 +36,6 @@ non "nil"
 non "none"
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 bkmq { "g/", function()
         cmd.normal { '"zyi"vi"', bang = true }
 

@@ -42,7 +42,6 @@ bkmq { "+", T (plusPlusMinusMinus) "+", desc = "User: i++  i = i + 1", mode =
 bkmq { "-", T (plusPlusMinusMinus) "-", desc = "User: i--  i = i - 1", mode = "i" }
 
 ---- AUTO-COMMA FOR TABLES -----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 auq "TextChangedI" {
         desc     = "User (buffer-specific): auto-comma for tables",
         buffer   = 0,
@@ -56,7 +55,6 @@ auq "TextChangedI" {
         end }
 
 ---- YANK MODULE NAME ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 bkmq { "<leader>ym", function()
         local abs_path = api.nvim_buf_get_name (0)
         local rel_path = abs_path:sub (#(uv.cwd ()) + 2)

@@ -5,7 +5,7 @@ local T = require "utils.luq".applicator.thunk
 local refactor = function(_) return require "refactoring"[_] () end
 local nx       = { "n", "x" }
 local r        = T (refactor)
-submode { "n", "x" } "<LocalLeader>z" "refactor" {
+submap { "n", "x" } "<LocalLeader>z" "refactor" {
         { "i", r "inline_var",     expr = true, mode = nx },
         { "I", r "inline_func",    expr = true, mode = nx },
         { "e", r "extract_var",    expr = true, mode = nx },

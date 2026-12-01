@@ -10,7 +10,7 @@ hlq "Winshift"
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "sindrets/winshift.nvim",
-        keys = { { "<leader>W", "<cmd>WinShift<CR>" } },
+        keys = { { "<leader>w", "<cmd>WinShift<CR>" } },
         opts = {
                 highlight_moving_win = true,
                 focused_hl_group     = "NormalFloat",

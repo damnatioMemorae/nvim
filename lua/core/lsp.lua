@@ -1,4 +1,3 @@
-local M    = require "utils.luq".applicator.memo
 local T    = require "utils.luq".applicator.thunk
 local nano = require "functions.nano-plugins"
 
@@ -21,7 +20,6 @@ local iter   = vim.iter
 local levels = vim.log.levels
 
 ---- DIAGNOSTICS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local hl       = "DiagnosticVirtualText"
 local severity = diag.severity
 local signs    = {
@@ -42,7 +40,6 @@ diag.config {
 }
 
 ---- HANDLERS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local OriginalRenameHandler         = lsp.handlers["textDocument/rename"]
 lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
         OriginalRenameHandler (err, result, ctx, config)
@@ -77,7 +74,6 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
 end
 
 ---- POPUP ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local orig_hover       = lsp.buf.hover
 local orig_signature   = lsp.buf.signature_help
 local orig_open_float  = diag.open_float
@@ -121,7 +117,6 @@ lsp.buf.signature_help = T (orig_signature) (signature)
 diag.open_float        = T (orig_open_float) (float)
 
 ---- FUNCITONS -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local CursorHold      = auq "CursorHold"
 local CursorMoved     = auq "CursorMoved"
 local CompleteChanged = auq "CompleteChanged"
@@ -310,8 +305,7 @@ local function onTypeFormat(client, buf) ---@diagnostic disable-line: unused-loc
         end
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+---- SETUP ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local funcs = {
         autoHover         = autoHover,
         completion        = completion,
@@ -331,8 +325,8 @@ auq "LspAttach" {
         desc     = "LSP stuff",
         group    = augroup ("LSP", { clear = true }),
         callback = function(ctx)
-                local client = M (function() return assert (lsp.get_client_by_id (ctx.data.client_id)) end)
-                iter (opts):each (function(func, enabled) if enabled then funcs[func] (client (), ctx.buf) end end)
+                local client = assert (lsp.get_client_by_id (ctx.data.client_id))
+                iter (opts):each (function(func, enabled) if enabled then funcs[func] (client, ctx.buf) end end)
         end }
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

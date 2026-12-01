@@ -1,6 +1,5 @@
-local X = require "utils.luq".matching.pattern
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
-local M = require "utils.luq".applicator.memo
 
 local com  = require "functions.comment"
 local mag  = require "functions.magnet"
@@ -241,9 +240,9 @@ kmq -- CMDLINE
     { "<up>", "<C-p>", desc = "User: Cmdline completion scroll up", mode = c }
     { "<down>", "<C-n>", desc = "User: Cmdline completion scroll down", mode = c }
 
-submode (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
-        { "<M-x>", "<cmd>@:<CR>",                                       desc = "User: Repeat last command" },
-        { "<M-y>", "<cmd>%y<CR><Esc>",                                  desc = "User: Yank entire buffer",          silent = true, oneshot = true },
+submap (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
+        { "<M-x>", "<cmd>@:<CR>",                                       desc = "User: Repeat last command",         oneshot = true },
+        { "<M-y>", "<cmd>%y<CR><Esc>",                                  desc = "User: Yank entire buffer",          oneshot = true, silent = true },
         { "<M-f>", ":find ",                                            desc = "User: Find file" },
         { "<M-w>", ":s///g<left><left><left>",                          desc = "User: Find & replace",              mode = x },
         { "<M-g>", T (nano.far "g") (),                                 desc = "User: Global command",              mode = x },
@@ -251,13 +250,17 @@ submode (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
         { "<M-G>", T (nano.far "g") (T (fn.expand) "<cword>"),          desc = "User: Global command" },
         { "<M-w>", T (nano.far "%s") (T (fn.input) "search-pattern: "), desc = "User: Find & replace" },
         { "<M-W>", T (nano.far "%s") (T (fn.expand) "<cword>"),         desc = "User: Replace <cword> under cursor" },
-        { "<M-r>", function()
+        { "<M-d>", function() -- DELETE MATCHING LINES
+                local input = fn.input "delete-line: "
+                return input ~= "" and cmd (":g/"..input.."/d")
+        end, desc = "User: Delete matching lines" },
+        { "<M-r>", function() -- RELOAD CONFIG FILE
                 local input   = fn.input "source-lua: "
                 local luafile = vim.endswith (input, ".lua") and input or input..".lua"
                 local command = "luafile "..fn.stdpath "config".."/"
                 return input ~= "" and cmd (command..luafile)
         end, desc = "User: Source config file" },
-        { "<M-c>", function()
+        { "<M-c>", function() -- COMPILE MODE
                 cmd "w"
                 if vim.o.makeprg == "" or vim.o.makeprg == "make" then
                         local makeprg = fn.input "compile-command: "
@@ -265,32 +268,27 @@ submode (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
                         cmd "silent! "
                 end
                 cmd "silent! make!"
-                auq "BufWritePost" { command = "silent! make!" }
-        end, desc = "User: Use last compilation command" },
-        { "<M-C>", function()
+                -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
+        end, desc = "User: Use last compilation command", oneshot = true },
+        { "<M-C>", function() -- COMPILE MODE
                 local makeprg = fn.input "compile-command: "
                 api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
                 if makeprg then cmd "silent! make!" end
-                auq "BufWritePost" { command = "silent! make!" }
-        end, desc = "User: Enter compilation command" },
-        { "<M-d>", function()
-                local input = fn.input "delete-line: "
-                return input ~= "" and cmd (":g/"..input.."/d")
-        end, desc = "User: Delete matching lines" } }
+                -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
+        end, desc = "User: Enter compilation command" } }
 
 do -- CMD SPLIT
         local split = function(mode)
                 return function()
-                        local command   = M (fn.getcmdline) ()
+                        local command   = fn.getcmdline
                         local shell_cmd = command:match "^!%s*(.*)"
                         return "<C-\\>e"
                             ..fn.string (guard {
-                                    { shell_cmd,                                          M (string.format) ("%s terminal %s", mode, shell_cmd) },
-                                    { not command:match ("^%s*"..vim.pesc (mode).."%s+"), M (string.format) ("%s terminal %s", mode, shell_cmd) } })
+                                    { shell_cmd,                                          ("%s terminal %s"):format (mode, shell_cmd) },
+                                    { not command:match ("^%s*"..vim.pesc (mode).."%s+"), ("%s terminal %s"):format (mode, shell_cmd) } })
                             .."<CR><CR>"
                 end
         end
-
         kmq
         { "<M-CR>", split "tab", mode = c, expr = true }
             { "<C-l>", split "vertical", mode = c, expr = true }
@@ -355,7 +353,7 @@ kmq -- WINDOW
     { "<M-W>", "<cmd>only<CR>", desc = "User: Close other windows" }
     { "<M-n>", "<cmd>vertical split #<CR>", desc = "User: Split altfile" }
     { "<C-n>", "<cmd>messages<CR>", desc = "User: Open messages window/pager" }
-submode (nt) "<C-e>" "window" { -- WINDOW
+submap (nt) "<C-e>" "window" { -- WINDOW
         { "<C-h>",     p.."<C-w>h",  mode = nt },
         { "<C-j>",     p.."<C-w>j",  mode = nt },
         { "<C-k>",     p.."<C-w>k",  mode = nt },

@@ -16,7 +16,6 @@ local iter    = vim.iter
 local augroup = vim.api.nvim_create_augroup
 
 ---- GENERAL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local general        = augroup ("General Autocmds", { clear = true })
 local FileType       = auq "FileType"
 local CmdLineChanged = auq "CmdlineChanged"
@@ -146,7 +145,6 @@ do -- VIRTUAL EDIT & MODES
 end
 
 ---- CMDLINE -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 CmdLineChanged { -- FUZZY COMPLETION
         pattern  = { ":", "/", "?", "v", "vimgrep" },
         callback = function()
@@ -179,7 +177,6 @@ CmdLineChanged { -- COLORSCHEME LIVE PREVIEW
         end }
 
 ---- ATOM ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 do -- REPEAT LAST MOTION
         local key = '"'
         local last
@@ -198,7 +195,6 @@ do -- REPEAT LAST MOTION
 end
 
 ---- `q` and `Esc` -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 auq "FileType" {
         desc     = "User: Quit windows with both `Esc` and `q`",
         group    = general,
@@ -219,7 +215,6 @@ auq "FileType" {
         callback = function(ctx) kmq { "<Esc>", "<cmd>q<CR>", buf = ctx.buf, silent = true, nowait = true } end }
 
 ---- AUTO-CLOSE DELETED BUFFERS ------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 auq "FocusGained" {
         desc     = "User: Close all non-existing buffers on `FocusGained`.",
         callback = function()
@@ -245,15 +240,13 @@ auq "FocusGained" {
                         if api.nvim_buf_get_name (0) ~= "" then return end
                         for _, file in ipairs (v.oldfiles) do
                                 if uv.fs_stat (file) and fs.basename (file) ~= "COMMIT_EDITMSG" then
-                                        cmd.edit (file)
-                                        return
+                                        return cmd.edit (file)
                                 end
                         end
                 end)
         end }
 
 ---- AUTO-NOHL & INLINE SEARCH COUNT -------------------------------------------------------------------------------------------------------------------------------------------------------
-
 do
         local prev_key
         local config = { scrollbarWidth = 3, ignoredPrevNormalModeKeys = { "g", g.mapleader } }
