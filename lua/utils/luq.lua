@@ -125,32 +125,25 @@ local function guard(branches)
         end
 end
 
----@param act function
----@return any
-local function execute(act, val)
-        if type (act) == "function" then return act (val) end
-        return act
-end
-
----@param val any
----@param pat any
----@return any
-local function matches(val, pat)
-        if type (pat) == "function" then return val == pat (val) end
-        if type (pat) == "table" then
-                for _, candidate in ipairs (pat) do
-                        if matches (val, candidate) then return true end
-                end
-                return false
-        end
-        return val == pat
-end
-
 ---@alias MatchAction any|fun(value: any): any
 ---@alias MatchCases table<any, MatchAction>
 ---@param val MatchAction
 ---@return fun(cases: MatchCases): any
 local function case(val)
+        local function execute(action, value)
+                if type (action) == "function" then return action (value) end
+                return action
+        end
+        local function matches(value, pattern)
+                if type (pattern) == "function" then return value == pattern (value) end
+                if type (pattern) == "table" then
+                        for _, candidate in ipairs (pattern) do
+                                if matches (value, candidate) then return true end
+                        end
+                        return false
+                end
+                return value == pattern
+        end
         return function(cases)
                 for pat, act in pairs (cases) do
                         if pat ~= "_" and matches (val, pat) then return execute (act, val) end

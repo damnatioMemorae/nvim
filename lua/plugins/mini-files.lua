@@ -10,6 +10,7 @@ local levels = vim.log.levels
 
 local border_width  = 1
 local show_dotfiles = true
+local trash_dir     = fn.stdpath "data".."/mini.files/trash"
 
 hlq "MiniFiles"
 { "TitleFocused", "Directory" }
@@ -123,9 +124,9 @@ User { -- MARKS
                         vim.notify ("confirmed", levels.WARN)
                         return 1
                 end
-                setMark "n" (fn.stdpath "config") "Config"
+                setMark "t" (trash_dir) "Trash directory"
                 setMark "w" (fn.getcwd) "Working directory"
-                setMark "t" (fn.stdpath "data".."/mini.files/trash") "Trash directory"
+                setMark "n" (fn.stdpath "config") "Config"
                 setMark "l" (fn.stdpath "data".."/lazy") "Lazy directory"
                 setMark "h" (fn.expand "~/.config/hypr") "Hypr directory"
                 setMark "h" "~" "Home directory"
@@ -173,6 +174,7 @@ User { -- KEYMAPS
 return {
         "nvim-mini/mini.files",
         keys = { { "<leader>e", open }, { "<leader>E", current } },
+        init = fn.isdirectory (trash_dir) and fs.mkdir (trash_dir, { parents = true }),
         opts = {
                 content  = { filter = nil, highlight = nil, prefix = prefix, sort = nil },
                 mappings = {

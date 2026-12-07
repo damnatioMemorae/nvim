@@ -285,10 +285,10 @@ submap "n" "<C-l>" "fold" {
         { "<C-L>",     "zR",  desc = "Fold open all",  nowait = true, mode = nx } }
 
 kmq
-{ "<Up>", wrapper (prev), desc = "User: Fold prev" }
-    { "<Down>", wrapper "zj^", desc = "User: Fold next" }
-    { "<Left>", wrapper "zc^", desc = "User: Fold close" }
-    { "<Right>", wrapper "zo^", desc = "User: Fold open" }
+{ "<Up>", wrapper (prev), desc = "User: Fold prev", mode = nx }
+    { "<Down>", wrapper "zj^", desc = "User: Fold next", mode = nx }
+    { "<Left>", wrapper "zc^", desc = "User: Fold close", mode = nx }
+    { "<Right>", wrapper "zo^", desc = "User: Fold open", mode = nx }
 
 iter { "1", "2", "3", "4", "5", "6", "7", "8", "9" }
     :each (function(_) keymapq { "<M-".._..">", T (setFoldLvl) (tonumber (_) - 1) } end)

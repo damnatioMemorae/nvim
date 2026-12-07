@@ -187,12 +187,12 @@ local function scrollLspOrOtherWin(lines)
         local winid = b.lsp_floating_preview
         if not winid then
                 local other_win = iter (api.nvim_tabpage_list_wins (0))
-                    :find (function(win) ---@param win integer
-                            local not_floating = api.nvim_win_get_config (win).relative == ""
-                            local not_this_win = api.nvim_get_current_win () ~= win
+                    :find (function(_) ---@param _ integer
+                            local not_floating = api.nvim_win_get_config (_).relative == ""
+                            local not_this_win = api.nvim_get_current_win () ~= _
                             return not_floating and not_this_win
                     end)
-                winid = other_win
+                winid           = other_win
         end
         if not winid then return vim.notify ("No other window found.", levels.WARN) end
         api.nvim_win_call (winid, T (fn.winrestview) { topline = fn.winsaveview ().topline + lines })

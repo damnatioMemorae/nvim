@@ -8,6 +8,39 @@ local cmd    = vim.cmd
 local iter   = vim.iter
 local levels = vim.log.levels
 
+---- WIN -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local function winq(buf)
+        return function(config)
+                return api.nvim_open_win (buf, true, config or {
+                        anchor   = "NW",
+                        col      = 0,
+                        row      = 0,
+                        height   = 10,
+                        border   = config.prompt and { "", " ", "", "", "", "", "", "" } or Border,
+                        relative = "cursor",
+                        style    = "minimal",
+                        title    = "TITLE PACEHOLDER",
+                        width    = 30,
+                })
+        end
+end
+
+local function wink(buf)
+        return function(config)
+                return api.nvim_open_win (buf, true, vim.tbl_extend ("keep", config or {}, {
+                        anchor   = "NW",
+                        col      = 0,
+                        row      = 0,
+                        height   = 10,
+                        border   = config.prompt and { "", " ", "", "", "", "", "", "" } or Border,
+                        relative = "cursor",
+                        style    = "minimal",
+                        title    = "TITLE PACEHOLDER",
+                        width    = 30,
+                }))
+        end
+end
+
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@param scope "g"|"o"|"opt"
 ---@return fun(opt: any)
@@ -309,7 +342,8 @@ local function submap(_modes)
                                 end
                                 local function exit(saved)
                                         cleanup (saved, mappings)
-                                        vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })
+                                        vim.keymap.set (entry_modes, pref, enter,
+                                                        { silent = true, desc = name, nowait = true })
                                         updateSubmap ""
                                 end
                                 enter = function()
@@ -343,6 +377,7 @@ M.commands   = {
         bcmq = curry (api.nvim_buf_create_user_command, 4), ---@type fun(buf: integer): fun(name: string): fun(cmd: any): fun(opts?: vim.api.keyset.user_command)
 }
 M.options    = { optq = optq }
+M.ui         = { wink = wink, winq = winq }
 M.highlights = { hl = hl, hlDyn = hlDyn, hlq = hlq, _linq = _linq }
 M.keymaps    = { submap = submap, abbr = bufAbbr, bkmq = bkmq, keymapq = keymapq, pcmd = pcmd, kmq = kmq "" } ---@diagnostic disable-line: redundant-parameter
 M.modules    = { req = req, lazyReq = lazyReq, safeReq = safeReq }

@@ -512,19 +512,14 @@ _linq --> SpecialChar
     "@string.special.url"
     "@lsp.type.string"
 
--- "@markup"
--- "@markup.heading"                    = { link      = "Title"          },
--- "@markup.heading.1.delimiter.vimdoc"
--- "@markup.heading.2.delimiter.vimdoc"
-
 hlq -- @markup.heading.
 "@markup.heading."
-    { "1.markdown", { fg = colors.red, bg = colors.surface0 } }
-    { "2.markdown", { fg = colors.red, bg = colors.surface0 } }
-    { "3.markdown", { fg = colors.red, bg = colors.surface0 } }
-    { "4.markdown", { fg = colors.red, bg = colors.surface0 } }
-    { "5.markdown", { fg = colors.red, bg = colors.surface0 } }
-    { "6.markdown", { fg = colors.red, bg = colors.surface0 } }
+    { "1.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
+    { "3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
+    { "4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
+    { "5.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },

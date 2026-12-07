@@ -43,7 +43,7 @@ local function diagnostics(props)
                         { counts.error.." ", group = "DiagnosticSignError" },
                         { counts.warn.." ",  group = "DiagnosticSignWarn" },
                         { counts.hint,       group = "DiagnosticSignHint" },
-                } or { "-diag", group = "" }) or { g.submap, group = "OkMsg" },
+                } or { "...", group = "" }) or { g.submap, group = "Constant" },
                 { "] ", group = "Comment" },
         }
 end
@@ -73,7 +73,6 @@ end
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "b0o/incline.nvim",
-        enabled = true,
         event   = "BufReadPost",
         init    = function()
                 o.statusline = " "

@@ -1,6 +1,5 @@
 local T    = require "utils.luq".applicator.thunk
 local nano = require "functions.nano-plugins"
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local g      = vim.g
@@ -49,8 +48,9 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
                 changed_files = iter (vim.tbl_keys (result.changes))
                     :map (function(uri) return "- "..fs.basename (vim.uri_to_fname (uri)) end) ---@param uri string
                     :totable ()
-                change_count  = iter (result.changes)
-                    :fold (0, function(sum, _, ch) return sum + #(ch.edits or ch) end)
+                change_count  = iter (result.changes):fold (0, function(sum, _, ch)
+                        return sum + #(ch.edits or ch)
+                end)
         elseif result.documentChanges then
                 changed_files = iter (result.documentChanges)
                     :map (function(file)
@@ -59,8 +59,9 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
                             return "* "..fs.basename (vim.uri_to_fname (uri))..extra
                     end)
                     :totable ()
-                change_count  = iter (result.documentChanges)
-                    :fold (0, function(sum, ch) return sum + (ch.edits and #ch.edits or 1) end)
+                change_count  = iter (result.documentChanges):fold (0, function(sum, ch)
+                        return sum + (ch.edits and #ch.edits or 1)
+                end)
         end
         assert (change_count > 0, "Unknown form of changes reported by LSP.")
         local s   = change_count > 1 and "s" or ""
@@ -340,8 +341,8 @@ kmq
     { "<leader>d", diag.setloclist, desc = "User: Diagnostic loclist" }
     { "<leader>D", diag.setqflist, desc = "User: Diagnostic quickfix" }
     { "<LocalLeader>s", diag.open_float, desc = "User: Diagnostics open float" }
-    { "<LocalLeader>f", "gF", desc = ("User: LSP Goto ").."File" }
     { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "User: LSP rename: camel/snake" }
+    { "<LocalLeader>f", "gF", desc = ("User: LSP Goto ").."File" }
     { "<LocalLeader>n", lsp.buf.rename, desc = "User: LSP rename" }
     { "<LocalLeader>D", lsp.buf.declaration, desc = "User: LSP Goto Declaration" }
     { "<LocalLeader>d", lsp.buf.definition, desc = "User: LSP Goto Definition" }

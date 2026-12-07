@@ -185,7 +185,7 @@ local picker = {
         formatters = { file = { filename_list = true } },
 }
 
-local pick = function(_) return Snacks.picker[_] () end
+local function pick(_) return Snacks.picker[_] () end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
@@ -196,7 +196,8 @@ return {
                 { "<leader><leader>f", T (pick) "files",              desc = "File Picker" },
                 { "<leader><leader>b", T (pick) "buffers",            desc = "Buffer Picker" },
                 { "<leader><leader>w", T (pick) "grep",               desc = "Grep Picker" },
-                { "<leader><leader>W", T (pick) "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
+                -- { "<leader><leader>W", T (pick) "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
+                { "<leader><leader>W", T (pick) "grep_buffers",       desc = "Grep Buffers" },
                 { "<leader><leader>k", T (pick) "keymaps",            desc = "Keymap (global)" },
                 { "<leader><leader>h", T (pick) "highlights",         desc = "Highlight Picker" },
                 { "<leader><leader>d", T (pick) "diagnostics_buffer", desc = "Show Buffer Diagnostics" },

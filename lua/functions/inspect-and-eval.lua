@@ -82,9 +82,9 @@ local function lspCapabilities()
         local clients = lsp.get_clients { bufnr = 0 }
         if #clients == 0 then return vim.notify ("No LSPs attached", levels.WARN) end
         ui.select (clients, {
-                           prompt      = "Select LSP:",
-                           kind        = "plain",
-                           format_item = function(client) return client.name end,
+                           prompt = "Select LSP:",
+                           kind   = "plain",
+                           fmt    = function(client) return client.name end,
                    }, function(client)
                            if not client then return end
                            local level = levels.DEBUG

@@ -14,6 +14,7 @@ opt_l.number         = false
 opt_l.buflisted      = false
 opt_l.relativenumber = false
 
+
 local mut_mode = function(_) g.quickfix_mode = _ end
 iter (api.nvim_list_wins ()):each (function(win) ---@param  win integer
         local info = fn.getwininfo (win)[1]
@@ -27,6 +28,8 @@ local jump = function(dir)
         cmd "normal! zv"
         cmd "wincmd p"
 end
+
+api.nvim_win_resize (api.nvim_get_current_win (), -1, math.floor (vim.o.lines * 30 * 0.01))
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bkmq { "<CR>", "<CR>" }

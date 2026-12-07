@@ -15,6 +15,6 @@ return {
                         border = Border.Default.Normal,
                         height = 0.6,
                 },
-                mappings = { quit = "<Esc>", open = "<LocalLeader>f" },
+                mappings = { quit = "<M-Esc>", open = "<LocalLeader>f" },
         },
 }

@@ -37,30 +37,25 @@ local function openTerminal(kind)
                 local terms = terminals ()
                 if #terms > 0 then buf = terms[1] end
         end
-        buf          = case (buf) {
+        buf       = case (buf) {
                 [X.nilq] = api.nvim_create_buf (false, true),
                 _        = id }
-        local config = case (kind) {
+        local win = winq (buf) (case (kind) {
                 hor  = {
                         width = math.floor (o.columns * 0.26),
                         split = "right",
-                        style = "minimal",
-                },
+                        style = "minimal" },
                 vert = {
                         height = math.floor (o.lines * 0.30),
                         split  = "below",
-                        style  = "minimal",
-                },
+                        style  = "minimal" },
                 full = {
                         relative = "editor",
                         width    = o.columns,
                         height   = o.lines - o.cmdheight,
                         row      = 0,
                         col      = 0,
-                        style    = "minimal",
-                },
-        }
-        local win    = api.nvim_open_win (buf, true, config)
+                        style    = "minimal" } })
         case (bo[buf].buftype) {
                 terminal = T (cmd) "startinsert",
                 _        = T (newTerminal) "default" }
@@ -103,7 +98,7 @@ local function pick()
                         api.nvim_win_set_buf (0, items[1].bufnr)
                         cmd "startinsert"
                 end,
-                _   = T (ui.select) (items, { prompt = "Terminals", format_item = function(item)
+                _   = T (ui.select) (items, { prompt = "Terminals", fmt = function(item)
                                              return fn.fnamemodify (item.name, ":t")
                                      end }, function(item)
                                              if item ~= nil then api.nvim_win_set_buf (0, item.bufnr) end

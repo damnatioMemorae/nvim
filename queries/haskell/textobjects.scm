@@ -16,4 +16,5 @@
 (apply argument: (_) @parameter.inner)
 (function result: (_) @parameter.inner)
 (function parameter: (name) @parameter.inner)
-(alternative pattern: (_) @parameter.inner)
+(alternative pattern: (_) @key.inner)
+(alternatives alternative: (_) @key.outer)

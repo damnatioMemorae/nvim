@@ -1,3 +1,5 @@
+require "functions.gauss".setup ()
+
 req "functions"
 "toggle"
     { "make-diagnostics", "QuickFixCmdPre" }

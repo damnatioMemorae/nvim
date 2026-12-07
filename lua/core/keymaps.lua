@@ -241,6 +241,7 @@ kmq -- CMDLINE
     { "<down>", "<C-n>", desc = "User: Cmdline completion scroll down", mode = c }
 
 submap (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
+        { "<C-x>", ":GaussSolve<CR>",                                   desc = "Solve equation",                    oneshot = true, mode = nx },
         { "<M-x>", "<cmd>@:<CR>",                                       desc = "User: Repeat last command",         oneshot = true },
         { "<M-y>", "<cmd>%y<CR><Esc>",                                  desc = "User: Yank entire buffer",          oneshot = true, silent = true },
         { "<M-f>", ":find ",                                            desc = "User: Find file" },
@@ -260,22 +261,26 @@ submap (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
                 local command = "luafile "..fn.stdpath "config".."/"
                 return input ~= "" and cmd (command..luafile)
         end, desc = "User: Source config file" },
-        { "<M-c>", function() -- COMPILE MODE
+        { "<M-c>", function() -- COMPILE
                 cmd "w"
                 if vim.o.makeprg == "" or vim.o.makeprg == "make" then
-                        local makeprg = fn.input "compile-command: "
-                        api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
-                        cmd "silent! "
+                        ui.input ({ prompt = "", win = { ft = "bash" } }, function(_)
+                                if not _ or _ == "" then return end
+                                api.nvim_set_option_value ("makeprg", _, { scope = "global" })
+                                cmd "silent! make!"
+                        end)
                 end
                 cmd "silent! make!"
                 -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
         end, desc = "User: Use last compilation command", oneshot = true },
-        { "<M-C>", function() -- COMPILE MODE
-                local makeprg = fn.input "compile-command: "
-                api.nvim_set_option_value ("makeprg", makeprg, { scope = "global" })
-                if makeprg then cmd "silent! make!" end
+        { "<M-C>", function() -- COMPILE
+                ui.input ({ prompt = "", win = { ft = "bash" } }, function(_)
+                        if not _ or _ == "" then return end
+                        api.nvim_set_option_value ("makeprg", _, { scope = "global" })
+                        cmd "silent! make!"
+                end)
                 -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
-        end, desc = "User: Enter compilation command" } }
+        end, desc = "User: Enter compilation command", oneshot = true } }
 
 do -- CMD SPLIT
         local split = function(mode)

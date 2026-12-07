@@ -16,29 +16,25 @@ local function selector(items, opts, onChoice)
         if not items then return end
         opts = opts or {}
         if is_opened and api.nvim_win_is_valid (is_opened) then api.nvim_win_close (is_opened, true) end
-        local format_item     = opts.format_item or tostring
-        local prompt          = opts.prompt or "Select:"
+        local fmt             = opts.format_item or tostring
         local formatted       = iter (items)
             :enumerate ()
-            :map (function(idx, item) return ("  %d. %s"):format (idx, tostring (format_item (item))) end) ---@diagnostic disable-line: missing-return-value
+            :map (function(idx, item) return ("  %d. %s"):format (idx, tostring (fmt (item))) end) ---@diagnostic disable-line: missing-return-value
             :totable ()
-        local width           = math.max (fn.strdisplaywidth (prompt), unpack (iter (formatted)
-                :map (fn.strdisplaywidth)
-                :totable ())) + 2
-        width                 = math.max (10, width)
-        local height          = math.max (1, #items)
         local buf             = api.nvim_create_buf (false, true)
-        local win             = api.nvim_open_win (buf, true, {
+        local prompt          = opts.prompt or "Select:"
+        local win             = winq (buf) {
                 anchor   = "NW",
                 col      = 0,
                 row      = 0,
-                width    = width,
-                height   = height,
+                height   = math.min (math.max (1, #items), 20),
                 border   = opts.prompt and { "", " ", "", "", "", "", "", "" } or Border,
                 relative = "cursor",
                 style    = "minimal",
                 title    = prompt,
-        })
+                width    = math.max (10, math.max (fn.strdisplaywidth (prompt), unpack (iter (formatted)
+                        :map (fn.strdisplaywidth)
+                        :totable ())) + 2) }
         is_opened             = win
         bo[buf].ft            = "selector"
         wo[win].scrolloff     = 0
@@ -47,7 +43,9 @@ local function selector(items, opts, onChoice)
         wo[win].winfixbuf     = true
         wo[win].cursorline    = true
         wo[win].winhighlight  = "CursorLine:Visual"
+        bo[buf].modifiable    = true
         api.nvim_buf_set_lines (buf, 0, -1, false, formatted)
+        bo[buf].modifiable = false
         iter (items)
             :enumerate ()
             :each (function(idx) vim.hl.range (buf, ns, "Special", { idx - 1, 1 }, { idx - 1, #tostring (idx) + 3 }) end)
@@ -56,7 +54,11 @@ local function selector(items, opts, onChoice)
                 if closed then return end
                 if api.nvim_win_is_valid (win) then api.nvim_win_close (win, true) end
                 if is_opened == win then is_opened = nil end
-                if onChoice then onChoice (item, idx) end
+                if onChoice then
+                        bo[buf].modifiable = true
+                        onChoice (item, idx)
+                        bo[buf].modifiable = false
+                end
         end
         kmq { "q", T (close) (nil, nil), nowait = true, buf = buf }
         kmq { "<Esc>", T (close) (nil, nil), buf = buf }
@@ -75,7 +77,11 @@ local function selector(items, opts, onChoice)
                         if not closed then
                                 closed = true
                                 if is_opened == win then is_opened = nil end
-                                if onChoice then onChoice (nil, nil) end
+                                if onChoice then
+                                        bo[buf].modifiable = true
+                                        onChoice (nil, nil)
+                                        bo[buf].modifiable = false
+                                end
                         end
                 end }
 end

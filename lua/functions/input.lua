@@ -25,19 +25,15 @@ local function input(opts, onConfirm)
             or opts.prompt
         local width           = math.floor (o.columns * 0.5)
         local buf             = api.nvim_create_buf (false, true)
-        local win             = api.nvim_open_win (buf, true, {
+        local win             = winq (buf) {
                 relative = "editor",
                 style    = "minimal",
-                -- border   = Border.Default.Normal,
-                border   = Border.Default.None,
+                border   = Border.Default.Normal,
                 title    = opts.prompt,
-                -- width    = width,
-                width    = o.columns,
+                width    = width,
                 height   = 1,
                 col      = math.floor ((o.columns - width) * 0.5),
-                -- row      = math.floor (o.lines * 0.2),
-                row      = o.lines,
-        })
+                row      = math.floor (o.lines * 0.2) }
         is_opened             = win
         bo[buf].buftype       = "nofile"
         bo[buf].bufhidden     = "wipe"
@@ -92,10 +88,10 @@ local function input(opts, onConfirm)
         end
         kmq { "<Up>", prev, buf = buf, mode = "i" }
         kmq { "<Down>", next, buf = buf, mode = "i" }
-        kmq { "q", "", noremap = true, buf = buf, callback = T (close) (nil) }
-        kmq { "<CR>", "", noremap = true, buf = buf, callback = confirm, mode = "i" }
-        kmq { "<CR>", "", noremap = true, buf = buf, callback = confirm }
-        kmq { "<Esc>", "", noremap = true, buf = buf, callback = T (close) (nil) }
+        kmq { "q", "", nowait = true, noremap = true, buf = buf, callback = T (close) (nil) }
+        kmq { "<CR>", "", nowait = true, noremap = true, buf = buf, callback = confirm, mode = "i" }
+        kmq { "<CR>", "", nowait = true, noremap = true, buf = buf, callback = confirm }
+        kmq { "<Esc>", "", nowait = true, noremap = true, buf = buf, callback = T (close) (nil) }
         auq "WinClosed" { pattern = tostring (win), once = true, callback = function()
                 if not closed then
                         closed = true

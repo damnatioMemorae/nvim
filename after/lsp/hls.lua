@@ -87,7 +87,7 @@ return {
         filetypes    = { "haskell", "lhaskell", "cabal", "cabalproject" },
         settings     = {
                 haskell = {
-                        formattingProvider      = "stylish-haskell",
+                        -- formattingProvider      = "stylish-haskell",
                         -- formattingProvider      = "fourmolu",
                         cabalFormattingProvider = "cabalfmt",
                         maxCompletions          = 20,
