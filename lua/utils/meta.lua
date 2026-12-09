@@ -104,7 +104,7 @@ local function _linq(link)
         local function step(acc)
                 return function(name)
                         when (name == nil) (acc)
-                        hlDyn (name) (concat "" (link) "")
+                        hlDyn (name) (concat3 "" (link) "")
                         return step (fold { acc, name })
                 end
         end
@@ -142,7 +142,7 @@ local function req(dir)
         local function step(acc)
                 return function(modname)
                         when (modname == nil) (acc)
-                        lazyReq (concat "." (dir) (modname[1] or modname)) { modname[2], modname[3] }
+                        lazyReq (concat3 "." (dir) (modname[1] or modname)) { modname[2], modname[3] }
                         return step (fold { acc, modname })
                 end
         end

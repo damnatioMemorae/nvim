@@ -14,12 +14,10 @@ end
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "chrisgrieser/nvim-various-textobjs",
-        event = "BufReadPost",
-        keys  = {
+        keys = {
                 { "<Space>",  T (to "subword") "inner",                mode = "o", desc = "inner subword" },
                 { "i<Space>", T (to "subword") "outer",                mode = xo,  desc = "outer subword" },
                 { "a<Space>", T (to "subword") "outer",                mode = xo,  desc = "outer subword" },
-                -- { "v",        T(to) "value" "inner",                  mode = "o", desc = "inner value" },
                 { "iv",       T (to "value") "inner",                  mode = xo,  desc = "inner value" },
                 { "av",       T (to "value") "outer",                  mode = xo,  desc = "outer value" },
                 { "ik",       T (to "key") "inner",                    mode = xo,  desc = "inner key" },
@@ -31,7 +29,6 @@ return {
                 { "ri",       T (to "restOfIndentation") "",           mode = xo,  desc = "rest of indentation" },
                 { "rg",       "G",                                     mode = "o", desc = "rest of buffer" },
                 { "L",        T (to "url") "",                         mode = "o", desc = "URL" },
-                { "#",        T (to "cssColor") "outer",               mode = xo,  desc = "outer color" },
                 { ".",        T (to "emoji") "",                       mode = xo,  desc = "outer color" },
                 { "ii",       T (to "indentation") ("inner", "inner"), mode = xo,  desc = "inner indent" },
                 { "ai",       T (to "indentation") ("outer", "outer"), mode = xo,  desc = "outer indent" },
@@ -48,6 +45,7 @@ return {
                 { "al",       T (to "mdlink") "outer",                 mode = xo,  desc = "outer md-link",             ft = "markdown" },
                 { "is",       T (to "cssSelector") "inner",            mode = xo,  desc = "inner selector",            ft = "css" },
                 { "as",       T (to "cssSelector") "outer",            mode = xo,  desc = "outer selector",            ft = "css" },
+                { "#",        T (to "cssColor") "outer",               mode = xo,  desc = "outer color",               ft = "css" },
                 { "i|",       T (to "shellPipe") "inner",              mode = "o", desc = "inner pipe",                ft = "sh" },
                 { "a|",       T (to "shellPipe") "outer",              mode = "o", desc = "outer pipe",                ft = "sh" },
                 { -- DELETE SURROUNDING INDENTATION
@@ -99,7 +97,7 @@ return {
                         desc = "Smart URL Opener",
                 },
         },
-        opts  = {
+        opts = {
                 textobjs = {
                         indentation = { blanksAreDelimiter = false },
                         subword     = { noCamelToPascalCase = true },

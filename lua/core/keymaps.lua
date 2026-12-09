@@ -6,7 +6,6 @@ local mag  = require "functions.magnet"
 local eval = require "functions.inspect-and-eval"
 local nano = require "functions.nano-plugins"
 local term = require "functions.terminal"
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local b      = vim.b
@@ -18,8 +17,8 @@ local cmd    = vim.cmd
 local lsp    = vim.lsp
 local ts     = vim.treesitter
 local diag   = vim.diagnostic
-local levels = vim.log.levels
 local iter   = vim.iter
+local levels = vim.log.levels
 
 local c  = "c"
 local i  = "i"
@@ -31,7 +30,6 @@ local ni = { "n", "i" }
 local nt = { "n", "t" }
 
 local p = "<C-\\><C-n>"
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 kmq -- META
@@ -264,21 +262,39 @@ submap (nx) "<M-x>" "ex-commands" { -- EX-COMMANDS
         { "<M-c>", function() -- COMPILE
                 cmd "w"
                 if vim.o.makeprg == "" or vim.o.makeprg == "make" then
-                        ui.input ({ prompt = "", win = { ft = "bash" } }, function(_)
-                                if not _ or _ == "" then return end
-                                api.nvim_set_option_value ("makeprg", _, { scope = "global" })
-                                cmd "silent! make!"
-                        end)
+                        ui.input ({
+                                          prompt = "compile-command:",
+                                          win    = {
+                                                  ft     = "bash",
+                                                  border = Border.Default.None,
+                                                  width  = vim.o.columns,
+                                                  col    = vim.o.columns,
+                                                  row    = vim.o.lines,
+                                          },
+                                  }, function(_)
+                                          if not _ or _ == "" then return end
+                                          api.nvim_set_option_value ("makeprg", _, { scope = "global" })
+                                          cmd "silent! make!"
+                                  end)
                 end
                 cmd "silent! make!"
                 -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
         end, desc = "User: Use last compilation command", oneshot = true },
         { "<M-C>", function() -- COMPILE
-                ui.input ({ prompt = "", win = { ft = "bash" } }, function(_)
-                        if not _ or _ == "" then return end
-                        api.nvim_set_option_value ("makeprg", _, { scope = "global" })
-                        cmd "silent! make!"
-                end)
+                ui.input ({
+                                  prompt = "compile-command:",
+                                  win    = {
+                                          ft     = "bash",
+                                          border = Border.Default.None,
+                                          width  = vim.o.columns,
+                                          col    = vim.o.columns,
+                                          row    = vim.o.lines,
+                                  },
+                          }, function(_)
+                                  if not _ or _ == "" then return end
+                                  api.nvim_set_option_value ("makeprg", _, { scope = "global" })
+                                  cmd "silent! make!"
+                          end)
                 -- auq "BufWritePost" { group = api.nvim_create_augroup ("User: compile", { clear = true }), command = "silent! make!" }
         end, desc = "User: Enter compilation command", oneshot = true } }
 

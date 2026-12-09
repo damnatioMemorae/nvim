@@ -1,5 +1,6 @@
 local T = require "utils.luq".applicator.thunk
 
+local o      = vim.o
 local bo     = vim.bo
 local fn     = vim.fn
 local hl     = vim.hl
@@ -11,7 +12,6 @@ local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function bufferInfo()
@@ -105,8 +105,11 @@ local function evalNvimLua()
                 local out   = fn.luaeval (input)
                 vim.notify (vim.inspect (out), level, opts)
         end
+        local cfg = {
+                { prompt = "eval:", win = { ft = "lua" } },
+                { prompt = "eval:", win = { ft = "lua", border = Border.Default.None, width = o.columns, col = o.columns, row = o.lines } } }
         case (fn.mode ()) {
-                n = T (ui.input) ({ prompt = "", win = { ft = "lua" } }, eval),
+                n = T (ui.input) (cfg[1], eval),
                 _ = function()
                         cmd.normal { '"zy', bang = true }
                         eval (fn.getreg "z")

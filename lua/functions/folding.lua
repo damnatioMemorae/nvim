@@ -4,13 +4,11 @@ local g         = vim.g
 local o         = vim.o
 local v         = vim.v
 local fn        = vim.fn
-local ui        = vim.ui
 local wo        = vim.wo
 local api       = vim.api
 local cmd       = vim.cmd
 local iter      = vim.iter
 local opt_local = vim.opt_local
-local levels    = vim.log.levels
 
 g.fold_mode = "rec"
 
@@ -77,22 +75,6 @@ local function foldAtCursor()
                         end
                 end
         end
-end
-
-local function foldSelection()
-        local mode = fn.mode ()
-        if mode == "\22" then return vim.notify ("Blockwise selection can't be folded inline", levels.WARN) end
-        local region      = fn.getregionpos (fn.getpos "v", fn.getpos ".", { type = mode })
-        local head, tail  = region[1][1], region[#region][2]
-        local first, last = head[2] - 1, tail[2] - 1
-        local start_col   = mode == "V" and #fn.getline (first + 1):match "^%s*" or head[3] - 1
-        local end_col     = math.min (tail[3], lineLen (last))
-        api.nvim_feedkeys (vim.keycode "<esc>", "nx", false)
-        ui.input ({ prompt = "Fold label: " }, function(label)
-                if label ~= nil then
-                        fold (first, last, start_col, end_col, label ~= "" and label or "…")
-                end
-        end)
 end
 
 local function snap(row, col, prev)

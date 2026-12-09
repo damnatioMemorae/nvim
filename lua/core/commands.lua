@@ -88,7 +88,7 @@ do -- SSH
                         end
                 end
                 case (opts.args) {
-                        [""] = T (ui.input) ({ prompt = "Remote: " }, connect),
+                        [""] = T (ui.input) ({ prompt = "remote:" }, connect),
                         _    = connect }
         end) { nargs = "*", complete = hosts }
         cmq "Remote" (function(opts)
@@ -103,7 +103,7 @@ do -- SSH
                         end
                 end
                 case (opts.args) {
-                        [""] = T (ui.input) ({ prompt = "Remote: " }, open),
+                        [""] = T (ui.input) ({ prompt = "remote:" }, open),
                         _    = open }
         end) { nargs = "?", complete = hosts }
         kmq

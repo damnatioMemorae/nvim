@@ -2,6 +2,7 @@ local X    = require "utils.luq".matching.predicate
 local T    = require "utils.luq".applicator.thunk
 local misc = require "utils.misc"
 
+local o      = vim.o
 local b      = vim.b
 local v      = vim.v
 local bo     = vim.bo
@@ -48,12 +49,14 @@ end
 local function editMacro(reg)
         local macro_content = fn.getreg (reg)
         local title         = ("macro [%s]"):format (reg)
-        local fun           = function(input)
+        local cfg           = {
+                { prompt = "",     default = macro_content, win = { ft = "vim", title = title } },
+                { prompt = title,  default = macro_content, win = { ft = "vim", border = Border.Default.None, width = o.columns, col = o.columns, row = o.lines } } }
+        ui.input (cfg[1], function(input)
                 if not input then return end
                 fn.setreg (reg, input)
                 vim.notify (input, nil)
-        end
-        ui.input ({ prompt = title, default = macro_content }, fun)
+        end)
 end
 
 ---- TOGGLE CASE ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------

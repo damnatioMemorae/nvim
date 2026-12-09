@@ -1,19 +1,61 @@
-local api = vim.api
+local T = require "utils.luq".applicator.thunk
+local X = require "utils.luq".matching.predicate
+
+local api    = vim.api
+local iter   = vim.iter
+local levels = vim.log.levels
 
 local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function splitEqs(input)
-        return vim.iter (vim.split (input, "|", { trimempty = true }))
-            :map (function(_) ---@param _ string
-                    return (vim.trim (_):gsub ("^|%s*", "")) ---@diagnostic disable-line: missing-return-value
-            end)
+        return iter (vim.split (input, "|", { trimempty = true }))
+            :map (vim.trim)
             :totable ()
 end
 
-local function tokEq(eq)
-        local toks = vim.split (eq, " ")
+local function tokenize(met)
+        return function(eq)
+                eq             = eq:gsub ("%s+", "")
+                local lhs, rhs = eq:match "^(.-)=(.-)$"
+                local terms    = function()
+                        return iter ((lhs or eq):gmatch "([+-]?)([^+-]+)")
+                            :fold ({}, function(acc, sign, term)
+                                    acc[#acc + 1] = (sign == "-" and "-" or "+")..term
+                                    return acc
+                            end)
+                end
+                return case (met) {
+                        chars = T (iter (vim.split (eq, "")):totable ()) (),
+                        sides = T { eq:match "^(.-)=(.-)$" } (),
+                        terms = terms,
+                        coef  = function()
+                                local c = iter (terms ())
+                                    :fold ({}, function(acc, _) ---@param _ string
+                                            acc[#acc + 1] = tonumber (case (({ _:match "^([+-]?%d*)([a-zA-Z]*)$" })[1]) {
+                                                    [X.nilq]      = acc,
+                                                    [{ "", "+" }] = "1",
+                                                    ["-"]         = "-1",
+                                                    _             = id })
+                                            return acc
+                                    end)
+                                if rhs then c[#c + 1] = tonumber (rhs) end
+                                return c
+                        end,
+                        vars  = function()
+                                local seen = {}
+                                return iter (eq:gmatch "[a-zA-Z]+")
+                                    :filter (function(var)
+                                            if seen[var] then return false end
+                                            seen[var] = true
+                                            return true
+                                    end)
+                                    :totable ()
+                        end }
+        end
 end
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function parse(equations)
         local parsed        = {}
@@ -111,16 +153,26 @@ local function backSubstitute(a, n)
         local x = {}
         for i = n, 1, -1 do
                 local sum = 0
-                for j = i + 1, n do
-                        sum = sum + a[i][j] * x[j]
-                end
+                for j = i + 1, n do sum = sum + a[i][j] * x[j] end
                 x[i] = (a[i][n + 1] - sum) / a[i][i]
         end
         return x
 end
 
 function M.solve(equations)
-        local matrix, variables, n = parse (equations)
+        -- local matrix, variables, n = parse (equations)
+        local matrix    = iter (splitEqs (equations)):map (tokenize "coefs"):totable ()
+        local variables = iter (splitEqs (equations))
+            :map (tokenize "vars")
+            :fold ({}, function(acc, vars)
+                    for _, var in ipairs (vars) do
+                            if not vim.tbl_contains (acc, var) then
+                                    acc[#acc + 1] = var
+                            end
+                    end
+                    return acc
+            end)
+        local n         = #variables
         partialPivot (matrix, n)
         local solution = backSubstitute (matrix, n)
         local result   = {}
@@ -133,36 +185,34 @@ end
 
 function M.setup()
         cmq "GaussSolve" (function(opts)
-                local buf        = vim.api.nvim_get_current_buf ()
+                local buf        = api.nvim_get_current_buf ()
                 local start_line = opts.line1
                 local end_line   = opts.line2
                 if not opts.range then
-                        local cursor_line = vim.api.nvim_win_get_cursor (0)[1]
+                        local cursor_line = api.nvim_win_get_cursor (0)[1]
                         local function isEquation(line)
                                 return line:match "=" ~= nil and line:match "%S" ~= nil
                         end
-                        local total = vim.api.nvim_buf_line_count (buf)
+                        local total = api.nvim_buf_line_count (buf)
                         if not isEquation (api.nvim_buf_get_lines (buf, cursor_line - 1, cursor_line, false)[1]) then
-                                return vim.notify ("Cursor is not on an equation", vim.log.levels.WARN)
+                                return vim.notify ("Cursor is not on an equation", levels.WARN)
                         end
                         start_line = cursor_line
                         end_line   = cursor_line
                         while start_line > 1 do
-                                local line = vim.api.nvim_buf_get_lines (buf, start_line - 2, start_line - 1, false)[1]
+                                local line = api.nvim_buf_get_lines (buf, start_line - 2, start_line - 1, false)[1]
                                 if not isEquation (line) then break end
                                 start_line = start_line - 1
                         end
                         while end_line < total do
-                                local line = vim.api.nvim_buf_get_lines (buf, end_line, end_line + 1, false)[1]
+                                local line = api.nvim_buf_get_lines (buf, end_line, end_line + 1, false)[1]
                                 if not isEquation (line) then break end
                                 end_line = end_line + 1
                         end
                 end
-                local lines      = vim.api.nvim_buf_get_lines (buf, start_line - 1, end_line, false)
+                local lines      = api.nvim_buf_get_lines (buf, start_line - 1, end_line, false)
                 local ok, result = pcall (M.solve, lines)
-                if not ok then
-                        return vim.notify ("GaussSolve: "..tostring (result), vim.log.levels.ERROR)
-                end
+                if not ok then return vim.notify ("GaussSolve: "..tostring (result), levels.ERROR) end
                 api.nvim_buf_set_lines (buf, end_line, end_line, false, result)
         end) { range = true, desc = "Solve equation system" }
 end

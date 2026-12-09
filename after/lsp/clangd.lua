@@ -2,13 +2,17 @@ local T = require "utils.luq".applicator.thunk
 
 local g      = vim.g
 local fn     = vim.fn
+local uv     = vim.uv
 local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
 local tokens = vim.lsp.semantic_tokens
 
-g.nproc = tonumber (fn.system { "nproc" }) - 1
+g.procs = tonumber (case (uv.os_uname ().sysname) {
+        Linux  = T (fn.system) { "nproc" },
+        Darwin = T (fn.system) { "sysctl", "-n", "hw.logicalcpus" },
+        _      = "2" }) - 1
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -24,7 +28,7 @@ local function sourceHeader(bufnr, client)
                                 if not result then
                                         return vim.notify "corresponding file cannot be determined"
                                 end
-                                cmd.edit (vim.uri_to_fname (result))
+                                cmd.edit (vim.uri.to_fname (result))
                         end, bufnr)
 end
 
@@ -110,7 +114,7 @@ end
 
 local command = {
         "clangd",
-        "--j="..tostring (g.nproc - 1),
+        "--j="..tostring (g.procs - 1),
         "--all-scopes-completion=true",
         "--background-index",
         "--background-index-priority=background",

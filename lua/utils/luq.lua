@@ -173,6 +173,21 @@ local function unless(condition)
 end
 
 ---- LIST ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---@param t table
+---@return table
+local function toList(t)
+        local keys = {}
+        for k in pairs (t) do
+                keys[#keys + 1] = k
+        end
+        table.sort (keys)
+        local result = {}
+        for _, k in ipairs (keys) do
+                result[#result + 1] = t[k]
+        end
+        return result
+end
+
 ---@param _ table
 ---@return any
 local function fst(_)
@@ -191,9 +206,29 @@ local function lst(_)
         return _[#_]
 end
 
+---@param head string
+---@return fun(head: string): string|table?
+local function concat2(head)
+        return function(tail)
+                if head == nil then return tail end
+                if tail == nil then return head end
+                if  type (head) == "string"
+                and type (tail) == "string" then
+                        return head..tail
+                end
+                if  type (head) == "table"
+                and type (tail) == "table" then
+                        local acc = {}
+                        for _, v in ipairs (head) do acc[#acc + 1] = v end
+                        for _, v in ipairs (tail) do acc[#acc + 1] = v end
+                        return acc
+                end
+        end
+end
+
 ---@param sep string
 ---@return fun(head: string): fun(tail: string): string
-local function concat(sep)
+local function concat3(sep)
         return function(head)
                 return function(tail)
                         if head == nil then return tail end
@@ -214,6 +249,14 @@ local function concat(sep)
                         end
                 end
         end
+end
+
+---@param list table
+---@return table
+local function rev(list)
+        local result = {}
+        for i = #list, 1, -1 do result[#result + 1] = list[i] end
+        return result
 end
 
 ---@param f function
@@ -280,13 +323,14 @@ end
 ---@generic U
 ---@generic R
 ---@param f fun(x: T, y: U): R
----@param xs T[]
----@return fun(ys: U[]): R[]
-local function zipWith(f, xs)
-        return function(ys)
-                local acc = {}
-                for i = 1, math.min (#xs, #ys) do acc[i] = f (xs[i], ys[i]) end
-                return acc
+---@return fun(xs: T[]) fun(ys: U[]): R[]
+local function zipWith(f)
+        return function(xs)
+                return function(ys)
+                        local acc = {}
+                        for i = 1, math.min (#xs, #ys) do acc[i] = f (xs[i], ys[i]) end
+                        return acc
+                end
         end
 end
 
@@ -312,10 +356,13 @@ M.func        = {
         fix   = fix,
 }
 M.list        = {
+        toList  = toList,
+        rev     = rev,
         fst     = fst,
         snd     = snd,
         lst     = lst,
-        concat  = concat,
+        concat3 = concat3,
+        concat2 = concat2,
         extl    = extl,
         fold    = fold,
         foldl   = foldl,
@@ -361,6 +408,7 @@ M.matching    = {
                 self  = function(_) return _ end,
                 lower = function(_) return _:lower () end,
                 upper = function(_) return _:upper () end,
+                pairq = function(x) return (type (x) == "table" and #x == 2) and x end,
                 _nilq = function(_) return _ ~= nil and _ end,
                 nilq  = function(_) return _ == nil and _ end,
                 tblq  = function(x) return type (x) == "table" and x end,
@@ -369,6 +417,7 @@ M.matching    = {
                 booq  = function(x) return type (x) == "boolean" and x end,
                 funq  = function(x) return type (x) == "function" and x end,
                 typq  = function(t) return function(x) return type (x) == t and x end end,
+                lenq  = function(_) return function(x) return #x == _ and x end end,
                 andq  = function(p) return function(_) return p[1] (_) and p[2] (_) end end,
                 eq    = function(x) return function(_) return _ == x and _ end end,
                 gt    = function(x) return function(_) return _ > x and _ end end,

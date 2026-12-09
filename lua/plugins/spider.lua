@@ -5,9 +5,9 @@ local function move(motion)
         return "<cmd>lua require('spider').motion('"..motion.."')<CR>"
 end
 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "chrisgrieser/nvim-spider",
-        event = "BufReadPost",
         keys  = {
                 { "e", move "e",  mode = nxo, desc = "end of subword" },
                 { "w", move "w",  mode = nxo, desc = "end of subword" },

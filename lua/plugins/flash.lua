@@ -1,11 +1,7 @@
 local T = require "utils.luq".applicator.thunk
 
 local nxo   = { "n", "x", "o" }
-local flash = function(_)
-        return function(__)
-                require "flash"[_] (__)
-        end
-end
+local flash = function(_) return function(__) require "flash"[_] (__) end end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {

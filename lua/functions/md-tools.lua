@@ -173,7 +173,7 @@ local function followMdlinkOrWikilink()
         end
         if mdlink or url then
                 local is_file_link = not url and not vim.startswith (mdlink, "http")
-                if is_file_link then return cmd.edit (vim.uri_decode (mdlink)) end
+                if is_file_link then return cmd.edit (vim.uri.decode (mdlink)) end
                 local target_col = mdlink and line:find (mdlink_pattern) or line:find (url_pattern)
                 api.nvim_win_set_cursor (0, { ln, target_col - 1 })
                 ui.open (mdlink or url)

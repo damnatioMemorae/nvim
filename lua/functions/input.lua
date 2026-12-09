@@ -1,3 +1,5 @@
+local u = require "utils.misc"
+local X = require "utils.luq".matching.predicate
 local T = require "utils.luq".applicator.thunk
 
 local o   = vim.o
@@ -13,27 +15,26 @@ local _orig_input = ui.input
 
 local is_opened
 local history = {}
+local ns      = api.nvim_create_namespace "User: Input"
 local function input(opts, onConfirm)
         opts     = opts or {}
         opts.win = opts.win or {}
         if is_opened and api.nvim_win_is_valid (is_opened) then
                 api.nvim_win_close (is_opened, true)
         end
-        opts.prompt           = vim.trim (opts.prompt or "Input")
-        opts.prompt           = opts.prompt_pos == "title"
-            and opts.prompt:gsub (":$", "")
-            or opts.prompt
         local width           = math.floor (o.columns * 0.5)
         local buf             = api.nvim_create_buf (false, true)
-        local win             = winq (buf) {
-                relative = "editor",
-                style    = "minimal",
-                border   = Border.Default.Normal,
-                title    = opts.prompt,
-                width    = width,
-                height   = 1,
-                col      = math.floor ((o.columns - width) * 0.5),
-                row      = math.floor (o.lines * 0.2) }
+        local win_cfg         = {
+                relative = opts.win.relative or "editor",
+                style    = opts.win.style or "minimal",
+                border   = opts.win.border or Border.Default.Normal,
+                title    = opts.win.title or "",
+                width    = opts.win.width or width,
+                height   = opts.win.height or 1,
+                col      = opts.win.col or math.floor ((o.columns - width) * 0.5),
+                row      = opts.win.row or math.floor (o.lines * 0.2),
+        }
+        local win             = winq (buf) (win_cfg)
         is_opened             = win
         bo[buf].buftype       = "nofile"
         bo[buf].bufhidden     = "wipe"
@@ -45,14 +46,28 @@ local function input(opts, onConfirm)
         wo[win].winfixbuf     = true
         wo[win].cursorline    = true
         -- wo[win].winhighlight  = "Normal:Normal,FloatBorder:Normal"
+        local prompt_text     = case (opts.prompt) {
+                [X.lenq (2)] = fst,
+                _            = id }
+        local prompt_hl       = case (opts.prompt) {
+                [X.lenq (2)] = snd,
+                _            = "Special" }
+        api.nvim_buf_set_extmark (buf, ns, 0, 0, {
+                virt_text_pos = "inline",
+                right_gravity = false,
+                virt_text     = { { case (prompt_text) {
+                        [X.nilq] = " Input: ",
+                        [""]     = " ",
+                        _        = u.surWith " " }, prompt_hl } }
+        })
         local function get()
                 return api.nvim_buf_get_lines (buf, 0, 1, false)[1] or ""
         end
         local function set(text)
-                if closed then return end
                 text = text or ""
                 api.nvim_buf_set_lines (buf, 0, -1, false, { text })
                 api.nvim_win_set_cursor (win, { 1, #text })
+                -- api.nvim_win_call (win, function() cmd "normal A" end)
         end
         local closed = false
         local query  = opts.default or ""

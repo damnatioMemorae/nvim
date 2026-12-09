@@ -133,7 +133,7 @@ submap (nxo) "<M-F>" "tree-swap" {
 return {
         "nvim-treesitter/nvim-treesitter-textobjects",
         branch = "main",
-        event  = "BufReadPost",
+        -- event  = "BufReadPost",
         keys   = {
                 { "sa",    '<cmd>noau norm via"_dP<CR>', desc = "Substitute in arg",     remap = true },
                 { "sA",    '<cmd>noau norm vaa"_dP<CR>', desc = "Substitute around arg", remap = true },

@@ -119,8 +119,8 @@ end
 ---- HTTP ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local function fetch(query, callback)
         if not query then return end
-        -- local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri_encode (query)
-        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..(query and vim.uri_encode (query) or "")
+        -- local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri.encode (query)
+        local url = "https://hoogle.haskell.org/?mode=json&hoogle="..(query and vim.uri.encode (query) or "")
         net.request ("GET", url, {}, function(err, res)
                 if err then return vim.schedule (T (callback) (nil, tostring (err))) end
                 local results = decode (res.body)
@@ -192,7 +192,10 @@ end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local nx  = { "n", "x" }
-local cfg = { prompt = "", win = { ft = "haskell" } }
+local cfg = {
+        { prompt = "",        win = { ft = "haskell" } },
+        { prompt = "hoogle:", win = { ft = "haskell", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } },
+}
 bkmq { "J", toggle }
 bkmq { "J", visual, mode = "x" }
 bkmq { "<M-k>", T (cycle) "prev", mode = nx }
@@ -200,17 +203,19 @@ bkmq { "<M-j>", T (cycle) "next", mode = nx }
 bkmq { "<M-Up>", T (cycle) "prev", mode = nx }
 bkmq { "<M-Down>", T (cycle) "next", mode = nx }
 bkmq { "<leader>j", function()
-        if not g.hoogle_last_query then
-                g.hoogle_last_query = fn.input "Hoogle query: "
-                -- g.hoogle_last_query = ui.input (cfg, T (search) (g.hoogle_last_query))
-                -- search (g.hoogle_last_query)
+        if g.hoogle_last_query == "" or g.hoogle_last_query == nil then
+                ui.input (cfg[2], function(_)
+                        search (_)
+                        g.hoogle_last_query = _
+                end)
         end
         search (g.hoogle_last_query)
 end }
 bkmq { "<leader>J", function()
-        g.hoogle_last_query = ui.input (cfg, T (search) (g.hoogle_last_query))
-        -- g.hoogle_last_query = fn.input "Hoogle query: "
-        -- search (g.hoogle_last_query)
+        ui.input (cfg[2], function(_)
+                search (_)
+                g.hoogle_last_query = _
+        end)
 end }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

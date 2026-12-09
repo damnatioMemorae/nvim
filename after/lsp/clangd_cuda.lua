@@ -4,7 +4,6 @@ local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp
 local levels = vim.log.levels
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function sourceHeader(bufnr)
@@ -24,7 +23,7 @@ local function sourceHeader(bufnr)
                                 if not result then
                                         return vim.notify "corresponding file cannot be determined"
                                 end
-                                cmd.edit (vim.uri_to_fname (result))
+                                cmd.edit (vim.uri.to_fname (result))
                         end, bufnr)
 end
 

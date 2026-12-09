@@ -108,8 +108,14 @@ local function readFileAsync(filename)
         return data
 end
 
+---- STRING --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local function surWith(sur)
+        return function(str) return sur..str..sur end
+end
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
+        surWith       = surWith,
         readFile      = readFile,
         readFileAsync = readFileAsync,
         addBackdrop   = addBackdrop,

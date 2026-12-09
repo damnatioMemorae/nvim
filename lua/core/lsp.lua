@@ -46,7 +46,7 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
         local changed_files, change_count = {}, 0
         if result.changes then
                 changed_files = iter (vim.tbl_keys (result.changes))
-                    :map (function(uri) return "- "..fs.basename (vim.uri_to_fname (uri)) end) ---@param uri string
+                    :map (function(uri) return "- "..fs.basename (vim.uri.to_fname (uri)) end) ---@param uri string
                     :totable ()
                 change_count  = iter (result.changes):fold (0, function(sum, _, ch)
                         return sum + #(ch.edits or ch)
@@ -56,7 +56,7 @@ lsp.handlers["textDocument/rename"] = function(err, result, ctx, config)
                     :map (function(file)
                             local uri   = file.textDocument and file.textDocument.uri or file.newUri
                             local extra = file.kind == "rename" and " (renamed)" or ""
-                            return "* "..fs.basename (vim.uri_to_fname (uri))..extra
+                            return "* "..fs.basename (vim.uri.to_fname (uri))..extra
                     end)
                     :totable ()
                 change_count  = iter (result.documentChanges):fold (0, function(sum, ch)
