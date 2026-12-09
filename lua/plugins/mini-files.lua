@@ -128,7 +128,6 @@ User { -- MARKS
                 setMark "w" (fn.getcwd) "Working directory"
                 setMark "n" (fn.stdpath "config") "Config"
                 setMark "l" (fn.stdpath "data".."/lazy") "Lazy directory"
-                setMark "h" (fn.expand "~/.config/hypr") "Hypr directory"
                 setMark "h" "~" "Home directory"
                 setMark "~" "~" "Home directory"
         end }
