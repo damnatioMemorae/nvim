@@ -1,3 +1,4 @@
+local g      = vim.g
 local misc   = Icon.Misc
 local arrows = Icon.Arrows
 
@@ -96,7 +97,7 @@ optq -- O
     { "list", true }
     { "mouse", "a" }
     { "mousemoveevent", true }
-    { "shell", "fish" }
+    { "shell", g.shell }
     { "termsync", false }
     { "timeoutlen", 500 }
     { "undofile", true }

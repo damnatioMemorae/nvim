@@ -11,7 +11,7 @@ local _orig_selector = ui.select
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local is_opened
-local ns = api.nvim_create_namespace "User: Selector"
+local ns = api.nvim_create_namespace "USER: Selector"
 local function selector(items, opts, onChoice)
         if not items then return end
         opts = opts or {}

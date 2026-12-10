@@ -10,5 +10,5 @@
 ] @conceal (#set! conceal ""))
 
 (((language) @conceal) (#set! conceal " "))
-(((task_list_marker_unchecked) @conceal.unchecked) (#set! conceal ""))
-(((task_list_marker_checked) @conceal.checked) (#set! conceal ""))
+; (((task_list_marker_unchecked) @conceal.unchecked) (#set! conceal ""))
+; (((task_list_marker_checked) @conceal.checked) (#set! conceal ""))

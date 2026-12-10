@@ -92,13 +92,13 @@ local function pick()
                     return bo[_.bufnr].buftype == "terminal" and _.bufnr ~= api.nvim_get_current_buf ()
             end)
             :totable ()
-        case (#items) {
+        return case (#items) {
                 [0] = T (api.nvim_echo) ({ { "No other terminals found" } }, false, {}),
                 [1] = function()
                         api.nvim_win_set_buf (0, items[1].bufnr)
                         cmd "startinsert"
                 end,
-                _   = T (ui.select) (items, { prompt = "Terminals", fmt = function(item)
+                _   = T (ui.select) (items, { prompt = "Terminals:", format_item = function(item)
                                              return fn.fnamemodify (item.name, ":t")
                                      end }, function(item)
                                              if item ~= nil then api.nvim_win_set_buf (0, item.bufnr) end
@@ -126,14 +126,14 @@ local function exit(command)
 end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local group = api.nvim_create_augroup ("my:terminal", { clear = true })
+local group = api.nvim_create_augroup ("USER: terminal", { clear = true })
 auq { "TermOpen", "TermEnter", "BufWinEnter", "WinEnter" } {
-        desc    = "User: prevent terminal mode",
+        desc    = "USER: prevent terminal mode",
         group   = group,
         pattern = "term://*",
         command = "startinsert" }
 auq { "TermLeave", "TermClose" } {
-        desc     = "User: explicity close terminal",
+        desc     = "USER: explicity close terminal",
         group    = group,
         callback = function()
                 cmd "stopinsert"

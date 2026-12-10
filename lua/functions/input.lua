@@ -15,7 +15,7 @@ local _orig_input = ui.input
 
 local is_opened
 local history = {}
-local ns      = api.nvim_create_namespace "User: Input"
+local ns      = api.nvim_create_namespace "USER: Input"
 local function input(opts, onConfirm)
         opts     = opts or {}
         opts.win = opts.win or {}
@@ -55,10 +55,10 @@ local function input(opts, onConfirm)
         api.nvim_buf_set_extmark (buf, ns, 0, 0, {
                 virt_text_pos = "inline",
                 right_gravity = false,
-                virt_text     = { { case (prompt_text) {
+                virt_text     = { { case (vim.trim (prompt_text)) {
                         [X.nilq] = " Input: ",
                         [""]     = " ",
-                        _        = u.surWith " " }, prompt_hl } }
+                        _        = u.surWith " " }, prompt_hl } },
         })
         local function get()
                 return api.nvim_buf_get_lines (buf, 0, 1, false)[1] or ""

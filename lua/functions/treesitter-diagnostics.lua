@@ -66,7 +66,7 @@ local function diagnose(ctx)
 end
 
 auq { "FileType", "TextChanged", "InsertLeave" } {
-        desc     = "User: Treesitter diagnostics",
+        desc     = "USER: Treesitter diagnostics",
         group    = api.nvim_create_augroup ("editor.treesitter-diagnostics", { clear = true }),
         callback = vim.schedule_wrap (diagnose),
 }

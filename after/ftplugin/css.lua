@@ -13,4 +13,4 @@ bkmq { "!", function()
         api.nvim_set_current_line (guard {
                 { ok, line:gsub (" ?!important", "") },
                 line:gsub (";?$", " !important;", 1) })
-end, desc = "User: Toggle !important" }
+end, desc = "USER: Toggle !important" }

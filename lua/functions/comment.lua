@@ -13,7 +13,7 @@ local config = {
 local ModeChanged = auq "ModeChanged"
 local function setupReplaceModeHelpersForComments()
         ModeChanged {
-                desc     = "User: uppercase the line when leaving replace mode on a comment",
+                desc     = "USER: uppercase the line when leaving replace mode on a comment",
                 pattern  = "r:*",
                 callback = function(ctx)
                         case (bo[ctx.buf].ft) {
@@ -29,7 +29,7 @@ local function setupReplaceModeHelpersForComments()
                 end,
         }
         ModeChanged {
-                desc     = "User: automatically enter replace mode at label position",
+                desc     = "USER: automatically enter replace mode at label position",
                 pattern  = "*:r",
                 callback = function(ctx)
                         case (bo[ctx.buf].ft) {

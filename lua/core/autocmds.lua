@@ -48,24 +48,24 @@ auq "BufEnter" { -- STOP COMMENT
         group    = general,
         callback = function() opt.formatoptions:remove { "c", "r", "o" } end }
 auq "VimResized" { -- RESIZE SPLITS
-        desc    = "User: Automatically resize splits",
+        desc    = "USER: Automatically resize splits",
         group   = general,
         command = "wincmd =" }
 auq "FocusGained" { -- CWD
-        desc     = "User: FIX `cwd` being not available when it is deleted outside nvim.",
+        desc     = "USER: FIX `cwd` being not available when it is deleted outside nvim.",
         group    = general,
         callback = function() if not uv.cwd () then uv.chdir "/" end end }
 auq "WinScrolled" { -- SNIPPET
-        desc     = "User: Exit snippet on window scroll",
+        desc     = "USER: Exit snippet on window scroll",
         group    = general,
         callback = vim.snippet.stop }
 auq "BufWritePre" { -- TRAILING WHITESPACE
-        desc     = "User: Remove trailing whitespace",
+        desc     = "USER: Remove trailing whitespace",
         group    = general,
         pattern  = "*",
         callback = function() if bo.filetype ~= "markdown" then cmd [[%s/\s\+$//e]] end end }
 auq "BufWritePre" { -- CREATE DIR ON SAVE
-        desc     = "User: Create directory when saving a file",
+        desc     = "USER: Create directory when saving a file",
         group    = general,
         pattern  = "*",
         callback = function(ctx)
@@ -74,11 +74,11 @@ auq "BufWritePre" { -- CREATE DIR ON SAVE
                 fn.mkdir (fn.fnamemodify (file, ":p:h"), "p")
         end }
 auq "TextYankPost" { -- HIGHLIGHT ON YANK
-        desc     = "User: Highlighted Yank",
+        desc     = "USER: Highlighted Yank",
         group    = general,
         callback = T (vim.hl.hl_op) { higroup = "IncSearch", timeout = 150 } }
 auq { "WinEnter", "FileType" } { -- FIX BACKDROP UNDERLINE
-        desc     = "User: FIX underlines for backdrop",
+        desc     = "USER: FIX underlines for backdrop",
         group    = general,
         callback = function(ctx)
                 local ft = ctx.match
@@ -94,12 +94,12 @@ auq { "WinEnter", "FileType" } { -- FIX BACKDROP UNDERLINE
                 end
         end }
 auq { "BufWinEnter", "FileType" } { -- BACKDROP
-        desc     = "User: Add backdrop to floating windows",
+        desc     = "USER: Add backdrop to floating windows",
         group    = general,
         pattern  = g.backdrop_wins,
         callback = require "utils.misc".addBackdrop }
 auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
-        desc     = "User: Put a mark at the end of the line",
+        desc     = "USER: Put a mark at the end of the line",
         group    = general,
         callback = function(ctx)
                 local buf = 0
@@ -113,7 +113,7 @@ auq { "CursorMoved", "CursorMovedI" } { -- EOLMARK
                 })
         end }
 auq { "BufReadPost", "BufReadPre", "BufWinEnter" } { -- RESTORE CURSOR
-        desc     = "User: Restore cursor position",
+        desc     = "USER: Restore cursor position",
         group    = general,
         pattern  = "*",
         callback = function(ctx)
@@ -196,7 +196,7 @@ end
 
 ---- `q` and `Esc` -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 auq "FileType" {
-        desc     = "User: Quit windows with both `Esc` and `q`",
+        desc     = "USER: Quit windows with both `Esc` and `q`",
         group    = general,
         pattern  = {
                 "gitcommit",
@@ -216,7 +216,7 @@ auq "FileType" {
 
 ---- AUTO-CLOSE DELETED BUFFERS ------------------------------------------------------------------------------------------------------------------------------------------------------------
 auq "FocusGained" {
-        desc     = "User: Close all non-existing buffers on `FocusGained`.",
+        desc     = "USER: Close all non-existing buffers on `FocusGained`.",
         callback = function()
                 local all    = fn.getbufinfo { buflisted = 1 }
                 local closed = iter (all)

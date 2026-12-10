@@ -33,9 +33,9 @@ api.nvim_win_resize (api.nvim_get_current_win (), -1, math.floor (vim.o.lines * 
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 bkmq { "<CR>", "<CR>" }
-bkmq { "qq", T (jump) "first", desc = "User: List 1st", ft = "qf" }
-bkmq { "Q", T (jump) "last", desc = "User: List last", ft = "qf" }
-bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "User: List clear" }
+bkmq { "qq", T (jump) "first", desc = "USER: List 1st", ft = "qf" }
+bkmq { "Q", T (jump) "last", desc = "USER: List last", ft = "qf" }
+bkmq { "D", pcmd (g.quickfix_mode.."expr []"), desc = "USER: List clear" }
 bkmq { "dd", function()
         local items = fn.getqflist ()
         local idx   = fn.line "."

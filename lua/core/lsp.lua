@@ -173,7 +173,7 @@ end
 ---@type LspHandler
 local function autoHover(client, buf)
         CursorHold {
-                desc     = "User: Show LSP hover doc automatically",
+                desc     = "USER: Show LSP hover doc automatically",
                 group    = augroup ("LSP auto hover", { clear = true }),
                 pattern  = "*",
                 callback = function()
@@ -249,7 +249,7 @@ end
 local function inlayHints(client, buf)
         if fn.has "nvim-0.10" == 1 and g.inlayHints and client:supports_method "textDocument/inlayHint" then
                 CursorHoldMoved {
-                        desc     = "User: LSP inlay hints",
+                        desc     = "USER: LSP inlay hints",
                         group    = augroup ("LSP inlay hints", { clear = false }),
                         buffer   = buf,
                         callback = T (lsp.inlay_hint.enable) (false) }
@@ -260,7 +260,7 @@ end
 local function documentColor(client, buf)
         if fn.has "nvim-0.12" == 1 and client:supports_method "textDocument/documentColor" then
                 CursorHoldMoved {
-                        desc     = "User: LSP document color",
+                        desc     = "USER: LSP document color",
                         group    = augroup ("LSP document color", { clear = true }),
                         buffer   = buf,
                         -- callback = T (lsp.document_color.enable) (true, nil, { style = "background" }),
@@ -272,7 +272,7 @@ end
 local function documentHighlight(client, buf)
         if fn.mode () ~= "i" and fn.has "nvim-0.11" == 1 and client:supports_method ("textDocument/documentHighlight", 0) then
                 CursorMoved {
-                        desc     = "User: LSP Highlight symbol under cursor",
+                        desc     = "USER: LSP Highlight symbol under cursor",
                         group    = augroup ("LSP document highlight", { clear = true }),
                         buffer   = buf,
                         callback = function()
@@ -299,7 +299,7 @@ end
 local function onTypeFormat(client, buf) ---@diagnostic disable-line: unused-local
         if fn.has "nvim-0.11" == 1 and client:supports_method ("textDocument/documentHighlight", 0) then
                 CursorMoved {
-                        desc     = "User: LSP format while typing",
+                        desc     = "USER: LSP format while typing",
                         group    = augroup ("LSP detatch", { clear = true }),
                         buffer   = buf,
                         callback = T (lsp.on_type_formatting.enable) (true, { lient_id = client }) }
@@ -333,22 +333,22 @@ auq "LspAttach" {
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 kmq
-{ "<leader>ok", Toggle.autoHover, desc = "User: Auto Hover Toggle" }
-    { "J", lsp.buf.signature_help, desc = "User: Signature Help" }
-    { "K", lsp.buf.hover, desc = "User: Hover Documentation", unique = false }
-    { "<M-j>", T (nano.scrollLspOrOtherWin) (5), desc = "User: Scroll other win" }
-    { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "User: Scroll other win" }
-    { "<leader>d", diag.setloclist, desc = "User: Diagnostic loclist" }
-    { "<leader>D", diag.setqflist, desc = "User: Diagnostic quickfix" }
-    { "<LocalLeader>s", diag.open_float, desc = "User: Diagnostics open float" }
-    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "User: LSP rename: camel/snake" }
-    { "<LocalLeader>f", "gF", desc = ("User: LSP Goto ").."File" }
-    { "<LocalLeader>n", lsp.buf.rename, desc = "User: LSP rename" }
-    { "<LocalLeader>D", lsp.buf.declaration, desc = "User: LSP Goto Declaration" }
-    { "<LocalLeader>d", lsp.buf.definition, desc = "User: LSP Goto Definition" }
-    { "<LocalLeader>r", lsp.buf.references, desc = "User: LSP Goto Reference" }
-    { "<LocalLeader>i", lsp.buf.implementation, desc = "User: LSP Goto Implementation" }
-    { "<LocalLeader>t", lsp.buf.type_definition, desc = "User: LSP Goto TypeDefinition" }
-    { "<LocalLeader>a", lsp.buf.code_action, desc = "User: LSP Code Action", mode = { "n", "x" } }
-    { "<LocalLeader>o", lsp.buf.document_symbol, desc = "User: LSP Symbols" }
-    { "<LocalLeader>O", lsp.buf.workspace_symbol, desc = "User: LSP Symbols" }
+{ "<leader>ok", Toggle.autoHover, desc = "USER: Auto Hover Toggle" }
+    { "J", lsp.buf.signature_help, desc = "USER: Signature Help" }
+    { "K", lsp.buf.hover, desc = "USER: Hover Documentation", unique = false }
+    { "<M-j>", T (nano.scrollLspOrOtherWin) (5), desc = "USER: Scroll other win" }
+    { "<M-k>", T (nano.scrollLspOrOtherWin) (-5), desc = "USER: Scroll other win" }
+    { "<leader>d", diag.setloclist, desc = "USER: Diagnostic loclist" }
+    { "<leader>D", diag.setqflist, desc = "USER: Diagnostic quickfix" }
+    { "<LocalLeader>s", diag.open_float, desc = "USER: Diagnostics open float" }
+    { "<LocalLeader>m", nano.camelSnakeLspRename, desc = "USER: LSP rename: camel/snake" }
+    { "<LocalLeader>f", "gF", desc = ("USER: LSP Goto ").."File" }
+    { "<LocalLeader>n", lsp.buf.rename, desc = "USER: LSP rename" }
+    { "<LocalLeader>D", lsp.buf.declaration, desc = "USER: LSP Goto Declaration" }
+    { "<LocalLeader>d", lsp.buf.definition, desc = "USER: LSP Goto Definition" }
+    { "<LocalLeader>r", lsp.buf.references, desc = "USER: LSP Goto Reference" }
+    { "<LocalLeader>i", lsp.buf.implementation, desc = "USER: LSP Goto Implementation" }
+    { "<LocalLeader>t", lsp.buf.type_definition, desc = "USER: LSP Goto TypeDefinition" }
+    { "<LocalLeader>a", lsp.buf.code_action, desc = "USER: LSP Code Action", mode = { "n", "x" } }
+    { "<LocalLeader>o", lsp.buf.document_symbol, desc = "USER: LSP Symbols" }
+    { "<LocalLeader>O", lsp.buf.workspace_symbol, desc = "USER: LSP Symbols" }

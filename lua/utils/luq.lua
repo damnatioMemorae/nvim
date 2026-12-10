@@ -99,6 +99,16 @@ local function memo(f)
         end
 end
 
+local function tmemo(f)
+        return setmetatable ({}, {
+                __index = function(self, k)
+                        local v = f (k)
+                        self[k] = v
+                        return v;
+                end
+        })
+end
+
 ---@param f Applicand
 ---@return fun(...: any): any
 local function thunk(f)
@@ -400,6 +410,7 @@ M.combinator  = {
 }
 M.applicator  = {
         memo  = memo,
+        tmemo = tmemo,
         thunk = thunk,
 }
 M.matching    = {

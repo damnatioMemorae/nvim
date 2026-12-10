@@ -170,7 +170,7 @@ local function keymapq(keymap)
         end
         if keymap.ft then
                 auq "FileType" {
-                        desc     = "User: plugin filetype-keymap",
+                        desc     = "USER: plugin filetype-keymap",
                         pattern  = keymap.ft,
                         callback = function(ctx)
                                 opts.buf = ctx.buf
@@ -358,7 +358,7 @@ local function submap(_modes)
                                         pcall (vim.keymap.del, entry_modes, "<Esc>")
                                         vim.keymap.set ("n", "<Esc>", function()
                                                                 exit (saved)
-                                                        end, { silent = true, desc = "User: Exit submap: "..name })
+                                                        end, { silent = true, desc = "USER: Exit submap: "..name })
                                         updateSubmap (name)
                                 end
                                 vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })
