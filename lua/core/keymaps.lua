@@ -459,7 +459,7 @@ kmq -- MULTICURSOR
     { "<C-c>", T (api.nvim_buf_clear_namespace) (0, api.nvim_create_namespace "nvim.multicursor", 0, -1) }
 
 submap (nx) "<M-q>" "multicursor" {
-        { "<M-a>", cur.align,                                           oneshot = true },
+        { "<M-a>", cur.align,                                           oneshot = true, },
         { "<M-c>", T (api.nvim_buf_clear_namespace) (0, cur.ns, 0, -1), oneshot = true },
 }
 
