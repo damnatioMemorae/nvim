@@ -9,17 +9,17 @@ local nano = require "functions.nano-plugins"
 local term = require "functions.terminal"
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local b               = vim.b
-local bo              = vim.bo
-local fn              = vim.fn
-local ui              = vim.ui
-local api             = vim.api
-local cmd             = vim.cmd
-local lsp             = vim.lsp
-local ts              = vim.treesitter
-local diag            = vim.diagnostic
-local iter            = vim.iter
-local levels          = vim.log.levels
+local b      = vim.b
+local bo     = vim.bo
+local fn     = vim.fn
+local ui     = vim.ui
+local api    = vim.api
+local cmd    = vim.cmd
+local lsp    = vim.lsp
+local ts     = vim.treesitter
+local diag   = vim.diagnostic
+local iter   = vim.iter
+local levels = vim.log.levels
 
 local c  = "c"
 local i  = "i"
