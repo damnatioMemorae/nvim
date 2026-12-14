@@ -206,10 +206,10 @@ kmq -- VISUAL MODE
     { "V", function()
             vim.cmd ("normal! "..case (vim.fn.mode ()) { V = "ojo", _ = "V" })
     end, desc = "USER: Repeated `V` selects more lines", mode = "x" }
-foreach { "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
+foreach { "%", "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
         kmq { "<M-"..vim.trim (_)..">", _, mode = "x" }
 end)
-foreach { "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
+foreach { "%", "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
         kmq { vim.trim (_), function() vim.cmd ("normal! o".._.."o") end, mode = "x" }
 end)
 
@@ -242,39 +242,10 @@ submap { "n", "x" } "<M-x>" "USER: ex-commands" { -- EX-COMMANDS
                 local command = "luafile "..vim.fn.stdpath "config".."/"
                 return input ~= "" and vim.cmd (command..luafile)
         end, desc = "USER: Source config file" },
-        { "<M-c>", function() -- COMPILE
-                vim.cmd "w"
-                if vim.o.makeprg == "" or vim.o.makeprg == "make" then
-                        local cfg = {
-                                ft     = "bash",
-                                border = Border.Default.None,
-                                width  = vim.o.columns,
-                                col    = vim.o.columns,
-                                row    = vim.o.lines,
-                        }
-                        vim.ui.input ({ prompt = "compile-command:", win = cfg }, function(_)
-                                if not _ or _ == "" then return end
-                                vim.api.nvim_set_option_value ("makeprg", _, { scope = "global" })
-                                vim.cmd "silent! make!"
-                        end)
-                end
-                vim.cmd "silent! make!"
-                -- auq "BufWritePost" { group = api.nvim_create_augroup ("USER: compile", { clear = true }), command = "silent! make!" }
-        end, desc = "USER: Use last compilation command", oneshot = true },
-        { "<M-C>", function() -- COMPILE
-                local cfg = {
-                        ft     = "bash",
-                        border = Border.Default.None,
-                        width  = vim.o.columns,
-                        col    = vim.o.columns,
-                        row    = vim.o.lines,
-                }
-                vim.ui.input ({ prompt = "compile-command:", win = cfg }, function(_)
-                        if not _ or _ == "" then return end
-                        vim.api.nvim_set_option_value ("makeprg", _, { scope = "global" })
-                        vim.cmd "silent! make!"
-                end)
-                -- auq "BufWritePost" { group = api.nvim_create_augroup ("USER: compile", { clear = true }), command = "silent! make!" }
+        { "<M-c>", nano.make, desc = "USER: Use last compilation command", oneshot = true },
+        { "<M-C>", function()
+                vim.api.nvim_set_option_value ("makeprg", "", { scope = "global" })
+                nano.make ()
         end, desc = "USER: Enter compilation command", oneshot = true } }
 
 do -- CMD SPLIT
@@ -282,8 +253,7 @@ do -- CMD SPLIT
                 return function()
                         local cmd       = vim.fn.getcmdline ()
                         local shell_cmd = cmd:match "^!%s*(.*)"
-                        return "<C-\\>e"
-                            ..vim.fn.string (guard {
+                        return "<C-\\>e"..vim.fn.string (guard {
                                     { shell_cmd,                                      ("%s terminal %s"):format (mode, shell_cmd) },
                                     { not cmd:match ("^%s*"..vim.pesc (mode).."%s+"), ("%s terminal %s"):format (mode, shell_cmd) } })
                             .."<CR><CR>"

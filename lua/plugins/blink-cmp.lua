@@ -65,6 +65,7 @@ local sources    = {
         per_filetype       = { ["rip-substitute"] = { "ripgrep", "buffer" } },
         min_keyword_length = 0,
         providers          = {
+                { name = "telegram", module = "telegram.blink" },
                 lsp      = {
                         name         = "LSP",
                         module       = "blink.cmp.sources.lsp",

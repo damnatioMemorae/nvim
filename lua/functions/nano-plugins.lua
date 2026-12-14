@@ -146,6 +146,27 @@ function M.far(command)
         end
 end
 
+---- COMPILER ------------------------------------------------------------------------------------------------------------------------
+function M.make()
+        vim.cmd "w"
+        return case (vim.go.makeprg) {
+                [{ "", "make" }] = function()
+                        local cfg = {
+                                ft     = "bash",
+                                border = Border.Default.None,
+                                width  = vim.o.columns,
+                                col    = vim.o.columns,
+                                row    = vim.o.lines,
+                        }
+                        return vim.ui.input ({ prompt = "compile-command:", win = cfg }, function(_)
+                                if not _ or _ == "" then return end
+                                vim.api.nvim_set_option_value ("makeprg", _, { scope = "global" })
+                                vim.cmd "silent! make!"
+                        end)
+                end,
+                _                = function() vim.cmd "silent! make!" end }
+end
+
 ---- f & F ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@param char "f"|"F"
 function M.fF(char)

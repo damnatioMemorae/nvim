@@ -1,5 +1,3 @@
-local opt_l = vim.opt_local
-
 local function md(_)
         return function(__)
                 return require "functions.md-tool"[_] (__)
@@ -7,23 +5,36 @@ local function md(_)
 end
 
 ---- OPTIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-opt_l.shiftwidth     = 2
-opt_l.tabstop        = 2
-opt_l.commentstring  = "<!-- %s -->"
-opt_l.number         = false
-opt_l.relativenumber = false
-opt_l.signcolumn     = "no"
-opt_l.colorcolumn    = ""
-opt_l.statuscolumn   = ""
+vim.opt_local.shiftwidth     = 2
+vim.opt_local.tabstop        = 2
+vim.opt_local.commentstring  = "<!-- %s -->"
+vim.opt_local.number         = false
+vim.opt_local.relativenumber = false
+vim.opt_local.signcolumn     = "no"
+vim.opt_local.colorcolumn    = ""
+vim.opt_local.concealcursor  = "n"
+vim.opt_local.statuscolumn   = ""
+vim.opt_local.conceallevel   = 2
+vim.opt_local.listchars:remove "trail"
+vim.opt_local.listchars:append { multispace = "·" }
 
-opt_l.listchars:remove "trail"
-opt_l.listchars:append { multispace = "·" }
-opt_l.conceallevel  = 2
-opt_l.concealcursor = "n"
+if vim.fn.fnamemodify (vim.api.nvim_buf_get_name (0), ":t:r") ~= "README" then
+        local col                  = string.rep (" ", math.floor (vim.o.columns) * 0.16)
+        -- vim.opt_local.statuscolumn = "                        "
+        vim.opt_local.wrap         = true
+        vim.opt_local.wrapmargin   = 40
+        vim.opt_local.textwidth    = 80
+        vim.opt_local.linebreak    = true
+        vim.opt_local.breakindent  = false
+        vim.opt_local.statuscolumn = col
+        auq "VimResized" { callback = function()
+                vim.opt_local.statuscolumn = col
+        end }
+end
 
 -- hard-wrap when typing beyond `textwidth`
 -- vim.schedule (function() opt_l.formatoptions:append "t" end)
-vim.schedule (function() opt_l.formatoptions:append "t" end)
+vim.schedule (function() vim.opt_local.formatoptions:append "t" end)
 
 ---- ABBREVIATIONS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 abbr "→" "->"

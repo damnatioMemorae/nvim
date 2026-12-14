@@ -16,6 +16,7 @@ return {
                         cs         = { "clang_format" },
                         css        = { "prettier" },
                         -- elixir     = { "mix" },
+                        fennel     = { "fnlfmt" },
                         go         = { "gofmt", "goimports" },
                         -- haskell    = { "floskell" },
                         -- haskell    = { "fourmolu" },

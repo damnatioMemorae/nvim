@@ -1,5 +1,5 @@
-local ns         = vim.api.nvim_create_namespace "qflist-diagnostics"
 local per_buffer = {}
+local ns         = vim.api.nvim_create_namespace "qflist-diagnostics"
 
 auq "QuickFixCmdPre" {
         pattern  = "make",

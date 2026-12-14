@@ -1,9 +1,7 @@
-local opt_l = vim.opt_local
-
-opt_l.shiftwidth     = 8
-opt_l.tabstop        = 8
-opt_l.number         = false
-opt_l.relativenumber = false
-opt_l.signcolumn     = "no"
-opt_l.colorcolumn    = ""
-opt_l.statuscolumn   = ""
+vim.opt_local.shiftwidth     = 8
+vim.opt_local.tabstop        = 8
+vim.opt_local.number         = false
+vim.opt_local.relativenumber = false
+vim.opt_local.signcolumn     = "no"
+vim.opt_local.colorcolumn    = ""
+vim.opt_local.statuscolumn   = ""

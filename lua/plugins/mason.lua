@@ -1,4 +1,6 @@
 local ensure_installed = {
+        "fennel-language-server",
+        "fennel-ls",
         "asm-lsp",
         "shfmt",
         "shellcheck",
