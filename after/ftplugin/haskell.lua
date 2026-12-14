@@ -1,17 +1,3 @@
-local T   = require "utils.luq".applicator.thunk
-local reg = require "utils.misc".visLines
-
-local g      = vim.g
-local o      = vim.o
-local bo     = vim.bo
-local fn     = vim.fn
-local ui     = vim.ui
-local api    = vim.api
-local lsp    = vim.lsp
-local net    = vim.net
-local json   = vim.json
-local levels = vim.log.levels
-
 ---- ABBR ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local lambda = abbr "\\"
 lambda "la"
@@ -32,7 +18,7 @@ local req_id     = 0
 
 ---- HELPERS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local decode       = function(body)
-        local ok, res = pcall (json.decode, body)
+        local ok, res = pcall (vim.json.decode, body)
         return ok and type (res) == "table" and res or nil
 end
 local entities     = function(text)
@@ -83,7 +69,7 @@ local format       = function(res)
         return lines
 end
 local is_win_valid = function(win)
-        return win and api.nvim_win_is_valid (win)
+        return win and vim.api.nvim_win_is_valid (win)
 end
 local res_title    = function(cnt, total)
         return ("%d/%d"):format (cnt, total)
@@ -97,35 +83,35 @@ end
 
 ---- FLOATING WINDOW -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local function closeFloat(win)
-        if is_win_valid (win) then api.nvim_win_close (win, true) end ---@diagnostic disable-line: param-type-mismatch
+        if is_win_valid (win) then vim.api.nvim_win_close (win, true) end ---@diagnostic disable-line: param-type-mismatch
 end
 
 local function openFloat(lines, config)
-        local buf, win     = lsp.util.open_floating_preview (lines, "markdown", vim.tbl_extend ("keep", config or {}, {
+        local cfg              = vim.tbl_extend ("keep", config or {}, {
                 title_pos    = "right",
                 close_events = { "ModeChanged", "CursorMoved", "CursorMovedI", "InsertCharPre" },
                 focusable    = true,
                 border       = Border.Default.Normal,
-                max_width    = math.floor (o.columns * 0.7),
+                max_width    = math.floor (vim.o.columns * 0.7),
                 max_height   = 35,
                 anchor_bias  = "below",
                 relative     = "cursor",
-        }))
-        bo[buf].modifiable = false
-        bo[buf].filetype   = "markdown"
+        })
+        local buf, win         = vim.lsp.util.open_floating_preview (lines, "markdown", cfg)
+        vim.bo[buf].modifiable = false
+        vim.bo[buf].filetype   = "markdown"
         return win
 end
 
 ---- HTTP ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function fetch(query, callback)
+local function fetch(query, cb)
         if not query then return end
-        -- local url = "https://hoogle.haskell.org/?mode=json&hoogle="..vim.uri.encode (query)
         local url = "https://hoogle.haskell.org/?mode=json&hoogle="..(query and vim.uri.encode (query) or "")
-        net.request ("GET", url, {}, function(err, res)
-                if err then return vim.schedule (T (callback) (nil, tostring (err))) end
+        return vim.net.request ("GET", url, {}, function(err, res)
+                if err then return vim.schedule (T (cb) (nil, tostring (err))) end
                 local results = decode (res.body)
-                if not results then return vim.schedule (T (callback) (nil, "Failed to parse Hoogle response")) end
-                vim.schedule (T (callback) (results))
+                if not results then return vim.schedule (T (cb) (nil, "Failed to parse Hoogle response")) end
+                vim.schedule (T (cb) (results))
         end)
 end
 
@@ -143,7 +129,7 @@ end
 local function search(query)
         if state.query == query then
                 if #state.results > 0 then show (state.count) end
-                if state.loading then if is_win_valid (state.win) then api.nvim_set_current_win (state.win) end end
+                if state.loading then if is_win_valid (state.win) then vim.api.nvim_set_current_win (state.win) end end
                 return
         end
         req_id   = req_id + 1
@@ -153,7 +139,7 @@ local function search(query)
                 if id ~= req_id then return end
                 if not results then
                         state = vim.tbl_extend ("force", state, { loading = false })
-                        return vim.notify (err, levels.ERROR)
+                        return vim.notify (err, vim.log.levels.ERROR)
                 end
                 if #results == 0 then
                         state = vim.tbl_extend ("force", state, { results = {}, total = 0, loading = false })
@@ -171,15 +157,15 @@ end
 
 ---- CONTROL -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local function visual()
-        local lines = reg ()
+        local lines = require "utils.misc".visLines ()
         local query = table.concat (lines, "\n"):gsub ("^%s+", ""):gsub ("%s+$", "")
         if query == "" then return end
         return vim.schedule (T (search) (query))
 end
 
 local function toggle()
-        if is_win_valid (state.win) then return api.nvim_set_current_win (state.win) end
-        return search (fn.expand "<cword>")
+        if is_win_valid (state.win) then return vim.api.nvim_set_current_win (state.win) end
+        return search (vim.fn.expand "<cword>")
 end
 
 local function cycle(with)
@@ -191,30 +177,29 @@ local function cycle(with)
 end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local nx  = { "n", "x" }
 local cfg = {
         { prompt = "",        win = { ft = "haskell" } },
         { prompt = "hoogle:", win = { ft = "haskell", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } },
 }
 bkmq { "J", toggle }
 bkmq { "J", visual, mode = "x" }
-bkmq { "<M-k>", T (cycle) "prev", mode = nx }
-bkmq { "<M-j>", T (cycle) "next", mode = nx }
-bkmq { "<M-Up>", T (cycle) "prev", mode = nx }
-bkmq { "<M-Down>", T (cycle) "next", mode = nx }
+bkmq { "<M-k>", T (cycle) "prev", mode = { "n", "x" } }
+bkmq { "<M-j>", T (cycle) "next", mode = { "n", "x" } }
+bkmq { "<M-Up>", T (cycle) "prev", mode = { "n", "x" } }
+bkmq { "<M-Down>", T (cycle) "next", mode = { "n", "x" } }
 bkmq { "<leader>j", function()
-        if g.hoogle_last_query == "" or g.hoogle_last_query == nil then
-                ui.input (cfg[2], function(_)
+        if vim.g.hoogle_last_query == "" or vim.g.hoogle_last_query == nil then
+                vim.ui.input (cfg[2], function(_)
                         search (_)
-                        g.hoogle_last_query = _
+                        vim.g.hoogle_last_query = _
                 end)
         end
-        search (g.hoogle_last_query)
+        search (vim.g.hoogle_last_query)
 end }
 bkmq { "<leader>J", function()
-        ui.input (cfg[2], function(_)
+        vim.ui.input (cfg[2], function(_)
                 search (_)
-                g.hoogle_last_query = _
+                vim.g.hoogle_last_query = _
         end)
 end }
 

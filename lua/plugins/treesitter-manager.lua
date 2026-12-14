@@ -1,37 +1,25 @@
-local T = require "utils.luq".applicator.thunk
-
-local o    = vim.o
-local v    = vim.v
-local fn   = vim.fn
-local ts   = vim.treesitter
-local cmd  = vim.cmd
-local path = fn.stdpath "data".."/site/"
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function node(nd)
-        if ts.get_parser (nil, nil, { error = false }) then
-                cmd "normal! o"
-                require "vim.treesitter._select"["select_"..nd] (v.count1)
-                cmd "normal! o"
+        if vim.treesitter.get_parser (nil, nil, { error = false }) then
+                vim.cmd "normal! o"
+                require "vim.treesitter._select"["select_"..nd] (vim.v.count1)
+                vim.cmd "normal! o"
         end
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "romus204/tree-sitter-manager.nvim",
         event = "BufReadPost",
         init  = function()
-                o.foldmethod = "expr"
-                o.foldexpr   = vim.treesitter.foldexpr
+                vim.o.foldmethod = "expr"
+                vim.o.foldexpr   = vim.treesitter.foldexpr
         end,
         keys  = {
                 { "m", T (node) "parent", mode = "x" },
                 { "M", T (node) "child",  mode = "x" },
         },
         opts  = {
-                parser_dir       = path.."parser",
-                query_dir        = path.."queries",
+                parser_dir       = vim.fn.stdpath "data".."/site/".."parser",
+                query_dir        = vim.fn.stdpath "data".."/site/".."queries",
                 assume_installed = {},
                 ensure_installed = {},
                 auto_install     = true,

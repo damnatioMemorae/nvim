@@ -1,23 +1,10 @@
-local o  = vim.o
-local fn = vim.fn
-
-local ignore_patterns = {
-        "node_modules",
-        "%.git",
-        "%.cache",
-        "dist",
-        "build",
-        "%.tmp",
-        "%.log",
-}
-
-o.findfunc = function(text, _)
-        local files  = fn.glob ("**/*", true, true)
+vim.o.findfunc = function(text, _)
+        local files  = vim.fn.glob ("**/*", true, true)
         local result = {}
         for _, f in ipairs (files) do
-                if fn.isdirectory (f) == 0 then
+                if vim.fn.isdirectory (f) == 0 then
                         local skip = false
-                        for _, pat in ipairs (ignore_patterns) do
+                        for _, pat in ipairs { "node_modules", "%.git", "%.cache", "dist", "build", "%.tmp", "%.log" } do
                                 if f:match (pat) then
                                         skip = true
                                         break
@@ -28,5 +15,5 @@ o.findfunc = function(text, _)
                         end
                 end
         end
-        return fn.matchfuzzy (result, text)
+        return vim.fn.matchfuzzy (result, text)
 end

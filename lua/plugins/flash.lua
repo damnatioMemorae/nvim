@@ -1,16 +1,12 @@
-local T = require "utils.luq".applicator.thunk
-
-local nxo   = { "n", "x", "o" }
 local flash = function(_) return function(__) require "flash"[_] (__) end end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/flash.nvim",
         keys = {
-                { "R", flash "remote",                                                               mode = "o", desc = "Remote Flash" },
-                { "f", flash "jump",                                                                 mode = nxo, desc = "Flash" },
-                { "F", T (flash "jump") { search = { mode = function(str) return "\\<"..str end } }, mode = nxo, desc = "Flash first" },
-                { "T", T (flash "treesitter") { actions = { ["m"] = "next", ["M"] = "prev" } },      mode = "o", desc = "Treesitter Search" },
+                { "R", flash "remote",                                                          mode = "o",               desc = "Remote Flash" },
+                { "f", flash "jump",                                                            mode = { "n", "x", "o" }, desc = "Flash" },
+                { "F", T (flash "jump") { search = { mode = concat2 "\\<" } },                  mode = { "n", "x", "o" }, desc = "Flash first" },
+                { "T", T (flash "treesitter") { actions = { ["m"] = "next", ["M"] = "prev" } }, mode = "o",               desc = "Treesitter Search" },
         },
         opts = {
                 jump      = { nohlsearch = true, autojump = true },
@@ -32,7 +28,7 @@ return {
                         win_config = { border = Border.Default.None, row = 0 },
                 },
                 search    = { enabled = false, exclude = { "flash_prompt", "cmp_menu" } },
-                remote_op = { restore = true },
+                -- remote_op = { restore = true, motion = true },
                 modes     = {
                         search     = { enabled = false },
                         char       = { enabled = false },

@@ -1,17 +1,7 @@
-local X = require "utils.luq".matching.predicate
-local T = require "utils.luq".applicator.thunk
-
-local g      = vim.g
-local fs     = vim.fs
-local api    = vim.api
-local cmd    = vim.cmd
-local iter   = vim.iter
-local levels = vim.log.levels
-
 ---- WIN -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local function winq(buf)
         return function(config)
-                return api.nvim_open_win (buf, true, config or {
+                return vim.api.nvim_open_win (buf, true, config or {
                         anchor   = "NW",
                         col      = 0,
                         row      = 0,
@@ -27,7 +17,7 @@ end
 
 local function wink(buf)
         return function(config)
-                return api.nvim_open_win (buf, true, vim.tbl_extend ("keep", config or {}, {
+                return vim.api.nvim_open_win (buf, true, vim.tbl_extend ("keep", config or {}, {
                         anchor   = "NW",
                         col      = 0,
                         row      = 0,
@@ -71,8 +61,8 @@ end
 local function hl(name)
         return function(opts)
                 case (opts) {
-                        [X.strq] = function(_) api.nvim_set_hl (0, name, { link = _ }) end,
-                        [X.tblq] = function(_) api.nvim_set_hl (0, name, _) end }
+                        [X.strq] = function(_) vim.api.nvim_set_hl (0, name, { link = _ }) end,
+                        [X.tblq] = function(_) vim.api.nvim_set_hl (0, name, _) end }
         end
 end
 
@@ -118,7 +108,7 @@ local function safeReq(modname)
         local success, errmsg = pcall (require, modname)
         if success then return end
         local msg = ("Error loading `%s`: %s"):format (modname, errmsg)
-        vim.defer_fn (T (vim.notify) (msg, levels.ERROR, { timeout = false }), 1000)
+        vim.defer_fn (T (vim.notify) (msg, vim.log.levels.ERROR, { timeout = false }), 1000)
         return errmsg
 end
 
@@ -163,10 +153,10 @@ local function keymapq(keymap)
         local opts                           = vim.deepcopy (keymap)
         opts.ft, opts.mode, opts[1], opts[2] = nil, nil, nil, nil
         local caller                         = debug.getinfo (2, "Sl")
-        local source                         = fs.basename (caller.source)..":"..caller.currentline
+        local source                         = vim.fs.basename (caller.source)..":"..caller.currentline
         if keymap[3] then
                 local msg = ("%s %s"):format (lhs, source)
-                return vim.defer_fn (T (vim.notify) (msg, levels.WARN, { title = "Keymap with 3 args" }), 1000)
+                return vim.defer_fn (T (vim.notify) (msg, vim.log.levels.WARN, { title = "Keymap with 3 args" }), 1000)
         end
         if keymap.ft then
                 auq "FileType" {
@@ -186,7 +176,7 @@ local function keymapq(keymap)
             and table.concat (mode, ", ")
             or mode
         local msg   = ("[%s] %s %s"):format (modes, lhs, source)
-        vim.defer_fn (T (vim.notify) (msg, levels.WARN, { title = "Duplicate keymap" }), 1000)
+        vim.defer_fn (T (vim.notify) (msg, vim.log.levels.WARN, { title = "Duplicate keymap" }), 1000)
 end
 
 ---@return fun(km: MyConfig.Keymap)
@@ -217,8 +207,8 @@ end
 ---@return fun(fallback: string)
 local function pcmd(command)
         return function(fallback)
-                local ok = pcall (cmd, command) ---@diagnostic disable-line: param-type-mismatch
-                if not ok then pcall (cmd, fallback) end ---@diagnostic disable-line: param-type-mismatch
+                local ok = pcall (vim.cmd, command) ---@diagnostic disable-line: param-type-mismatch
+                if not ok then pcall (vim.cmd, fallback) end ---@diagnostic disable-line: param-type-mismatch
         end
 end
 
@@ -243,7 +233,7 @@ local function submap(_modes)
                 }
         end
         local function makeMappings(keys)
-                return iter (keys)
+                return vim.iter (keys)
                     :map (function(map) ---@param map vim.keymap.set.Opts
                             local lhs = map[1]
                             return vim.tbl_map (function(key) return makeMapping (map, key) end, ---@diagnostic disable-line: missing-return-value
@@ -253,10 +243,10 @@ local function submap(_modes)
                     :totable ()
         end
         local function getMapping(buf, mode, lhs)
-                for _, map in ipairs (api.nvim_buf_get_keymap (buf, mode)) do
+                for _, map in ipairs (vim.api.nvim_buf_get_keymap (buf, mode)) do
                         if map.lhs == lhs then return map, true end
                 end
-                for _, map in ipairs (api.nvim_get_keymap (mode)) do
+                for _, map in ipairs (vim.api.nvim_get_keymap (mode)) do
                         if map.lhs == lhs then return map, false end
                 end
         end
@@ -318,7 +308,7 @@ local function submap(_modes)
         end
         local function cleanup(saved, mappings)
                 for buf, buffer_mappings in pairs (saved) do
-                        if api.nvim_buf_is_valid (buf) then
+                        if vim.api.nvim_buf_is_valid (buf) then
                                 for _, mapping in ipairs (mappings) do
                                         pcall (vim.keymap.del, mapping.modes, mapping.lhs, { buffer = buf })
                                 end
@@ -332,13 +322,13 @@ local function submap(_modes)
         end
         return function(pref)
                 return function(name)
-                        name = name or "<Unnamed>"
+                        name = name:gsub ("USER: ", "") or "<Unnamed>"
                         return function(keys)
                                 local mappings = makeMappings (keys)
                                 local enter
                                 local function updateSubmap(value)
-                                        g.submap = value
-                                        api.nvim_exec_autocmds ("CursorHold", {})
+                                        vim.g.submap = value
+                                        vim.api.nvim_exec_autocmds ("CursorHold", {})
                                 end
                                 local function exit(saved)
                                         cleanup (saved, mappings)
@@ -348,8 +338,8 @@ local function submap(_modes)
                                 end
                                 enter = function()
                                         local saved = {}
-                                        for _, buf in ipairs (api.nvim_list_bufs ()) do
-                                                if api.nvim_buf_is_loaded (buf) then
+                                        for _, buf in ipairs (vim.api.nvim_list_bufs ()) do
+                                                if vim.api.nvim_buf_is_loaded (buf) then
                                                         saved[buf] = saveMappings (buf, mappings)
                                                         installMappings (buf, mappings, function() exit (saved) end)
                                                 end
@@ -361,7 +351,7 @@ local function submap(_modes)
                                                         end, { silent = true, desc = "USER: Exit submap: "..name })
                                         updateSubmap (name)
                                 end
-                                vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name })
+                                vim.keymap.set (entry_modes, pref, enter, { silent = true, desc = name, nowait = true })
                         end
                 end
         end
@@ -372,9 +362,9 @@ local M      = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 M.commands   = {
         ---@alias Cmd string|fun(args: vim.api.keyset.create_user_command.command_args)
-        auq  = curry (api.nvim_create_autocmd, 2), ---@type fun(event: vim.api.keyset.events): fun(opts: vim.api.keyset.create_autocmd)
-        cmq  = curry (api.nvim_create_user_command, 3), ---@type fun(name: string): fun(cmd: Cmd): fun(opts?: vim.api.keyset.user_command)
-        bcmq = curry (api.nvim_buf_create_user_command, 4), ---@type fun(buf: integer): fun(name: string): fun(cmd: any): fun(opts?: vim.api.keyset.user_command)
+        auq  = curry (vim.api.nvim_create_autocmd, 2), ---@type fun(event: vim.api.keyset.events): fun(opts: vim.api.keyset.create_autocmd)
+        cmq  = curry (vim.api.nvim_create_user_command, 3), ---@type fun(name: string): fun(cmd: Cmd): fun(opts?: vim.api.keyset.user_command)
+        bcmq = curry (vim.api.nvim_buf_create_user_command, 4), ---@type fun(buf: integer): fun(name: string): fun(cmd: any): fun(opts?: vim.api.keyset.user_command)
 }
 M.options    = { optq = optq }
 M.ui         = { wink = wink, winq = winq }
@@ -385,7 +375,7 @@ setmetatable (M, {
         __call = function(self)
                 for _, group in pairs (self) do
                         if type (group) == "table" then
-                                iter (group):each (function(key, val) rawset (_G, key, val) end)
+                                vim.iter (group):each (function(key, val) rawset (_G, key, val) end)
                         end
                 end
         end,

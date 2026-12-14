@@ -1,8 +1,3 @@
-local T = require "utils.luq".applicator.thunk
-
-local kinds = Icon.Kinds
-local misc  = Icon.Misc
-
 local button = "Function"
 local label  = "Comment"
 local width  = 46
@@ -11,7 +6,6 @@ local pick = function(_)
         return Snacks.picker[_] ()
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/snacks.nvim",
         opts = {
@@ -44,7 +38,7 @@ return {
                                 },
                                 { -- NEW FILE
                                         text    = {
-                                                { misc.newFile.."  ", hl = button },
+                                                { Icon.Misc.newFile.."  ", hl = button },
                                                 { "New file",         hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "n",                hl = label },
@@ -57,7 +51,7 @@ return {
                                 },
                                 { -- FILE
                                         text    = {
-                                                { misc.findFile.."  ", hl = button },
+                                                { Icon.Misc.findFile.."  ", hl = button },
                                                 { "Files",             hl = label, width = width },
                                                 { "[",                 hl = button },
                                                 { "f",                 hl = label },
@@ -70,7 +64,7 @@ return {
                                 },
                                 { -- GREP
                                         text    = {
-                                                { misc.findText.."  ", hl = button },
+                                                { Icon.Misc.findText.."  ", hl = button },
                                                 { "Grep",              hl = label, width = width },
                                                 { "[",                 hl = button },
                                                 { "w",                 hl = label },
@@ -83,7 +77,7 @@ return {
                                 },
                                 { -- EXPLORE
                                         text    = {
-                                                { kinds.Folder.."  ", hl = button },
+                                                { Icon.Kinds.Folder.."  ", hl = button },
                                                 { "Explore",          hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "e",                hl = label },
@@ -96,7 +90,7 @@ return {
                                 },
                                 { -- RESTORE SESSION
                                         text    = {
-                                                { misc.restore.."  ", hl = button },
+                                                { Icon.Misc.restore.."  ", hl = button },
                                                 { "Restore session",  hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "s",                hl = label },
@@ -109,7 +103,7 @@ return {
                                 },
                                 { -- MASON
                                         text    = {
-                                                { misc.package.."  ", hl = button },
+                                                { Icon.Misc.package.."  ", hl = button },
                                                 { "Mason",            hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "l",                hl = label },
@@ -124,7 +118,7 @@ return {
                                 },
                                 { -- LAZY
                                         text    = {
-                                                { misc.package.."  ", hl = button },
+                                                { Icon.Misc.package.."  ", hl = button },
                                                 { "Lazy",             hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "m",                hl = label },
@@ -137,7 +131,7 @@ return {
                                 },
                                 { -- UPDATE
                                         text    = {
-                                                { misc.newPackage.."  ", hl = button },
+                                                { Icon.Misc.newPackage.."  ", hl = button },
                                                 { "Update plugins",      hl = label, width = width },
                                                 { "[",                   hl = button },
                                                 { "u",                   hl = label },
@@ -150,7 +144,7 @@ return {
                                 },
                                 { -- RESTART
                                         text    = {
-                                                { misc.restore.."  ", hl = button },
+                                                { Icon.Misc.restore.."  ", hl = button },
                                                 { "Restart",          hl = label, width = width },
                                                 { "[",                hl = button },
                                                 { "r",                hl = label },
@@ -163,7 +157,7 @@ return {
                                 },
                                 { -- QUIT
                                         text    = {
-                                                { misc.quit.."  ", hl = button },
+                                                { Icon.Misc.quit.."  ", hl = button },
                                                 { "Quit",          hl = label, width = width },
                                                 { "[",             hl = button },
                                                 { "q",             hl = label },

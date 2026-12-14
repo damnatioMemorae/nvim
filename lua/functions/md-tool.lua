@@ -1,52 +1,40 @@
-local b      = vim.b
-local bo     = vim.bo
-local fn     = vim.fn
-local ui     = vim.ui
-local ts     = vim.ts
-local api    = vim.api
-local cmd    = vim.cmd
-local lsp    = vim.lsp
-local opt    = vim.opt
-local net    = vim.net
-local levels = vim.log.levels
-
+local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param startWrap string|"mdlink"
 ---@param endWrap? string
-local function wrap(startWrap, endWrap)
+function M.wrap(startWrap, endWrap)
         if not endWrap then endWrap = startWrap end
-        local mode = fn.mode ()
+        local mode = vim.fn.mode ()
         if mode == "V" then
-                return vim.notify ("Visual line mode not supported", levels.WARN)
+                return vim.notify ("Visual line mode not supported", vim.log.levels.WARN)
         end
-        local row, col     = unpack (api.nvim_win_get_cursor (0))
+        local row, col     = unpack (vim.api.nvim_win_get_cursor (0))
         local use_big_word = startWrap == "`"
         local text         = ""
         if mode == "n" then
-                local cursor_char = api.nvim_get_current_line ():sub (col + 1, col + 1)
+                local cursor_char = vim.api.nvim_get_current_line ():sub (col + 1, col + 1)
                 if not cursor_char:find "%w" and not use_big_word then
-                        return vim.notify ("String under cursor is not a word or number.", levels.WARN)
+                        return vim.notify ("String under cursor is not a word or number.", vim.log.levels.WARN)
                 end
-                text = startWrap == "`" and fn.expand "<cWORD>" or fn.expand "<cword>"
+                text = startWrap == "`" and vim.fn.expand "<cWORD>" or vim.fn.expand "<cword>"
         elseif mode == "v" then
-                cmd.normal { '"zy', bang = true }
-                text = fn.getreg "z"
+                vim.cmd.normal { '"zy', bang = true }
+                text = vim.fn.getreg "z"
         end
         local insert = startWrap..text..endWrap
         local clipboard_url
         if startWrap == "mdlink" then
-                local clipb   = fn.getreg "+"
+                local clipb   = vim.fn.getreg "+"
                 clipboard_url = clipb:match "^#[%w-]+$"
                     or clipb:match [[^%l%l%l+://[^%s)%]}"'`>]+]]
                     or ""
                 insert        = ("[%s](%s)"):format (text, clipboard_url)
         end
-        local prev_opt    = opt.iskeyword:get () ---@cast prev_opt vim.Option
+        local prev_opt    = vim.opt.iskeyword:get () ---@cast prev_opt vim.Option
         local should_undo = false
         if mode == "n" then
-                opt.iskeyword:append { startWrap:sub (1, 1), endWrap:sub (1, 1) }
-                local cword = use_big_word and fn.expand "<cWORD>" or fn.expand "<cword>"
+                vim.opt.iskeyword:append { startWrap:sub (1, 1), endWrap:sub (1, 1) }
+                local cword = use_big_word and vim.fn.expand "<cWORD>" or vim.fn.expand "<cword>"
                 should_undo = (not use_big_word and cword == insert)
                     or (use_big_word and vim.startswith (insert, startWrap:rep (2)))
                 if should_undo then insert = use_big_word and text:sub (2, -2) or text end
@@ -54,39 +42,49 @@ local function wrap(startWrap, endWrap)
         case (mode) {
                 n = function()
                         local word_arg = startWrap == "`" and "W" or "w"
-                        cmd.normal { '"_ci'..word_arg..insert, bang = true }
-                        opt.iskeyword = prev_opt
+                        vim.cmd.normal { '"_ci'..word_arg..insert, bang = true }
+                        vim.opt.iskeyword = prev_opt
                 end,
                 v = function()
-                        cmd.normal { "gv", bang = true }
-                        cmd.normal { '"_c'..insert, bang = true }
+                        vim.cmd.normal { "gv", bang = true }
+                        vim.cmd.normal { '"_c'..insert, bang = true }
                 end,
                 i = function()
-                        local cur_line = api.nvim_get_current_line ()
+                        local cur_line = vim.api.nvim_get_current_line ()
                         local new_line = cur_line:sub (1, col)..insert..cur_line:sub (col + 1)
-                        api.nvim_set_current_line (new_line)
+                        vim.api.nvim_set_current_line (new_line)
                 end }
-        if startWrap == "mdlink" then
-                api.nvim_win_set_cursor (0, { row, col + 1 })
-                if clipboard_url == "" and text ~= "" then cmd.normal { "f)", bang = true } end
-        else
-                local offset = should_undo and - #startWrap or #startWrap
-                api.nvim_win_set_cursor (0, { row, col + offset })
-        end
-        if text == "" or clipboard_url == "" then cmd.startinsert () end
+        case (startWrap) {
+                mdlink = function()
+                        vim.api.nvim_win_set_cursor (0, { row, col + 1 })
+                        if clipboard_url == "" and text ~= "" then vim.cmd.normal { "f)", bang = true } end
+                end,
+                _      = function(_)
+                        local offset = should_undo and - #_ or #_
+                        vim.api.nvim_win_set_cursor (0, { row, col + offset })
+                end,
+        }
+        -- if startWrap == "mdlink" then
+        --         vim.api.nvim_win_set_cursor (0, { row, col + 1 })
+        --         if clipboard_url == "" and text ~= "" then vim.cmd.normal { "f)", bang = true } end
+        -- else
+        --         local offset = should_undo and - #startWrap or #startWrap
+        --         vim.api.nvim_win_set_cursor (0, { row, col + offset })
+        -- end
+        if text == "" or clipboard_url == "" then vim.cmd.startinsert () end
 end
 
 ---@param key "o"|"O"|"<CR>"
-local function autoBullet(key)
+function M.autoBullet(key)
         assert (
                 key == "o" or key == "O" or key == "<CR>",
                 "`autoBullet()` only accepts `o`, `O`, or `<CR>`"
         )
-        local row, col          = unpack (api.nvim_win_get_cursor (0))
+        local row, col          = unpack (vim.api.nvim_win_get_cursor (0))
         local indent, continued = "", ""
         local ln                = row
         repeat
-                local line = api.nvim_buf_get_lines (0, ln - 1, ln, false)[1]
+                local line = vim.api.nvim_buf_get_lines (0, ln - 1, ln, false)[1]
                 ln         = ln - 1
                 if ln == 0 then break end
                 indent           = line:match "^%s*"
@@ -98,34 +96,34 @@ local function autoBullet(key)
                 if num then continued = num:gsub ("%d+", function(n) return tostring (tonumber (n) + 1) end) end
         until continued ~= "" or indent == ""
         if continued ~= "" then continued = indent..continued end
-        local line       = api.nvim_get_current_line ()
+        local line       = vim.api.nvim_get_current_line ()
         local empty_list = ((continued ~= "") and vim.trim (indent..continued) == vim.trim (line))
             or line:match "^%s*%d+%. $"
         case (key) {
                 [{ "o", "O" }] = function(_)
                         if _ == "O" then row = row - 1 end
-                        api.nvim_buf_set_lines (0, row, row, false, { continued })
-                        api.nvim_win_set_cursor (0, { row + 1, 1 })
-                        cmd.startinsert { bang = true }
+                        vim.api.nvim_buf_set_lines (0, row, row, false, { continued })
+                        vim.api.nvim_win_set_cursor (0, { row + 1, 1 })
+                        vim.cmd.startinsert { bang = true }
                 end,
                 ["<CR>"]       = function()
-                        if empty_list then api.nvim_set_current_line "" end
+                        if empty_list then vim.api.nvim_set_current_line "" end
                         local before_cur, after_cur = line:sub (1, col), line:sub (col + 1)
                         if vim.startswith (after_cur, continued) then continued = "" end
                         local next_line = continued..after_cur
-                        api.nvim_buf_set_lines (0, row - 1, row, false, { before_cur, next_line })
-                        api.nvim_win_set_cursor (0, { row + 1, #continued })
+                        vim.api.nvim_buf_set_lines (0, row - 1, row, false, { before_cur, next_line })
+                        vim.api.nvim_win_set_cursor (0, { row + 1, #continued })
                 end }
 end
 
-local function followMdlinkOrWikilink()
+function M.followMdlinkOrWikilink()
         local mdlink_pattern   = "%[.-]%((.-)%)"
         local wikilink_pattern = "%[%[.-]]"
         local url_pattern      = [[%l+://[^%s)%]}"'`>]+]]
-        local row, col         = unpack (api.nvim_win_get_cursor (0))
+        local row, col         = unpack (vim.api.nvim_win_get_cursor (0))
         local mdlink, wikilink, url
         local ln               = row
-        local line             = api.nvim_get_current_line ()
+        local line             = vim.api.nvim_get_current_line ()
         local idx              = 0
         col                    = col + 1
         while true do
@@ -151,14 +149,14 @@ local function followMdlinkOrWikilink()
                 idx = idx + link_end
         end
         local max_forward = 10
-        local total_lines = api.nvim_buf_line_count (0)
+        local total_lines = vim.api.nvim_buf_line_count (0)
         while not (mdlink or wikilink or url) do
                 ln = ln + 1
                 if ln > total_lines or ln > row + max_forward then
                         local msg = ("Could not find URL, mdlink, or wikilink within %d lines."):format (max_forward)
-                        return vim.notify (msg, levels.WARN)
+                        return vim.notify (msg, vim.log.levels.WARN)
                 end
-                line               = api.nvim_buf_get_lines (0, ln - 1, ln, false)[1]
+                line               = vim.api.nvim_buf_get_lines (0, ln - 1, ln, false)[1]
                 local mdlink_start = line:find (mdlink_pattern)
                 local wiki_start   = line:find (wikilink_pattern)
                 local url_start    = line:find (url_pattern)
@@ -173,26 +171,24 @@ local function followMdlinkOrWikilink()
         end
         if mdlink or url then
                 local is_file_link = not url and not vim.startswith (mdlink, "http")
-                if is_file_link then return cmd.edit (vim.uri.decode (mdlink)) end
+                if is_file_link then return vim.cmd.edit (vim.uri.decode (mdlink)) end
                 local target_col = mdlink and line:find (mdlink_pattern) or line:find (url_pattern)
-                api.nvim_win_set_cursor (0, { ln, target_col - 1 })
-                ui.open (mdlink or url)
+                vim.api.nvim_win_set_cursor (0, { ln, target_col - 1 })
+                vim.ui.open (mdlink or url)
         elseif wikilink then
                 local target_col = line:find (wikilink, nil, true)
-                api.nvim_win_set_cursor (0, { ln, target_col - 1 })
+                vim.api.nvim_win_set_cursor (0, { ln, target_col - 1 })
                 local has_definition_provider =
-                    lsp.get_clients { bufnr = 0, method = "textDocument/definition" }[1]
+                    vim.lsp.get_clients { bufnr = 0, method = "textDocument/definition" }[1]
                 assert (has_definition_provider, "No LSP client supporting `textDocument/definition` found.")
-                lsp.buf.definition ()
+                vim.lsp.buf.definition ()
         end
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param type "list"|"task"
-local function cycle(type)
-        local lnum, col = unpack (api.nvim_win_get_cursor (0))
-        local cur_line  = api.nvim_get_current_line ()
+function M.cycle(type)
+        local cur_line = vim.api.nvim_get_current_line ()
         local updated
         case (type) {
                 list = function()
@@ -226,35 +222,32 @@ local function cycle(type)
                         end
                 end,
                 _    = function() error (("Unknown type for `.cycle()`: `%s`"):format (type)) end }
-        api.nvim_set_current_line (updated)
-        local diff = #updated - #cur_line
-        api.nvim_win_set_cursor (0, { lnum, math.max (1, col + diff) })
+        vim.api.nvim_set_current_line (updated)
 end
 
-local function codeBlockFromClipboard()
-        assert (bo.ft == "markdown", "Only for Markdown files.")
-        local code     = fn.getreg "+":gsub ("%s*$", ""):gsub ("^%s*\n", "")
+function M.codeBlockFromClipboard()
+        assert (vim.bo.ft == "markdown", "Only for Markdown files.")
+        local code     = vim.fn.getreg "+":gsub ("%s*$", ""):gsub ("^%s*\n", "")
         local dedented = vim.text.indent (0, code)
         local lines    = vim.split (dedented, "\n")
-        local row      = api.nvim_win_get_cursor (0)[1]
+        local row      = vim.api.nvim_win_get_cursor (0)[1]
         table.insert (lines, 1,     "```")
         table.insert (lines, "```")
-        api.nvim_buf_set_lines (0, row - 1, row, false, lines)
-        api.nvim_win_set_cursor (0, { row, 1 })
-        cmd.startinsert { bang = true }
+        vim.api.nvim_buf_set_lines (0, row - 1, row, false, lines)
+        vim.api.nvim_win_set_cursor (0, { row, 1 })
+        vim.cmd.startinsert { bang = true }
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 ---@param url string
 ---@return string placeholder
 ---@async
 local function getTitleForUrl(url)
-        b.fetch_count     = (b.fetch_count or 0) + 1
-        local placeholder = " fetching title #"..b.fetch_count
-        local bufnr       = api.nvim_get_current_buf ()
-        net.request (url, {}, vim.schedule_wrap (function(err, out)
-                if err then return vim.notify (err, levels.ERROR) end
+        vim.b.fetch_count = (vim.b.fetch_count or 0) + 1
+        local placeholder = " fetching title #"..vim.b.fetch_count
+        local bufnr       = vim.api.nvim_get_current_buf ()
+        vim.net.request (url, {}, vim.schedule_wrap (function(err, out)
+                if err then return vim.notify (err, vim.log.levels.ERROR) end
                 local title = vim.trim (out.body:match "<title.->(.-)</title>" or "")
                 title       = title
                     :gsub ("[\n\r]+", " ")
@@ -267,7 +260,7 @@ local function getTitleForUrl(url)
                     :gsub ("%[", "\\[")
                     :gsub ("%]", "\\]")
                 if title == "" then vim.notify "No title found." end
-                local lines = api.nvim_buf_get_lines (bufnr, 0, -1, false)
+                local lines = vim.api.nvim_buf_get_lines (bufnr, 0, -1, false)
                 local row, col
                 for lnum, line in ipairs (lines) do
                         col = line:find (placeholder, nil, true)
@@ -276,18 +269,18 @@ local function getTitleForUrl(url)
                 end
                 assert (col, "Placeholder not found, it has likely been changed.")
                 local updated_line = lines[row]:gsub (vim.pesc (placeholder), vim.pesc (title))
-                api.nvim_buf_set_lines (bufnr, row - 1, row, false, { updated_line })
-                if title == "" and api.nvim_get_current_buf () == bufnr then
-                        api.nvim_win_set_cursor (0, { row, col - 1 })
-                        cmd.startinsert ()
+                vim.api.nvim_buf_set_lines (bufnr, row - 1, row, false, { updated_line })
+                if title == "" and vim.api.nvim_get_current_buf () == bufnr then
+                        vim.api.nvim_win_set_cursor (0, { row, col - 1 })
+                        vim.cmd.startinsert ()
                 end
         end))
         return placeholder
 end
 
-local function addTitleToUrl()
-        assert (bo.ft == "markdown", "Only for Markdown files.")
-        local line = api.nvim_get_current_line ()
+function M.addTitleToUrl()
+        assert (vim.bo.ft == "markdown", "Only for Markdown files.")
+        local line = vim.api.nvim_get_current_line ()
         local url  = line:match [[<?%l+://%S+>?]]
         if vim.endswith (url, ")") then return vim.notify "Already Markdown link." end
         local inner_url   = url:gsub (">$", ""):gsub ("^<", "")
@@ -297,35 +290,27 @@ local function addTitleToUrl()
         local updated_line       = line:sub (1, url_start - 1)
             ..("[%s](%s)"):format (placeholder, inner_url)
             ..line:sub (url_end + 1)
-        api.nvim_set_current_line (updated_line)
+        vim.api.nvim_set_current_line (updated_line)
 end
 
 ---updates any
 ---@param reg '"'|"+"|string
 ---@return nil
-local function addTitleToUrlIfMarkdown(reg)
-        if bo.ft ~= "markdown" or bo.buftype ~= "" then return end
-        local node = ts.get_node ()
+function M.addTitleToUrlIfMarkdown(reg)
+        if vim.bo.ft ~= "markdown" or vim.bo.buftype ~= "" then return end
+        local node = vim.ts.get_node ()
         if node and node:type () == "code_fence_content" then return end
         if node and node:type () == "html_block" then return end
-        local col               = api.nvim_win_get_cursor (0)[2]
-        local char_under_cursor = api.nvim_get_current_line ():sub (col + 1, col + 1)
+        local col               = vim.api.nvim_win_get_cursor (0)[2]
+        local char_under_cursor = vim.api.nvim_get_current_line ():sub (col + 1, col + 1)
         if char_under_cursor:find "[()<>]" then return end
-        local clipb = fn.getreg (reg)
+        local clipb = vim.fn.getreg (reg)
         local url   = clipb:match "^%l+://%S+$"
         if not url then return end
         local placeholder = getTitleForUrl (url)
         local mdlink      = ("[%s](%s)"):format (placeholder, url)
-        fn.setreg (reg, mdlink)
+        vim.fn.setreg (reg, mdlink)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return {
-        wrap                    = wrap,
-        autoBullet              = autoBullet,
-        followMdlinkOrWikilink  = followMdlinkOrWikilink,
-        cycle                   = cycle,
-        codeBlockFromClipboard  = codeBlockFromClipboard,
-        addTitleToUrl           = addTitleToUrl,
-        addTitleToUrlIfMarkdown = addTitleToUrlIfMarkdown,
-}
+return M

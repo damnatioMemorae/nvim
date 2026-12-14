@@ -1,6 +1,5 @@
 local format = function() require "conform".format { async = true, timeout_ms = 1000 } end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "stevearc/conform.nvim",
         cmd  = "ConnformInfo",

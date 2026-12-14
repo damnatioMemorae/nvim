@@ -1,34 +1,28 @@
-local bo  = vim.bo
-local fn  = vim.fn
-local api = vim.api
-local cmd = vim.cmd
-local dir = fn.stdpath "data".."/sessions/"
-
+local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function path()
-        local cwd = fn.getcwd ()
-        return dir..cwd:gsub ("/", "%%")..".vim"
+        return vim.fn.stdpath "data".."/sessions/"..vim.fn.getcwd ():gsub ("/", "%%")..".vim"
 end
 
-local function save()
-        fn.mkdir (dir, "p")
-        if bo[api.nvim_get_current_buf ()].filetype == "snacks_dashboard" then return end
-        cmd ("mksession! "..fn.fnameescape (path ()))
+function M.save()
+        vim.fn.mkdir (vim.fn.stdpath "data".."/sessions/", "p")
+        if vim.bo[vim.api.nvim_get_current_buf ()].filetype == "snacks_dashboard" then return end
+        vim.cmd ("mksession! "..vim.fn.fnameescape (path ()))
 end
 
-local function restore()
+function M.restore()
         local file = path ()
-        if fn.filereadable (file) == 0 then return false end
-        cmd ("silent! source "..fn.fnameescape (file))
+        if vim.fn.filereadable (file) == 0 then return false end
+        vim.cmd ("silent! source "..vim.fn.fnameescape (file))
         return true
 end
 
-auq "VimEnter" { nested = true, callback = function() if fn.argc () == 0 then restore () end end }
-auq "VimLeavePre" { callback = save }
+auq "VimEnter" { nested = true, callback = function() if vim.fn.argc () == 0 then M.restore () end end }
+auq "VimLeavePre" { callback = M.save }
 
-cmq "SessionSave" (save) {}
-cmq "SessionRestore" (restore) {}
+cmq "SessionSave" (M.save) {}
+cmq "SessionRestore" (M.restore) {}
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return { save = save, restore = restore }
+return M

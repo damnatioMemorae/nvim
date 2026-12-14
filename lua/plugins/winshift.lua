@@ -1,16 +1,16 @@
-hlq "Winshift"
-{ "Normal", "NormalFloat" }
-    { "FoldColumn", "NormalFloat" }
-    { "SignColumn", "NormalFloat" }
-    { "LineNr", "LineNr" }
-    { "LineNrAbove", "LineNr" }
-    { "LineNrBelow", "LineNr" }
-    { "CursorLneNr", "CursorLineNr" }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "sindrets/winshift.nvim",
         keys = { { "<leader>w", "<cmd>WinShift<CR>" } },
+        init = function()
+                hlq "Winshift"
+                { "Normal", "NormalFloat" }
+                    { "FoldColumn", "NormalFloat" }
+                    { "SignColumn", "NormalFloat" }
+                    { "LineNr", "LineNr" }
+                    { "LineNrAbove", "LineNr" }
+                    { "LineNrBelow", "LineNr" }
+                    { "CursorLneNr", "CursorLineNr" }
+        end,
         opts = {
                 highlight_moving_win = true,
                 focused_hl_group     = "NormalFloat",

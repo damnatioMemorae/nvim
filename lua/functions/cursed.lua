@@ -1,23 +1,24 @@
-local fn   = vim.fn
-local go   = vim.go
-local api  = vim.api
-local pos  = vim.pos
-local iter = vim.iter
-local ns   = api.nvim_create_namespace "nvim.multicursor"
----- ALIGN ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local ns = vim.api.nvim_create_namespace "nvim.multicursor"
 
-local function align()
-        local buf      = api.nvim_get_current_buf ()
-        local ext_curs = api.nvim_buf_get_extmarks (buf, ns, 0, -1)
+local M = {}
+---- CLEAR ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function M.clear()
+        return vim.api.nvim_buf_clear_namespace (0, ns, 0, -1)
+end
+
+---- ALIGN ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function M.align()
+        local buf      = vim.api.nvim_get_current_buf ()
+        local ext_curs = vim.api.nvim_buf_get_extmarks (buf, ns, 0, -1)
         if #ext_curs == 0 then return end
-        local pcur        = pos.cursor ()
-        local nlines      = api.nvim_buf_line_count (buf)
-        local curs        = iter (ext_curs)
+        local pcur        = vim.pos.cursor ()
+        local nlines      = vim.api.nvim_buf_line_count (buf)
+        local curs        = vim.iter (ext_curs)
             :filter (function(_) return _[2] < nlines end)
-            :map (function(_) return pos.extmark (buf, _[2], _[3]) end) ---@diagnostic disable-line: missing-return-value
+            :map (function(_) return vim.pos.extmark (buf, _[2], _[3]) end) ---@diagnostic disable-line: missing-return-value
             :totable ()
         curs[#curs + 1]   = pcur
-        curs              = iter (curs)
+        curs              = vim.iter (curs)
             :unique (function(_) return ("%d:%d"):format (_.row, _.col) end) ---@diagnostic disable-line: undefined-field
             :totable ()
         local grps        = {}
@@ -28,9 +29,10 @@ local function align()
                 cols[#cols + 1] = _pos.col
                 max_grp_cnt     = math.max (max_grp_cnt, #cols)
         end
-        for _, cols in pairs (grps) do
-                table.sort (cols)
-        end
+        foreach (grps) (table.sort)
+        -- for _, cols in pairs (grps) do
+        --         table.sort (cols)
+        -- end
         local tgt_cols = {}
         for i = 1, max_grp_cnt do
                 local max_gap = 0
@@ -45,59 +47,90 @@ local function align()
                         local prev_col = i > 1 and cols[i - 1] or 0
                         local spcs     = (tgt_cols[i] - prev_tgt) - (cols[i] - prev_col)
                         if spcs > 0 then
-                                api.nvim_buf_set_text (buf, row, cols[i], row, cols[i], { string.rep (" ", spcs) })
+                                vim.api.nvim_buf_set_text (buf, row, cols[i], row, cols[i], { string.rep (" ", spcs) })
                         end
                 end
         end
-        local cols = grps[pcur.row]
-        for i, col in ipairs (cols) do
-                if col == pcur.col then
-                        api.nvim_win_set_cursor (0, { pcur.row + 1, tgt_cols[i] })
-                        break
-                end
-        end
+        vim.iter (grps[pcur.row])
+            :enumerate ()
+            :filter (function(_) return _ == pcur.col end)
+            :each (function(_) vim.api.nvim_win_set_cursor (0, { pcur.row + 1, tgt_cols[_] }) end)
 end
 
----- OPERATOR ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function cwordOperator(visual)
-        local cword_start, cword_end = fn.getpos "'<", fn.getpos "'>"
-        local cword                  = fn.getregion (cword_start, cword_end)[1]
-        if not visual and fn.match (cword, [[^\k\+$]]) ~= -1 then
-                cword = [[\V\<]]..fn.escape (cword, [[\]])..[[\>]]
-        else
-                cword = [[\V]]..fn.escape (cword, [[\]])
-        end
-
-        -- set the first cursor to the beginning of cword
-        -- NOTE: I also set this on `.` since there's no v:operator_pos, see
-        -- https://github.com/neovim/neovim/issues/41830
-        Custom.cursor_before_operator = { cword_start[2], cword_start[3] - 1 }
-        go.operatorfunc               = function(mode)
-                local range_start = api.nvim_buf_get_mark (0, "[")
-                local range_end   = api.nvim_buf_get_mark (0, "]")
-                if mode == "line" then
-                        range_start[2] = 0
-                        range_end[2]   = #fn.getline (range_end[1])
-                end
-                local matches = fn.matchbufline ("%", cword, range_start[1], range_end[1])
-                for _, match in ipairs (matches) do
-                        if  (match.lnum ~= range_start[1] or match.byteidx >= range_start[2])
-                        and (match.lnum ~= range_end[1] or match.byteidx <= range_end[2])
-                        then
-                                api.nvim_mcursor (0, { match.lnum, match.byteidx })
-                        end
-                end
-                api.nvim_win_set_cursor (0, Custom.cursor_before_operator)
-        end
+---- MATCH ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local function takePrimary(lnum, col)
+        vim.api.nvim_win_set_cursor (0, { lnum, col })
+        local a = { lnum - 1, col }
+        foreach (vim.api.nvim_buf_get_extmarks (0, ns, a, a, {})) (function(_)
+                vim.api.nvim_buf_del_extmark (0, ns, _[1])
+        end)
 end
 
--- vim.keymap.set ("n", "qr",  [[viwo<Esc><Cmd>lua require("multicursor").cword_operator()<CR>1q=g@]])
--- vim.keymap.set ("n", "qrr", [[viwo<Esc><Cmd>lua require("multicursor").cword_operator()<CR>1q=g@_]])
--- vim.keymap.set ("x", "qr",  [[<Esc><Cmd>lua require("multicursor").cword_operator(true)<CR>1q=g@]])
--- vim.keymap.set ("x", "qrr", [[<Esc><Cmd>lua require("multicursor").cword_operator(true)<CR>1q=g@_]])
+local function selectPattern()
+        local s, e = vim.fn.getpos "v", vim.fn.getpos "."
+        if s[2] > e[2] or (s[2] == e[2] and s[3] > e[3]) then
+                s, e = e, s
+        end
+        local text    = vim.fn.getregion (s, e, { type = vim.fn.mode () })
+        local escaped = vim.tbl_map (function(_) return vim.fn.escape (_, [[\]]) end, text)
+        vim.fn.setreg ("/", [[\V\C]]..table.concat (escaped, [[\n]]))
+        vim.bo.follow = false
+        return s, e, vim.fn.getreg "/"
+end
+
+function M.nextWord()
+        local word = vim.fn.expand "<cword>"
+        if word == "" then return end
+        vim.bo.follow = false
+        local _pos    = vim.fn.searchpos ([[\<]], "bcn", vim.fn.line ".")
+        vim.api.nvim_buf_set_extmark (0, ns, _pos[1] - 1, _pos[2] - 1, {})
+        vim.fn.setreg ("/", [[\V\C\<]]..vim.fn.escape (word, [[\]])..[[\>]])
+        vim.v.searchforward = 1
+        vim.cmd "normal! n"
+        local r, c = unpack (vim.api.nvim_win_get_cursor (0))
+        takePrimary (r, c)
+        vim.bo.follow = true
+end
+
+function M.everyWord()
+        vim.api.nvim_buf_clear_namespace (0, ns, 0, -1)
+        foreach (vim.fn.matchbufline ("%", vim.fn.expand "<cword>", 1, "$")) (function(_)
+                vim.api.nvim_buf_set_extmark (0, ns, _.lnum - 1, _.byteidx, {})
+        end)
+        vim.cmd "norm! 1q="
+end
+
+function M.nextSel()
+        local s, e, pat = selectPattern ()
+        vim.api.nvim_win_set_cursor (0, { e[2], e[3] - 1 })
+        local m = vim.fn.searchpos (pat, "W")
+        if m[1] == 0 then
+                vim.cmd "normal! \27gv"
+                vim.bo.follow = true
+                return
+        end
+        local me = vim.fn.searchpos (pat, "cenW")
+        vim.cmd "normal! \27"
+        vim.api.nvim_buf_set_mark (0, "<", s[2],  s[3] - 1,  {})
+        vim.api.nvim_buf_set_mark (0, ">", me[1], me[2] - 1, {})
+        vim.cmd "normal! gvzqgn"
+        takePrimary (m[1], m[2] - 1)
+        vim.cmd "normal! gn\27"
+        vim.bo.follow = true
+        vim.api.nvim_feedkeys ("gv", "n", false)
+end
+
+function M.everySel()
+        local s = selectPattern ()
+        vim.cmd "normal! \27"
+        local view = vim.fn.winsaveview ()
+        vim.cmd "normal! ggVGzqgn"
+        vim.fn.winrestview (view)
+        takePrimary (s[2], s[3] - 1)
+        vim.cmd "normal! gn\27"
+        vim.bo.follow = true
+        vim.api.nvim_feedkeys ("gv", "n", false)
+end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return {
-        ns    = ns,
-        align = align,
-}
+return M

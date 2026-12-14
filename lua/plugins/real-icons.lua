@@ -1,13 +1,9 @@
-local fn   = vim.fn
-local fs   = vim.fs
-local iter = vim.iter
-
 local function genOverrides()
-        local path = fn.stdpath "config".."/icons"
-        return iter (fs.dir (path))
+        local path = vim.fn.stdpath "config".."/icons"
+        return vim.iter (vim.fs.dir (path))
             :fold ({}, function(acc, dir)
                     local dir_path = path.."/"..dir
-                    acc[dir]       = iter (fs.dir (dir_path))
+                    acc[dir]       = vim.iter (vim.fs.dir (dir_path))
                         :fold ({}, function(files, file) ---@param file string
                                 files[file:gsub ("%.svg$", "")] = dir_path.."/"..file
                                 return files
@@ -16,14 +12,13 @@ local function genOverrides()
             end)
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "Mirsmog/real-icons.nvim",
         event      = "BufReadPost",
         opts       = {
                 pack         = "datapack",
                 overrides    = genOverrides (),
-                packs        = { datapack = { type = "vscode", path = fn.expand "~/.vscode-oss/extensions/superant.mc-dp-icons-4.0.2-universal/" } },
+                packs        = { datapack = { type = "vscode", path = vim.fn.expand "~/.vscode-oss/extensions/superant.mc-dp-icons-4.0.2-universal/" } },
                 size         = { cols = 2, rows = 1, pixels = 128, padding = 6, trim = true },
                 integrations = {
                         oil           = false,

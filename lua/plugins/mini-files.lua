@@ -1,16 +1,7 @@
-local o      = vim.o
-local v      = vim.v
-local fn     = vim.fn
-local fs     = vim.fs
-local ui     = vim.ui
-local api    = vim.api
-local cmd    = vim.cmd
-local levels = vim.log.levels
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local border_width  = 1
 local show_dotfiles = true
-local trash_dir     = fn.stdpath "data".."/mini.files/trash"
+local trash_dir     = vim.fn.stdpath "data".."/mini.files/trash"
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 hlq "MiniFiles"
 { "TitleFocused", "Directory" }
@@ -20,15 +11,13 @@ hlq "MiniFiles"
     { "BorderModified", "Normal" }
     { "CursorLine", "Visual" }
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 local function open()
         local mf = require "mini.files"
         return not mf.close () and mf.open ()
 end
 local function current()
         local mf = require "mini.files"
-        local _  = mf.close () or mf.open (api.nvim_buf_get_name (0), false)
+        local _  = mf.close () or mf.open (vim.api.nvim_buf_get_name (0), false)
         vim.defer_fn (mf.reveal_cwd, 30)
 end
 local function toggleDotfiles()
@@ -45,9 +34,9 @@ local function mapSplit(buf)
                         local rhs  = function()
                                 local mf         = require "mini.files"
                                 local cur_target = mf.get_explorer_state ().target_window
-                                local new_target = api.nvim_win_call (cur_target, function()
-                                        cmd (dir.." split")
-                                        return api.nvim_get_current_win ()
+                                local new_target = vim.api.nvim_win_call (cur_target, function()
+                                        vim.cmd (dir.." split")
+                                        return vim.api.nvim_get_current_win ()
                                 end)
                                 mf.set_target_window (new_target)
                         end
@@ -58,16 +47,16 @@ end
 local function setCwd()
         local path = (require "mini.files".get_fs_entry () or {}).path
         if path == nil then return vim.notify "Cursor is not on valid entry" end
-        fn.chdir (fs.dirname (path))
+        vim.fn.chdir (vim.fs.dirname (path))
 end
 local function yankPath()
         local path = (require "mini.files".get_fs_entry () or {}).path
         if path == nil then return vim.notify "Cursor is not on valid entry" end
         vim.notify ("Yanked: "..path)
-        fn.setreg (v.register, path)
+        vim.fn.setreg (vim.v.register, path)
 end
 local function uiOpen()
-        ui.open (require "mini.files".get_fs_entry ().path)
+        vim.ui.open (require "mini.files".get_fs_entry ().path)
 end
 local function prefix(fsEntry)
         if not fsEntry or not fsEntry.path then return "", "" end
@@ -90,10 +79,10 @@ local function layout(args)
                         end
                         local widths          = { width, width }
                         local this_win_idx    = idx (args.data.win_id)
-                        local focused_win_idx = idx (api.nvim_get_current_win ())
+                        local focused_win_idx = idx (vim.api.nvim_get_current_win ())
                         local idx_offset      = this_win_idx - focused_win_idx
                         local i               = math.abs (idx_offset) + 1
-                        local win_conf        = api.nvim_win_get_config (args.data.win_id)
+                        local win_conf        = vim.api.nvim_win_get_config (args.data.win_id)
                         win_conf.width        = i <= #widths and widths[i] or widths[#widths]
                         if this_win_idx and focused_win_idx then
                                 local offset = 0
@@ -106,48 +95,47 @@ local function layout(args)
                                 end
                                 win_conf.relative = "editor"
                                 win_conf.height   = idx_offset == 0 and height or height
-                                win_conf.row      = math.floor (0.5 * (o.lines - win_conf.height))
-                                win_conf.col      = math.floor (0.5 * (o.columns - win_conf.width - win_conf.width) +
+                                win_conf.row      = math.floor (0.5 * (vim.o.lines - win_conf.height))
+                                win_conf.col      = math.floor (0.5 * (vim.o.columns - win_conf.width - win_conf.width) +
                                         offset)
-                                api.nvim_win_set_config (args.data.win_id, win_conf)
+                                vim.api.nvim_win_set_config (args.data.win_id, win_conf)
                         end
                 end
         end
 end
 
-local User = auq "User"
-User { -- MARKS
+auq "User" { -- MARKS
         pattern  = "MiniFilesExplorerOpen",
         callback = function()
                 require "utils.misc".addBackdrop ("User", "MiniFilesExplorerClose")
-                fn.confirm = function() ---@diagnostic disable-line: duplicate-set-field
-                        vim.notify ("confirmed", levels.WARN)
+                vim.fn.confirm = function() ---@diagnostic disable-line: duplicate-set-field
+                        vim.notify ("confirmed", vim.log.levels.WARN)
                         return 1
                 end
                 setMark "t" (trash_dir) "Trash directory"
-                setMark "w" (fn.getcwd) "Working directory"
-                setMark "n" (fn.stdpath "config") "Config"
-                setMark "l" (fn.stdpath "data".."/lazy") "Lazy directory"
+                setMark "w" (vim.fn.getcwd) "Working directory"
+                setMark "n" (vim.fn.stdpath "config") "Config"
+                setMark "l" (vim.fn.stdpath "data".."/lazy") "Lazy directory"
                 setMark "h" "~" "Home directory"
                 setMark "~" "~" "Home directory"
         end }
-User { -- BORDER
+auq "User" { -- BORDER
         pattern  = "MiniFilesWindowOpen",
         callback = function(ctx)
                 local win_id = ctx.data.win_id
-                local config = api.nvim_win_get_config (ctx.data.win_id)
+                local config = vim.api.nvim_win_get_config (ctx.data.win_id)
                 config.border = case (border_width) {
                         [0] = Border.Default.None,
                         _   = Border.Default.Normal }
-                api.nvim_win_set_config (win_id, config)
+                vim.api.nvim_win_set_config (win_id, config)
         end }
-User { -- LAYOUT
+auq "User" { -- LAYOUT
         pattern  = "MiniFilesWindowUpdate",
         callback = function(ctx) layout (ctx) (60) (30) end }
-User { -- CONFIRM
+auq "User" { -- CONFIRM
         pattern  = "MiniFilesExplorerClose",
-        callback = function() fn.confirm = fn.confirm end }
-User { -- KEYMAPS
+        callback = function() vim.fn.confirm = vim.fn.confirm end }
+auq "User" { -- KEYMAPS
         pattern  = "MiniFilesBufferCreate",
         callback = function(ctx)
                 local buf   = ctx.data.buf_id
@@ -173,7 +161,9 @@ User { -- KEYMAPS
 return {
         "nvim-mini/mini.files",
         keys = { { "<leader>e", open }, { "<leader>E", current } },
-        init = fn.isdirectory (trash_dir) and fs.mkdir (trash_dir, { parents = true }),
+        init = function()
+                if vim.fn.isdirectory (trash_dir) then vim.fs.mkdir (trash_dir, { parents = true }) end
+        end,
         opts = {
                 content  = { filter = nil, highlight = nil, prefix = prefix, sort = nil },
                 mappings = {

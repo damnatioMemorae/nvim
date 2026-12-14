@@ -1,29 +1,16 @@
-local T = require "utils.luq".applicator.thunk
-
-local bo   = vim.bo
-local fn   = vim.fn
-local ui   = vim.ui
-local wo   = vim.wo
-local api  = vim.api
-local iter = vim.iter
-
-local _orig_selector = ui.select
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+local _orig_selector = vim.ui.select
 local is_opened
-local ns = api.nvim_create_namespace "USER: Selector"
 local function selector(items, opts, onChoice)
         if not items then return end
         opts = opts or {}
-        if is_opened and api.nvim_win_is_valid (is_opened) then api.nvim_win_close (is_opened, true) end
-        local fmt             = opts.format_item or tostring
-        local formatted       = iter (items)
-            :enumerate ()
-            :map (function(idx, item) return ("  %d. %s"):format (idx, tostring (fmt (item))) end) ---@diagnostic disable-line: missing-return-value
-            :totable ()
-        local buf             = api.nvim_create_buf (false, true)
-        local prompt          = opts.prompt or "Select:"
-        local win             = winq (buf) {
+        if is_opened and vim.api.nvim_win_is_valid (is_opened) then vim.api.nvim_win_close (is_opened, true) end
+        local fmt                 = opts.format_item or tostring
+        local formatted           = map (items) (function(item, i)
+                return ("  %d. %s"):format (i, tostring (fmt (item)))
+        end) ---@diagnostic disable-line: missing-return-value
+        local buf                 = vim.api.nvim_create_buf (false, true)
+        local prompt              = opts.prompt or "Select:"
+        local win                 = winq (buf) {
                 anchor   = "NW",
                 col      = 0,
                 row      = 0,
@@ -32,42 +19,43 @@ local function selector(items, opts, onChoice)
                 relative = "cursor",
                 style    = "minimal",
                 title    = prompt,
-                width    = math.max (10, math.max (fn.strdisplaywidth (prompt), unpack (iter (formatted)
-                        :map (fn.strdisplaywidth)
-                        :totable ())) + 2) }
-        is_opened             = win
-        bo[buf].ft            = "selector"
-        wo[win].scrolloff     = 0
-        wo[win].sidescrolloff = 0
-        wo[win].wrap          = false
-        wo[win].winfixbuf     = true
-        wo[win].cursorline    = true
-        wo[win].winhighlight  = "CursorLine:Visual"
-        bo[buf].modifiable    = true
-        api.nvim_buf_set_lines (buf, 0, -1, false, formatted)
-        bo[buf].modifiable = false
-        iter (items)
+                width    = math.max (10, math.max (vim.fn.strdisplaywidth (prompt), unpack (map (formatted) (vim.fn.strdisplaywidth))) + 2) }
+        is_opened                 = win
+        vim.bo[buf].ft            = "selector"
+        vim.wo[win].scrolloff     = 0
+        vim.wo[win].sidescrolloff = 0
+        vim.wo[win].wrap          = false
+        vim.wo[win].winfixbuf     = true
+        vim.wo[win].cursorline    = true
+        vim.wo[win].winhighlight  = "CursorLine:Visual"
+        vim.bo[buf].modifiable    = true
+        vim.api.nvim_buf_set_lines (buf, 0, -1, false, formatted)
+        vim.bo[buf].modifiable = false
+        vim.iter (items)
             :enumerate ()
-            :each (function(idx) vim.hl.range (buf, ns, "Special", { idx - 1, 1 }, { idx - 1, #tostring (idx) + 3 }) end)
+            :each (function(_)
+                    vim.hl.range (buf, vim.api.nvim_create_namespace "USER: Selector", "Special",
+                                  { _ - 1, 1 }, { _ - 1, #tostring (_) + 3 })
+            end)
         local closed = false
         local function close(item, idx)
                 if closed then return end
-                if api.nvim_win_is_valid (win) then api.nvim_win_close (win, true) end
+                if vim.api.nvim_win_is_valid (win) then vim.api.nvim_win_close (win, true) end
                 if is_opened == win then is_opened = nil end
                 if onChoice then
-                        bo[buf].modifiable = true
+                        vim.bo[buf].modifiable = true
                         onChoice (item, idx)
-                        bo[buf].modifiable = false
+                        vim.bo[buf].modifiable = false
                 end
         end
         kmq { "q", T (close) (nil, nil), nowait = true, buf = buf }
         kmq { "<Esc>", T (close) (nil, nil), buf = buf }
         kmq { "<CR>", function()
-                local idx = api.nvim_win_get_cursor (win)[1]
-                close (items[idx], api.nvim_win_get_cursor (win)[1])
+                local idx = vim.api.nvim_win_get_cursor (win)[1]
+                close (items[idx], vim.api.nvim_win_get_cursor (win)[1])
         end, buf = buf }
         kmq { "l", function()
-                local idx = api.nvim_win_get_cursor (win)[1]
+                local idx = vim.api.nvim_win_get_cursor (win)[1]
                 close (items[idx], idx)
         end, buf = buf }
         auq "WinClosed" {
@@ -78,13 +66,13 @@ local function selector(items, opts, onChoice)
                                 closed = true
                                 if is_opened == win then is_opened = nil end
                                 if onChoice then
-                                        bo[buf].modifiable = true
+                                        vim.bo[buf].modifiable = true
                                         onChoice (nil, nil)
-                                        bo[buf].modifiable = false
+                                        vim.bo[buf].modifiable = false
                                 end
                         end
                 end }
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-ui.select = selector
+vim.ui.select = selector

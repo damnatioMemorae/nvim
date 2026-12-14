@@ -1,5 +1,3 @@
-local T = require "utils.luq".applicator.thunk
-
 local g     = vim.g
 local fn    = vim.fn
 local api   = vim.api
@@ -16,8 +14,8 @@ opt_l.relativenumber = false
 
 
 local mut_mode = function(_) g.quickfix_mode = _ end
-iter (api.nvim_list_wins ()):each (function(win) ---@param  win integer
-        local info = fn.getwininfo (win)[1]
+foreach (api.nvim_list_wins ()) (function(_)
+        local info = fn.getwininfo (_)[1]
         case (1) {
                 [info.quickfix] = T (mut_mode) "c",
                 [info.loclist]  = T (mut_mode) "l" }

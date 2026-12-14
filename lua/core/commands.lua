@@ -1,73 +1,56 @@
-local T = require "utils.luq".applicator.thunk
-
-local bo     = vim.bo
-local wo     = vim.wo
-local fn     = vim.fn
-local ui     = vim.ui
-local api    = vim.api
-local cmd    = vim.cmd
-local lsp    = vim.lsp
-local iter   = vim.iter
-local levels = vim.log.levels
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 cmq "Scratch" (function() -- SCRATCH
-        cmd "rightb 30new"
-        local buf = api.nvim_get_current_buf ()
-        iter { filetype = "scratch", buftype = "nofile", bufhidden = "wipe", swapfile = false, modifiable = true }
-            :each (function(name, value) api.nvim_set_option_value (name, value, { buf = buf }) end) ---@param name string
+        vim.cmd "rightb 30new"
+        local buf  = vim.api.nvim_get_current_buf ()
+        local opts = { filetype = "scratch", buftype = "nofile", bufhidden = "wipe", swapfile = false, modifiable = true }
+        foreach (opts) (function(name, value) vim.api.nvim_set_option_value (name, value, { buf = buf }) end)
 end) { desc = "Open a scratch buffer", nargs = 0 }
 
 cmq "SudoWrite" (function() -- SUDO WRITE
-        local tmp = fn.tempname ()
-        cmd ("write! "..tmp)
-        cmd ("terminal sudo tee % < "..tmp.." > /dev/null")
-        cmd "e!"
+        local tmp = vim.fn.tempname ()
+        vim.cmd ("write! "..tmp)
+        vim.cmd ("terminal sudo tee % < "..tmp.." > /dev/null")
+        vim.cmd "e!"
 end) { desc = "Write with sudo" }
 
 cmq "LspCapabilities" (function(ctx) -- LSP CAPABILITIES
-        local client  = lsp.get_clients { name = ctx.args }[1]
-        local new_buf = api.nvim_create_buf (true, true)
+        local client  = vim.lsp.get_clients { name = ctx.args }[1]
+        local new_buf = vim.api.nvim_create_buf (true, true)
         local info    = {
                 config              = client.config,
                 capabilities        = client.capabilities,
                 server_capabilities = client.server_capabilities,
         }
-        api.nvim_buf_set_lines (new_buf, 0, -1, false, vim.split (vim.inspect (info), "\n"))
-        api.nvim_buf_set_name (new_buf, client.name.." capabilities")
-        bo[new_buf].filetype = "lua"
-        cmd.buffer (new_buf)
-        keymapq { "n", "q", cmd.bdelete, buffer = new_buf }
+        vim.api.nvim_buf_set_lines (new_buf, 0, -1, false, vim.split (vim.inspect (info), "\n"))
+        vim.api.nvim_buf_set_name (new_buf, client.name.." capabilities")
+        vim.bo[new_buf].filetype = "lua"
+        vim.cmd.buffer (new_buf)
+        keymapq { "n", "q", vim.cmd.bdelete, buffer = new_buf }
 end) {
             desc     = "Get LSP capabilities",
             nargs    = 1,
             complete = function()
-                    return iter (lsp.get_clients { bufnr = 0 })
-                        :map (function(client) return client.name end) ---@param client vim.lsp.Client
-                        :totable ()
+                    return map (vim.lsp.get_clients { bufnr = 0 }) (function(_) return _.name end)
             end,
     }
 
 do -- SSH
         local function terminal(command, cwd)
-                cmd "botright 15split"
-                cmd "enew"
-                local job = fn.jobstart (command, { term = true, cwd = cwd })
-                if job <= 0 then
-                        return vim.notify ("Could not start terminal", levels.ERROR)
-                end
-                bo.bufhidden      = "hide"
-                bo.buflisted      = false
-                wo.number         = false
-                wo.relativenumber = false
-                wo.signcolumn     = "no"
-                cmd.startinsert ()
+                vim.cmd "botright 15split"
+                vim.cmd "enew"
+                local job = vim.fn.jobstart (command, { term = true, cwd = cwd })
+                if job <= 0 then return vim.notify ("Could not start terminal", vim.log.levels.ERROR) end
+                vim.bo.bufhidden      = "hide"
+                vim.bo.buflisted      = false
+                vim.wo.number         = false
+                vim.wo.relativenumber = false
+                vim.wo.signcolumn     = "no"
+                vim.cmd.startinsert ()
         end
         local function hosts(lead)
-                local path   = fn.expand "~/.ssh/config"
+                local path   = vim.fn.expand "~/.ssh/config"
                 local result = {}
-                if fn.filereadable (path) == 1 then
-                        for _, line in ipairs (fn.readfile (path)) do
+                if vim.fn.filereadable (path) == 1 then
+                        for _, line in ipairs (vim.fn.readfile (path)) do
                                 local value = line:match "^%s*[Hh][Oo][Ss][Tt]%s+(.+)"
                                 if value then
                                         for host in value:gsub ("#.*$", ""):gmatch "%S+" do
@@ -88,7 +71,7 @@ do -- SSH
                         end
                 end
                 case (opts.args) {
-                        [""] = T (ui.input) ({ prompt = "remote:" }, connect),
+                        [""] = T (vim.ui.input) ({ prompt = "remote:" }, connect),
                         _    = connect }
         end) { nargs = "*", complete = hosts }
         cmq "Remote" (function(opts)
@@ -96,18 +79,13 @@ do -- SSH
                         if value and value:match "%S" then
                                 local url  = value:match "^oil%-ssh://" and value or "oil-ssh://"..value
                                 local auth = url:sub (11)
-                                if not auth:find ("/", 1, true) then
-                                        url = url.."/"
-                                end
+                                if not auth:find ("/", 1, true) then url = url.."/" end
                                 require "oil".open (url)
                         end
                 end
                 case (opts.args) {
-                        [""] = T (ui.input) ({ prompt = "remote:" }, open),
+                        [""] = T (vim.ui.input) ({ prompt = "remote:" }, open),
                         _    = open }
         end) { nargs = "?", complete = hosts }
-        kmq
-        { "<leader>ss", "<Cmd>SSH<CR>" }
-            { "<leader>se", "<Cmd>Remote<CR>" }
-        -- { "<leader>tt", T (terminal) (vim.o.shell) }
+        kmq { "<leader>ss", "<Cmd>SSH<CR>" } { "<leader>se", "<Cmd>Remote<CR>" }
 end

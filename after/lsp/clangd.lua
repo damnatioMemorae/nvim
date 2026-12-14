@@ -1,5 +1,3 @@
-local T = require "utils.luq".applicator.thunk
-
 local g      = vim.g
 local fn     = vim.fn
 local uv     = vim.uv

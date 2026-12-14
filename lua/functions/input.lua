@@ -1,72 +1,56 @@
-local u = require "utils.misc"
-local X = require "utils.luq".matching.predicate
-local T = require "utils.luq".applicator.thunk
-
-local o   = vim.o
-local bo  = vim.bo
-local fn  = vim.fn
-local ui  = vim.ui
-local wo  = vim.wo
-local api = vim.api
-local cmd = vim.cmd
-
-local _orig_input = ui.input
+local _orig_input = vim.ui.input
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local is_opened
 local history = {}
-local ns      = api.nvim_create_namespace "USER: Input"
 local function input(opts, onConfirm)
         opts     = opts or {}
         opts.win = opts.win or {}
-        if is_opened and api.nvim_win_is_valid (is_opened) then
-                api.nvim_win_close (is_opened, true)
+        if is_opened and vim.api.nvim_win_is_valid (is_opened) then
+                vim.api.nvim_win_close (is_opened, true)
         end
-        local width           = math.floor (o.columns * 0.5)
-        local buf             = api.nvim_create_buf (false, true)
-        local win_cfg         = {
+        local width                  = math.floor (vim.o.columns * 0.5)
+        local buf                    = vim.api.nvim_create_buf (false, true)
+        local win_cfg                = {
                 relative = opts.win.relative or "editor",
                 style    = opts.win.style or "minimal",
                 border   = opts.win.border or Border.Default.Normal,
                 title    = opts.win.title or "",
                 width    = opts.win.width or width,
                 height   = opts.win.height or 1,
-                col      = opts.win.col or math.floor ((o.columns - width) * 0.5),
-                row      = opts.win.row or math.floor (o.lines * 0.2),
+                col      = opts.win.col or math.floor ((vim.o.columns - width) * 0.5),
+                row      = opts.win.row or math.floor (vim.o.lines * 0.2),
         }
-        local win             = winq (buf) (win_cfg)
-        is_opened             = win
-        bo[buf].buftype       = "nofile"
-        bo[buf].bufhidden     = "wipe"
-        bo[buf].swapfile      = false
-        bo[buf].ft            = opts.win.ft or "input"
-        wo[win].scrolloff     = 0
-        wo[win].sidescrolloff = 0
-        wo[win].wrap          = false
-        wo[win].winfixbuf     = true
-        wo[win].cursorline    = true
+        local win                    = winq (buf) (win_cfg)
+        is_opened                    = win
+        vim.bo[buf].buftype          = "nofile"
+        vim.bo[buf].bufhidden        = "wipe"
+        vim.bo[buf].swapfile         = false
+        vim.bo[buf].ft               = opts.win.ft or "input"
+        vim.wo[win].scrolloff        = 0
+        vim.wo[win].sidescrolloff    = 0
+        vim.wo[win].wrap             = false
+        vim.wo[win].winfixbuf        = true
+        vim.wo[win].cursorline       = true
         -- wo[win].winhighlight  = "Normal:Normal,FloatBorder:Normal"
-        local prompt_text     = case (opts.prompt) {
-                [X.lenq (2)] = fst,
-                _            = id }
-        local prompt_hl       = case (opts.prompt) {
-                [X.lenq (2)] = snd,
-                _            = "Special" }
-        api.nvim_buf_set_extmark (buf, ns, 0, 0, {
+        local prompt_text, prompt_hl = case (opts.prompt) {
+                [X.lenq (2)] = function(_) return fst (_), snd (_) end,
+                _            = function(_) return id (_), "Special" end }
+        vim.api.nvim_buf_set_extmark (buf, vim.api.nvim_create_namespace "USER: Input", 0, 0, {
                 virt_text_pos = "inline",
                 right_gravity = false,
                 virt_text     = { { case (vim.trim (prompt_text)) {
                         [X.nilq] = " Input: ",
                         [""]     = " ",
-                        _        = u.surWith " " }, prompt_hl } },
+                        _        = require "utils.misc".surWith " " }, prompt_hl } },
         })
         local function get()
-                return api.nvim_buf_get_lines (buf, 0, 1, false)[1] or ""
+                return vim.api.nvim_buf_get_lines (buf, 0, 1, false)[1] or ""
         end
         local function set(text)
                 text = text or ""
-                api.nvim_buf_set_lines (buf, 0, -1, false, { text })
-                api.nvim_win_set_cursor (win, { 1, #text })
+                vim.api.nvim_buf_set_lines (buf, 0, -1, false, { text })
+                vim.api.nvim_win_set_cursor (win, { 1, #text })
                 -- api.nvim_win_call (win, function() cmd "normal A" end)
         end
         local closed = false
@@ -76,12 +60,12 @@ local function input(opts, onConfirm)
                 if closed then return end
                 closed = true
                 if is_opened == win then is_opened = nil end
-                if api.nvim_win_is_valid (win) then api.nvim_win_close (win, true) end
+                if vim.api.nvim_win_is_valid (win) then vim.api.nvim_win_close (win, true) end
                 if onConfirm then vim.schedule (T (onConfirm) (value)) end
         end
         local function confirm()
                 if closed then return end
-                cmd.stopinsert ()
+                vim.cmd.stopinsert ()
                 local value = get ()
                 if #history <= 100 and value ~= "" and history[#history] ~= value then
                         history[#history + 1] = value
@@ -115,11 +99,11 @@ local function input(opts, onConfirm)
                 end
         end }
         set (opts.default)
-        case (fn.mode ()) {
-                i = T (cmd.startinsert) { bang = true },
-                _ = T (cmd.startinsert) () }
+        case (vim.fn.mode ()) {
+                i = T (vim.cmd.startinsert) { bang = true },
+                _ = T (vim.cmd.startinsert) () }
         return query
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-ui.input = input
+vim.ui.input = input

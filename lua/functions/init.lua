@@ -1,15 +1,15 @@
-require "functions.gauss".setup ()
-
 req "functions"
 "toggle"
     { "make-diagnostics", "QuickFixCmdPre" }
 -- { "statusline", "BufReadPost" }
     { "statuscol", "BufReadPost" }
-    { "quickfix", "BufEnter" }
     { "input", "BufReadPost" }
+    { "gauss", "BufReadPost" }
     { "fuzzy", "CmdlineEnter" }
     { "folding", "BufEnter" }
-    { "lightbulb", "LspAttach" }
+    { "quickfix", "BufEnter" }
     { "sessions", "VimEnter" }
     { "selector", "VimEnter" }
+    { "lightbulb", "LspAttach" }
+    { "translator", "UiEnter" }
     { "ui2", "UiEnter" }

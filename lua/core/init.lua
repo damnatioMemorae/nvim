@@ -1,20 +1,12 @@
-local g    = vim.g
-local fn   = vim.fn
-local cmd  = vim.cmd
-local iter = vim.iter
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+vim.cmd "colorscheme darkppuccin"
 
-cmd "colorscheme darkppuccin"
+vim.g.submap         = ""
+vim.g.mapleader      = " "
+vim.g.maplocalleader = ","
+vim.g.backdrop_wins  = { "terminal" }
+vim.g.shell          = vim.fn.environ ().SHELL
 
-g.submap         = ""
-g.mapleader      = " "
-g.maplocalleader = ","
-g.backdrop_wins  = { "terminal" }
-g.shell          = fn.environ ().SHELL
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-iter {
+foreach {
         "nvim_dir_plugin",
         "difftool_plugin",
         "editorconfig_plugin",
@@ -39,13 +31,6 @@ iter {
         "pi_tar_plugin",
         "pi_tutor_plugin",
         "old-zip_plugin",
-}:each (function(_) vim.g["loaded_".._] = 1 end)
+} (function(_) vim.g["loaded_".._] = 1 end)
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-req "core"
-"options"
-    "lazy"
-    { "commands", "CmdlineEnter" }
-    { "lsp", "BufReadPost" }
-    { "keymaps", "UiEnter" }
-    "autocmds"
+req "core" "options" "lazy" { "commands", "CmdlineEnter" } { "lsp", "BufReadPost" } { "keymaps", "UiEnter" } "autocmds"

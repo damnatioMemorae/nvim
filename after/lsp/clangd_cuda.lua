@@ -1,5 +1,3 @@
-local T = require "utils.luq".applicator.thunk
-
 local api    = vim.api
 local cmd    = vim.cmd
 local lsp    = vim.lsp

@@ -1,7 +1,3 @@
-hlq "TreesitterContext"
-{ "", "Pmenu" }
-    { "LineNumber", "CursorLineNr" }
-
 return {
         "nvim-treesitter/nvim-treesitter-context",
         event = "BufReadPost",

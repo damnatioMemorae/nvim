@@ -1,5 +1,3 @@
-local T = require "utils.luq".applicator.thunk
-
 local function dial(increment, g)
         local mode      = vim.fn.mode (true)
         local is_visual = mode == "v" or mode == "V" or mode == "\22"
@@ -14,7 +12,6 @@ local function dial(increment, g)
         return require "dial.map"[func] (group)
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "monaqa/dial.nvim",
         keys   = {

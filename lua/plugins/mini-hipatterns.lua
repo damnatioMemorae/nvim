@@ -1,28 +1,11 @@
-local fn   = vim.fn
-local fs   = vim.fs
-local iter = vim.iter
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-hlq "MiniHipatterns"
-{ "Fixme", "@comment.error" }
-    { "Hack", "@comment.warning" }
-    { "Todo", "@comment.todo" }
-    { "Hint", "@comment.hint" }
-    { "Note", "@comment.note" }
-    { "Code", "@comment.code" }
-    { "Url", "@comment.url" }
-
-local dirs = fs.dir (fn.stdpath "config".."/lua/core/")
 local function words()
-        return iter (dirs)
+        return vim.iter (vim.fs.dir (vim.fn.stdpath "config".."/lua/core/"))
             :fold ({}, function(acc, k, v)
                     acc["colors."..k] = v
                     return acc
             end)
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "nvim-mini/mini.hipatterns",
         version = false,
@@ -62,7 +45,7 @@ return {
                 end
                 local function hlComKeyword(hl)
                         return function(_words)
-                                local keywords = iter (_words)
+                                local keywords = vim.iter (_words)
                                     :fold ({}, function(acc, word)
                                             acc[word] = true
                                             return acc
@@ -95,5 +78,13 @@ return {
                         word_color = { pattern = "%f[%w]()%S+()%f[%W]", group = wordColorGroup },
                 }
                 opts.highlighters  = vim.tbl_extend ("keep", opts.highlighters or {}, highlighters)
+                hlq "MiniHipatterns"
+                { "Fixme", "@comment.error" }
+                    { "Hack", "@comment.warning" }
+                    { "Todo", "@comment.todo" }
+                    { "Hint", "@comment.hint" }
+                    { "Note", "@comment.note" }
+                    { "Code", "@comment.code" }
+                    { "Url", "@comment.url" }
         end,
 }

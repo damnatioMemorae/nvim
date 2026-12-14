@@ -1,14 +1,4 @@
-local T = require "utils.luq".applicator.thunk
 require "snacks"
-
-local bo  = vim.bo
-local fn  = vim.fn
-local fs  = vim.fs
-local ui  = vim.ui
-local uv  = vim.uv
-local api = vim.api
-local cmd = vim.cmd
-local env = vim.env
 
 hlq "SnacksPicker"
 { "", "Normal" }
@@ -59,24 +49,24 @@ local picker = {
                                 "--files",
                                 "--sortr=modified",
                                 "--no-config",
-                                ("--ignore-file="..env.HOME.."/.config/ripgrep/ignore"),
+                                ("--ignore-file="..vim.env.HOME.."/.config/ripgrep/ignore"),
                         },
                         hidden  = true,
                         matcher = { frecency = true },
                         win     = { input = { keys = { [":"] = { "complete_and_add_colon", mode = "i" } } } },
                         confirm = function(picker, item, action)
                                 local abs_path       = Snacks.picker.util.path (item) or ""
-                                local symlink_target = uv.fs_readlink (abs_path)
+                                local symlink_target = vim.uv.fs_readlink (abs_path)
                                 if symlink_target then
-                                        local link_dir = fs.dirname (item._path)
-                                        local original = fs.normalize (link_dir.."/"..symlink_target)
-                                        assert (uv.fs_stat (original), "file does not exist: "..original)
+                                        local link_dir = vim.fs.dirname (item._path)
+                                        local original = vim.fs.normalize (link_dir.."/"..symlink_target)
+                                        assert (vim.uv.fs_stat (original), "file does not exist: "..original)
                                         item._path = original
                                 end
                                 local binary_ext = { "pdf", "png", "webp", "docx" }
                                 local ext        = abs_path:match ".+%.([^.]+)$" or ""
                                 if vim.tbl_contains (binary_ext, ext) then
-                                        ui.open (abs_path)
+                                        vim.ui.open (abs_path)
                                         picker:close ()
                                         return
                                 end
@@ -84,21 +74,20 @@ local picker = {
                         end,
                         actions = {
                                 complete_and_add_colon = function(picker)
-                                        local query = api.nvim_get_current_line ()
+                                        local query = vim.api.nvim_get_current_line ()
                                         local file  = picker:current ().file
                                         if not file or query:find ":" then
-                                                fn.feedkeys (":", "n")
-                                                return
+                                                return vim.fn.feedkeys (":", "n")
                                         end
-                                        api.nvim_set_current_line (file..":")
-                                        cmd.startinsert { bang = true }
+                                        vim.api.nvim_set_current_line (file..":")
+                                        vim.cmd.startinsert { bang = true }
                                 end,
                         },
                 },
                 help       = {
                         confirm = function(picker)
                                 picker:action "help"
-                                cmd.only ()
+                                vim.cmd.only ()
                         end,
                 },
                 keymaps    = {
@@ -106,12 +95,12 @@ local picker = {
                                 if not item.file then return end
                                 picker:close ()
                                 local lnum = item.pos[1]
-                                cmd (("edit +%d %s"):format (lnum, item.file))
+                                vim.cmd (("edit +%d %s"):format (lnum, item.file))
                         end,
                 },
                 highlights = {
                         confirm = function(picker, item)
-                                fn.setreg ("+", item.hl_group)
+                                vim.fn.setreg ("+",           item.hl_group)
                                 Snacks.notify (item.hl_group, { title = "Copied" })
                                 picker:close ()
                         end,
@@ -144,7 +133,7 @@ local picker = {
                                 pattern = "^",
                                 label   = { after = { 0, 0 } },
                                 search  = { mode = "search", exclude = { function(win)
-                                        return bo[vim.api.nvim_win_get_buf (win)].filetype ~= "snacks_picker_list"
+                                        return vim.bo[vim.api.nvim_win_get_buf (win)].filetype ~= "snacks_picker_list"
                                 end } },
                                 action  = function(match)
                                         local idx = picker.list:row2idx (match.pos[1])
@@ -153,14 +142,14 @@ local picker = {
                         }
                 end,
                 qflist_and_go = function(picker, _item, _action)
-                        local query = api.nvim_get_current_line ()
+                        local query = vim.api.nvim_get_current_line ()
                         local title = picker.title..(query and ": "..query or "")
                         picker:action "qflist"
-                        fn.setqflist ({}, "a", { title = title })
-                        cmd.cclose ()
-                        cmd "silent cfirst"
-                        cmd.normal { "zv", bang = true }
-                        api.nvim_exec_autocmds ("QuickFixCmdPost", {})
+                        vim.fn.setqflist ({}, "a", { title = title })
+                        vim.cmd.cclose ()
+                        vim.cmd "silent cfirst"
+                        vim.cmd.normal { "zv", bang = true }
+                        vim.api.nvim_exec_autocmds ("QuickFixCmdPost", {})
                 end,
         },
         layouts    = {
@@ -185,24 +174,22 @@ local picker = {
         formatters = { file = { filename_list = true } },
 }
 
-local function pick(_) return Snacks.picker[_] () end
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "folke/snacks.nvim",
-        keys = {
-                { "<leader>fr",        Snacks.rename.rename_file,     desc = "Rename File" },
-                { "<leader>pr",        Snacks.profiler.scratch,       desc = "Rename File" },
-                { "<leader><leader>f", T (pick) "files",              desc = "File Picker" },
-                { "<leader><leader>b", T (pick) "buffers",            desc = "Buffer Picker" },
-                { "<leader><leader>w", T (pick) "grep",               desc = "Grep Picker" },
-                -- { "<leader><leader>W", T (pick) "grep_word",          desc = "Grep Word",              mode = { "n", "x" } },
-                { "<leader><leader>W", T (pick) "grep_buffers",       desc = "Grep Buffers" },
-                { "<leader><leader>k", T (pick) "keymaps",            desc = "Keymap (global)" },
-                { "<leader><leader>h", T (pick) "highlights",         desc = "Highlight Picker" },
-                { "<leader><leader>d", T (pick) "diagnostics_buffer", desc = "Show Buffer Diagnostics" },
-                { "<leader><leader>D", T (pick) "diagnostics",        desc = "Show Workspace Symbols" },
-        },
+        init = function()
+                local pick = T (function(_) return Snacks.picker[_] () end)
+                submap "n" "<leader><leader>" "USER: picker" {
+                        { "f",        pick "files",              desc = "File Picker",             oneshot = true },
+                        { "b",        pick "buffers",            desc = "Buffer Picker",           oneshot = true },
+                        { "k",        pick "keymaps",            desc = "Keymap (global)",         oneshot = true },
+                        { "h",        pick "highlights",         desc = "Highlight Picker",        oneshot = true },
+                        { "d",        pick "diagnostics_buffer", desc = "Show Buffer Diagnostics", oneshot = true },
+                        { "D",        pick "diagnostics",        desc = "Show Workspace Symbols",  oneshot = true },
+                        { "w",        pick "grep",               desc = "Grep Picker",             oneshot = true },
+                        { "W",        pick "grep_buffers",       desc = "Grep Buffers",            oneshot = true },
+                        { "<C-W>",    pick "grep_word",          desc = "Grep Word",               oneshot = true },
+                        { "<leader>", pick "pickers",            desc = "Show Workspace Symbols",  oneshot = true, nowait = true } }
+        end,
         opts = {
                 quickfile = { enabled = true },
                 lazygit   = { enabled = true },

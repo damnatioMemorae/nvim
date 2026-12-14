@@ -1,21 +1,15 @@
-local T = require "utils.luq".applicator.thunk
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-local refactor = function(_) return require "refactoring"[_] () end
-local nx       = { "n", "x" }
-local r        = T (refactor)
-submap { "n", "x" } "<LocalLeader>z" "refactor" {
-        { "i", r "inline_var",     expr = true, mode = nx },
-        { "I", r "inline_func",    expr = true, mode = nx },
-        { "e", r "extract_var",    expr = true, mode = nx },
-        { "E", r "extract_func",   expr = true, mode = nx },
-        { "m", r "select_refactor" } }
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "ThePrimeagen/refactoring.nvim",
         dependencies = { "lewis6991/async.nvim" },
+        init         = function()
+                local r = T (function(_) return require "refactoring"[_] () end)
+                submap { "n", "x" } "<LocalLeader>z" "USER: refactor" {
+                        { "i", r "inline_var",     expr = true, mode = { "n", "x" } },
+                        { "I", r "inline_func",    expr = true, mode = { "n", "x" } },
+                        { "e", r "extract_var",    expr = true, mode = { "n", "x" } },
+                        { "E", r "extract_func",   expr = true, mode = { "n", "x" } },
+                        { "m", r "select_refactor" } }
+        end,
         opts         = {
                 prompt_func_return_type = {
                         go   = true,

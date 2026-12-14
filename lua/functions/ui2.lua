@@ -1,4 +1,3 @@
-local T        = require "utils.luq".applicator.thunk
 local ui2      = require "vim._core.ui2"
 local messages = require "vim._core.ui2.messages"
 
@@ -105,11 +104,7 @@ local skip_messages = {
 
 local function normalizedContent(src)
         if type (src) ~= "table" then return tostring (src or "") end
-        return table.concat (iter (src)
-                :map (function(chunk)
-                        return type (chunk) == "table" and chunk[2] or nil
-                end)
-                :totable ())
+        return table.concat (map (src) (function(_) return type (_) == "table" and _[2] or nil end))
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

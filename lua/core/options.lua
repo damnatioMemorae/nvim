@@ -1,7 +1,3 @@
-local g      = vim.g
-local misc   = Icon.Misc
-local arrows = Icon.Arrows
-
 ---- UI ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 optq -- G
 "g"
@@ -44,19 +40,19 @@ optq -- OPT
     { "guicursor", { "n-v-c-sm:block-Cursor", "i-ci:ver25-Cursor", "r-cr-o:hor20-Cursor", "a:blinkwait500-blinkoff500-blinkon500" } }
     { "fillchars", {
             fold      = " ",
-            vert      = "│",
+            vert      = " ",
             horiz     = " ",
             eob       = " ",
-            foldclose = arrows.close,
-            foldopen  = arrows.open,
+            foldclose = Icon.Arrows.close,
+            foldopen  = Icon.Arrows.open,
             foldsep   = "│",
             foldinner = " ",
             diff      = "╱",
     } }
     { "listchars", {
             nbsp       = "_",
-            precedes   = misc.ellipsis,
-            extends    = misc.ellipsis,
+            precedes   = Icon.Misc.ellipsis,
+            extends    = Icon.Misc.ellipsis,
             multispace = " ",
             lead       = " ",
             trail      = " ",
@@ -97,7 +93,7 @@ optq -- O
     { "list", true }
     { "mouse", "a" }
     { "mousemoveevent", true }
-    { "shell", g.shell }
+    { "shell", vim.g.shell }
     { "termsync", false }
     { "timeoutlen", 500 }
     { "undofile", true }

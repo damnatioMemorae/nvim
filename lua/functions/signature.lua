@@ -1,8 +1,4 @@
-local X = require "utils.luq".matching.predicate
-
-local cmd  = vim.cmd
-local lsp  = vim.lsp
-local iter = vim.iter
+local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function getActiveParamIndex(_signature)
@@ -58,27 +54,27 @@ end
 
 local signature_chunks = {}
 local function updateSignature(buf)
-        local params = lsp.util.make_position_params (0, "utf-8")
-        iter ((lsp.get_clients { bufnr = buf }))
+        local params = vim.lsp.util.make_position_params (0, "utf-8")
+        vim.iter ((vim.lsp.get_clients { bufnr = buf }))
             :filter (function(client) return client:supports_method "textDocument/hover" end)
             :map ((function(client)
                     client:request ("textDocument/signatureHelp", params, function(err, result)
                                             if err or not result or not result.signatures[1] then
                                                     signature_chunks = {}
-                                                    cmd "redrawstatus"
+                                                    vim.cmd "redrawstatus"
                                                     return
                                             end
                                             signature_chunks = signatureToChunks (result.signatures[1])
-                                            cmd "redrawstatus"
+                                            vim.cmd "redrawstatus"
                                     end, buf)
             end))
 end
 
-local function getSignatureChunks()
+function M.getSignatureChunks()
         return unpack (signature_chunks)
 end
 
 auq { "LspAttach", "CursorMoved", "InsertCharPre", "TextChangedI" } { callback = function(ctx) updateSignature (ctx.buf) end }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return { getSignatureChunks = getSignatureChunks }
+return M

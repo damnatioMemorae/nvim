@@ -1,132 +1,120 @@
-local X = require "utils.luq".matching.predicate
-local T = require "utils.luq".applicator.thunk
-
-local b    = vim.b
-local o    = vim.o
-local bo   = vim.bo
-local fn   = vim.fn
-local ui   = vim.ui
-local api  = vim.api
-local cmd  = vim.cmd
-local iter = vim.iter
-
+local M = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function terminals()
-        return iter (api.nvim_list_bufs ())
+        return vim.iter (vim.api.nvim_list_bufs ())
             :filter (function(buf)
-                    return bo[buf].buftype == "terminal"
-                        and fn.bufloaded (buf) == 1
+                    return vim.bo[buf].buftype == "terminal"
+                        and vim.fn.bufloaded (buf) == 1
             end)
             :totable ()
 end
-
 local function newTerminal(name)
-        cmd.terminal (o.shell)
-        cmd ("file term://"..name)
-        api.nvim_set_option_value ("buflisted", false, { buf = 0 })
-        api.nvim_set_option_value ("modified",  true,  { buf = 0 })
+        vim.cmd.terminal (vim.o.shell)
+        vim.cmd ("file term://"..name)
+        vim.api.nvim_set_option_value ("buflisted", false, { buf = 0 })
+        vim.api.nvim_set_option_value ("modified",  true,  { buf = 0 })
 end
 
 local last_term = nil
 local function openTerminal(kind)
         local buf = nil
-        if last_term ~= nil and fn.bufloaded (last_term) == 1 then
+        if last_term ~= nil and vim.fn.bufloaded (last_term) == 1 then
                 buf = last_term
         else
                 local terms = terminals ()
                 if #terms > 0 then buf = terms[1] end
         end
         buf       = case (buf) {
-                [X.nilq] = api.nvim_create_buf (false, true),
+                [X.nilq] = vim.api.nvim_create_buf (false, true),
                 _        = id }
         local win = winq (buf) (case (kind) {
                 hor  = {
-                        width = math.floor (o.columns * 0.26),
+                        width = math.floor (vim.o.columns * 0.26),
                         split = "right",
                         style = "minimal" },
                 vert = {
-                        height = math.floor (o.lines * 0.30),
+                        height = math.floor (vim.o.lines * 0.30),
                         split  = "below",
                         style  = "minimal" },
                 full = {
                         relative = "editor",
-                        width    = o.columns,
-                        height   = o.lines - o.cmdheight,
+                        width    = vim.o.columns,
+                        height   = vim.o.lines - vim.o.cmdheight,
                         row      = 0,
                         col      = 0,
                         style    = "minimal" } })
-        case (bo[buf].buftype) {
-                terminal = T (cmd) "startinsert",
+        case (vim.bo[buf].buftype) {
+                terminal = T (vim.cmd) "startinsert",
                 _        = T (newTerminal) "default" }
-        api.nvim_set_option_value ("winhighlight", "Normal:Normal", { win = win })
+        vim.api.nvim_set_option_value ("winhighlight", "Normal:Normal", { win = win })
 end
 
 ---- EXPORT --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function goTo(n)
-        local terms = terminals ()
-        local cur   = api.nvim_get_current_buf ()
-        case (iter (terms):enumerate ():find (function(_, buf) return buf == cur end)) {
-                [X.nilq] = id,
-                _        = function(i)
-                        local next = (i + n - 1) % #terms + 1
-                        api.nvim_win_set_buf (0, terms[next])
-                        cmd "startinsert"
-                end }
-end
-
-local function toggle(term)
-        if bo.buftype ~= "terminal" then return openTerminal (term) end
-        last_term = api.nvim_get_current_buf ()
-        cmd "close"
-end
-
-local function new()
-        local name = fn.input "name: "
+function M.new()
+        local name = vim.fn.input "new-terminal: "
         if name ~= "" then newTerminal (name) end
 end
 
-local function pick()
-        local items = iter (fn.getbufinfo { bufloaded = 1 })
+function M.pick()
+        local items = vim.iter (vim.fn.getbufinfo { bufloaded = 1 })
             :filter (function(_) ---@param _ vim.fn.getbufinfo.ret.item
-                    return bo[_.bufnr].buftype == "terminal" and _.bufnr ~= api.nvim_get_current_buf ()
+                    return vim.bo[_.bufnr].buftype == "terminal" and _.bufnr ~= vim.api.nvim_get_current_buf ()
             end)
             :totable ()
         return case (#items) {
-                [0] = T (api.nvim_echo) ({ { "No other terminals found" } }, false, {}),
+                [0] = T (vim.api.nvim_echo) ({ { "No other terminals found" } }, false, {}),
                 [1] = function()
-                        api.nvim_win_set_buf (0, items[1].bufnr)
-                        cmd "startinsert"
+                        vim.api.nvim_win_set_buf (0, items[1].bufnr)
+                        vim.cmd "startinsert"
                 end,
-                _   = T (ui.select) (items, { prompt = "Terminals:", format_item = function(item)
-                                             return fn.fnamemodify (item.name, ":t")
-                                     end }, function(item)
-                                             if item ~= nil then api.nvim_win_set_buf (0, item.bufnr) end
-                                             cmd "startinsert"
-                                     end) }
+                _   = T (vim.ui.select) (items, { prompt = "Terminals:", format_item = function(item)
+                                                 return vim.fn.fnamemodify (item.name, ":t")
+                                         end }, function(item)
+                                                 if item ~= nil then vim.api.nvim_win_set_buf (0, item.bufnr) end
+                                                 vim.cmd "startinsert"
+                                         end) }
 end
 
-local function exit(command)
-        local running_term = iter (api.nvim_list_bufs ())
-            :filter (function(buf) return bo[buf].buftype == "terminal" and fn.bufloaded (buf) == 1 end)
+function M.goTo(n)
+        local terms = terminals ()
+        local cur   = vim.api.nvim_get_current_buf ()
+        case (vim.iter (terms):enumerate ():find (function(_, buf) return buf == cur end)) {
+                [X.nilq] = id,
+                _        = function(i)
+                        local next = (i + n - 1) % #terms + 1
+                        vim.api.nvim_win_set_buf (0, terms[next])
+                        vim.cmd "startinsert"
+                end }
+end
+
+function M.toggle(term)
+        if vim.bo.buftype ~= "terminal" then return openTerminal (term) end
+        last_term = vim.api.nvim_get_current_buf ()
+        vim.cmd "close"
+end
+
+function M.exit(command)
+        local running_term = vim.iter (vim.api.nvim_list_bufs ())
+            :filter (function(buf) return vim.bo[buf].buftype == "terminal" and vim.fn.bufloaded (buf) == 1 end)
             :find (function(buf)
-                    local job = b[buf].terminal_job_id
-                    return job and fn.jobwait ({ job }, 0)[1] == -1 and buf or nil
+                    local job = vim.b[buf].terminal_job_id
+                    return job and vim.fn.jobwait ({ job }, 0)[1] == -1 and buf or nil
             end)
         if running_term then
-                api.nvim_echo ({ { fn.bufname (running_term).." has running process", "ErrorMsg" } }, false, {})
+                vim.api.nvim_echo ({ { vim.fn.bufname (running_term).." has running process", "ErrorMsg" } }, false, {})
                 last_term = running_term
                 return
         end
-        iter (vim.v.argv):each (function(arg)
-                cmd (case (arg) {
+        foreach (vim.v.argv) (function(_)
+                vim.cmd (case (_) {
                         ["--embed"] = "quit",
                         _           = command })
         end)
 end
 
 ---- AUTOCMDS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local group = api.nvim_create_augroup ("USER: terminal", { clear = true })
+local group = vim.api.nvim_create_augroup ("USER: terminal", { clear = true })
 auq { "TermOpen", "TermEnter", "BufWinEnter", "WinEnter" } {
         desc    = "USER: prevent terminal mode",
         group   = group,
@@ -136,18 +124,20 @@ auq { "TermLeave", "TermClose" } {
         desc     = "USER: explicity close terminal",
         group    = group,
         callback = function()
-                cmd "stopinsert"
+                vim.cmd "stopinsert"
                 bkmq { "q", function()
-                        goTo (1)
-                        api.nvim_buf_delete (api.nvim_get_current_buf (), {})
+                        M.goTo (1)
+                        vim.api.nvim_buf_delete (vim.api.nvim_get_current_buf (), {})
                 end }
+        end }
+auq "TermOpen" { -- TERMINAL
+        group    = group,
+        callback = function()
+                vim.o.statuscolumn       = ""
+                vim.opt_local.wrap       = false
+                vim.opt_local.buflisted  = false
+                vim.opt_local.modifiable = true
         end }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return {
-        new    = new,
-        exit   = exit,
-        pick   = pick,
-        goTo   = goTo,
-        toggle = toggle,
-}
+return M

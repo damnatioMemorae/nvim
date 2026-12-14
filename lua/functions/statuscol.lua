@@ -1,15 +1,9 @@
-local o  = vim.o
-local v  = vim.v
-local fn = vim.fn
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
 function vim.g.renderStatusCol()
-        local cnt  = fn.foldclosedend (v.lnum) - v.lnum + 1
-        local num  = v.relnum > 0 and v.relnum or v.lnum
-        local line = fn.getline (v.lnum)
-        if v.virtnum ~= 0 then return "%=" end
-        if fn.foldclosed (v.lnum) == v.lnum then
+        local cnt  = vim.fn.foldclosedend (vim.v.lnum) - vim.v.lnum + 1
+        local num  = vim.v.relnum > 0 and vim.v.relnum or vim.v.lnum
+        local line = vim.fn.getline (vim.v.lnum)
+        if vim.v.virtnum ~= 0 then return "%=" end
+        if vim.fn.foldclosed (vim.v.lnum) == vim.v.lnum then
                 if line:match "^%S" then
                         local hl   = "#FoldText#"
                         local text = tostring (cnt)
@@ -21,5 +15,5 @@ function vim.g.renderStatusCol()
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-o.statuscolumn = "%s%{%v:lua.vim.g.renderStatusCol()%}"
-o.signcolumn   = "yes:1"
+vim.o.statuscolumn = "%s%{%v:lua.vim.g.renderStatusCol()%}"
+vim.o.signcolumn   = "yes:1"

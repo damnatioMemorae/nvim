@@ -512,14 +512,21 @@ _linq --> SpecialChar
     "@string.special.url"
     "@lsp.type.string"
 
+hlq
+"@conceal."
+    { "conceal.checked.markdown", { fg = colors.green, bold = true } }
+    { "conceal.unchecked.markdown", { fg = colors.red, bold = true } }
+
 hlq -- @markup.heading.
-"@markup.heading."
-    { "1.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
-    { "2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
-    { "3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
-    { "4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
-    { "5.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
-    { "6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+"@markup."
+    { "heading.1.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "heading.2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
+    { "heading.3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
+    { "heading.4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
+    { "heading.5.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "heading.6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "list.checked.markdown", { fg = colors.green, bold = false } }
+    { "list.unchecked.markdown", { fg = colors.red, bold = false } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },

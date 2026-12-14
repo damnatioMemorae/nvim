@@ -1,11 +1,8 @@
-local iter  = vim.iter
-local icons = Icon.Misc
-
 local function format(symbol)
         local ref = symbol.references
         local cnt = symbol.stacked_count
-        return iter {
-                    { "", icons.definiton, "Def" },
+        return vim.iter {
+                    { "", Icon.Misc.definiton, "Def" },
                     { ref, "r", "Ref" },
                     { cnt > 0 and ("+%d"):format (cnt), "", "@define" },
             }
@@ -17,7 +14,6 @@ local function format(symbol)
             end)
 end
 
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return {
         "Wansmer/symbol-usage.nvim",
         event = "LspAttach",

@@ -1,15 +1,10 @@
-local T = flipq (require "utils.luq".applicator.thunk)
-
 ---@diagnostic disable: missing-parameter
-local bo     = vim.bo
-local fn     = vim.fn
-local ts     = vim.treesitter
-local api    = vim.api
-local levels = vim.log.levels
+local _T = flipq (T)
 
----@param msg string
-local function warn(msg) vim.notify (msg, levels.WARN) end
+local function warn(msg) vim.notify (msg, vim.log.levels.WARN) end
 
+local M = {}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@param strNode? TSNode
 ---@param insertAtCursor string
 ---@param textTransformer fun(nodeText: string): string
@@ -17,23 +12,21 @@ local function warn(msg) vim.notify (msg, levels.WARN) end
 ---@param cursorOffset number
 local function updateNode(strNode, insertAtCursor, textTransformer, cursorMove, cursorOffset)
         if not strNode then return end
-        local node_text = ts.get_node_text (strNode, 0)
+        local node_text = vim.treesitter.get_node_text (strNode, 0)
         if node_text:find "[\n\r]" then
                 warn "Multiline strings not supported yet."
                 return
         end
         local node_row, node_start_col, _, node_end_col = strNode:range ()
-        local cursor_col                                = api.nvim_win_get_cursor (0)[2]
+        local cursor_col                                = vim.api.nvim_win_get_cursor (0)[2]
         local pos_in_node                               = cursor_col - node_start_col
         node_text                                       = node_text:sub (1, pos_in_node)..
             insertAtCursor..node_text:sub (pos_in_node + 1)
         node_text                                       = textTransformer (node_text)
-        api.nvim_buf_set_text (0, node_row, node_start_col, node_row, node_end_col, { node_text })
+        vim.api.nvim_buf_set_text (0, node_row, node_start_col, node_row, node_end_col, { node_text })
         if cursorMove == "nodeEnd" then cursor_col = node_end_col end
-        api.nvim_win_set_cursor (0, { node_row + 1, cursor_col + cursorOffset })
+        vim.api.nvim_win_set_cursor (0, { node_row + 1, cursor_col + cursorOffset })
 end
-
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local FiletypeFuncs = {}
 
@@ -51,9 +44,9 @@ function FiletypeFuncs.lua(node)
         updateNode (str_node, "%s", transformer, "nodeEnd", 12)
         -- local transformer = function(nodeText) return "("..nodeText.."):format()" end
         -- local node_type   = case (node.type ()) {
-        --         string                                = T (node),
-        --         escape_sequence                       = T (node.parent ():parent ()),
-        --         [node.type ():find "^string_content"] = T (node:parent ()) }
+        --         string                                = _T (node),
+        --         escape_sequence                       = _T (node.parent ():parent ()),
+        --         [node.type ():find "^string_content"] = _T (node:parent ()) }
         -- updateNode (node_type, "%s", transformer, "nodeEnd", 12)
 end
 
@@ -61,9 +54,9 @@ end
 function FiletypeFuncs.python(node)
         local transformer = function(nodeText) return "f"..nodeText end
         local node_type   = case (node.type ()) {
-                string                         = T (node),
-                escape_sequence                = T (node.parent ():parent ()),
-                [node.type ():find "^string_"] = T (node:parent ()) }
+                string                         = _T (node),
+                escape_sequence                = _T (node.parent ():parent ()),
+                [node.type ():find "^string_"] = _T (node:parent ()) }
         updateNode (node_type, "{}", transformer, nil, 2)
 end
 
@@ -71,8 +64,8 @@ end
 function FiletypeFuncs.javascript(node)
         local transformer = function(nodeText) return "`"..nodeText:sub (2, -2).."`" end
         local node_type   = case (node.type ()) {
-                [{ "string", "template_string" }]          = T (node),
-                [{ "string_fragment", "escape_sequence" }] = T (node:parent ()) }
+                [{ "string", "template_string" }]          = _T (node),
+                [{ "string_fragment", "escape_sequence" }] = _T (node:parent ()) }
         updateNode (node_type, "${}", transformer, nil, 2)
 end
 
@@ -80,14 +73,14 @@ FiletypeFuncs.typescript = FiletypeFuncs.javascript
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-local function insertTemplateStr()
-        if fn.mode () ~= "i" then return warn "Only works in insert mode." end
-        local update_func = FiletypeFuncs[bo.ft]
-        if not update_func then return warn ("Not configured for "..bo.ft) end
-        local node_at_cursor = ts.get_node ()
+function M.insertTemplateStr()
+        if vim.fn.mode () ~= "i" then return warn "Only works in insert mode." end
+        local update_func = FiletypeFuncs[vim.bo.ft]
+        if not update_func then return warn ("Not configured for "..vim.bo.ft) end
+        local node_at_cursor = vim.treesitter.get_node ()
         if not node_at_cursor then return warn "No node at cursor" end
         update_func (node_at_cursor)
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return { insertTemplateStr = insertTemplateStr }
+return M

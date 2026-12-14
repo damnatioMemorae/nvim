@@ -1,14 +1,4 @@
-local X = require "utils.luq".matching.predicate
-local T = require "utils.luq".applicator.thunk
-
-local g         = vim.g
-local o         = vim.o
-local bo        = vim.bo
-local fn        = vim.fn
-local api       = vim.api
-local cmd       = vim.cmd
-local iter      = vim.iter
-g.quickfix_mode = "c"
+vim.g.quickfix_mode = "c"
 
 ---- HIGHLIGHTS ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 hlq
@@ -18,16 +8,6 @@ hlq
     { "Filename", "Directory" }
 
 ---- TEXT ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local ns = api.nvim_create_namespace "QfList"
-local type_hilights = {
-        E     = "DiagnosticSignError",
-        W     = "DiagnosticSignWarn",
-        I     = "DiagnosticSignInfo",
-        N     = "DiagnosticSignHint",
-        H     = "DiagnosticSignHint",
-        error = "DiagnosticSignError",
-}
-
 local function getLines(ttt)
         local lines = {}
         for _, tt in ipairs (ttt) do
@@ -43,7 +23,7 @@ end
 local function shortPath(path)
         local sep       = string.sub (package.config, 1, 1)
         local as_raw    = { "nvim$" }
-        local fmod      = curry (fn.fnamemodify, 2) (path)
+        local fmod      = curry (vim.fn.fnamemodify, 2) (path)
         local name      = case (fmod ":.") {
                 [X.self] = T (fmod) ":~",
                 _        = T () }
@@ -54,20 +34,18 @@ local function shortPath(path)
                 return false
         end
         local parts     = vim.split (name, sep, { trimempty = true })
-        local shortened = iter (parts)
-            :enumerate ()
-            :map (function(i, part) ---@param part string
-                    return guard {
-                            { is_raw (part) or i == 1 or i == #parts, T (part) },
-                            { string.match (part, "^%."),             T (fn.strcharpart) (part, 0, 2) },
-                            T (fn.strcharpart) (part, 0, 1) }
-            end)
-            :totable ()
+        local shortened = map (parts) (function(part, i)
+                return guard {
+                        { is_raw (part) or i == 1 or i == #parts, T (part) },
+                        { string.match (part, "^%."),             T (vim.fn.strcharpart) (part, 0, 2) },
+                        T (vim.fn.strcharpart) (part, 0, 1) }
+        end)
         return table.concat (shortened, sep)
 end
 
 local function applyHighlights(bufnr, ttt)
-        api.nvim_buf_clear_namespace (bufnr, ns, 0, -1)
+        local ns = vim.api.nvim_create_namespace "QfList"
+        vim.api.nvim_buf_clear_namespace (bufnr, ns, 0, -1)
         for i, tt in ipairs (ttt) do
                 local col = 0
                 for _, t in ipairs (tt) do
@@ -78,18 +56,26 @@ local function applyHighlights(bufnr, ttt)
 end
 
 local function quickfixtextfunc(info)
+        local type_hilights = {
+                E     = "DiagnosticSignError",
+                W     = "DiagnosticSignWarn",
+                I     = "DiagnosticSignInfo",
+                N     = "DiagnosticSignHint",
+                H     = "DiagnosticSignHint",
+                error = "DiagnosticSignError",
+        }
         local what = { id = info.id, items = 1, qfbufnr = 1 }
         local list = case (info.quickfix) {
-                [1] = T (fn.getqflist) (what),
-                _   = T (fn.getloclist) (info.winid, what) }
+                [1] = T (vim.fn.getqflist) (what),
+                _   = T (vim.fn.getloclist) (info.winid, what) }
         local prep = function(_) ---@param _ vim.fn.getqflist.ret.item
                 local hl      = type_hilights[_.type]
                 local col     = _.lnum > 0 and _.col.."" or ""
                 local text    = _.text:gsub ("^%s+", "")
                 local lnum    = _.lnum > 0 and _.lnum..":" or ""
                 local prefix  = _.type ~= "" and _.type..":" or ""
-                local current = api.nvim_get_current_buf ()
-                local bufname = fn.bufname (_.bufnr)
+                local current = vim.api.nvim_get_current_buf ()
+                local bufname = vim.fn.bufname (_.bufnr)
                 local fname   = _.lnum > 0 and case (_.bufnr) {
                         [current] = { "["..shortPath (bufname).."]:", "Special" },
                         _         = { shortPath (bufname)..":", type_hilights[_.type] or "QfFilename" } } or nil
@@ -102,9 +88,7 @@ local function quickfixtextfunc(info)
                         { text,   "QfText" },
                 }
         end
-        local ttt = iter (list.items)
-            :map (prep)
-            :totable ()
+        local ttt = map (list.items) (prep)
         vim.schedule (T (applyHighlights) (list.qfbufnr, ttt))
         return getLines (ttt)
 end
@@ -112,40 +96,40 @@ end
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local function item(what)
         return function(fallback)
-                local prefix = "silent "..g.quickfix_mode
+                local prefix = "silent "..vim.g.quickfix_mode
                 pcmd (prefix..what) (prefix..fallback)
-                cmd "normal! zv"
+                vim.cmd "normal! zv"
         end
 end
 local function toggle(key, h, w)
-        local function perc(_) return function(__) return math.floor (o[_] * __ * 0.01) end end
-        local prefix   = "silent! "..g.quickfix_mode
-        local list_win = case (g.quickfix_mode) {
-                c = T (fn.getqflist) { winid = true },
-                l = T (fn.getloclist) (0, { winid = true }) }
-        cmd (list_win.winid ~= 0 and prefix.."close" or prefix.."open")
-        case (bo.buftype) { quickfix = function()
-                api.nvim_win_set_config (list_win.winid, case (key) {
+        local function perc(_) return function(__) return math.floor (vim.o[_] * __ * 0.01) end end
+        local prefix   = "silent! "..vim.g.quickfix_mode
+        local list_win = case (vim.g.quickfix_mode) {
+                c = T (vim.fn.getqflist) { winid = true },
+                l = T (vim.fn.getloclist) (0, { winid = true }) }
+        vim.cmd (list_win.winid ~= 0 and prefix.."close" or prefix.."open")
+        case (vim.bo.buftype) { quickfix = function()
+                vim.api.nvim_win_set_config (list_win.winid, case (key) {
                         [X.lower] = { split = "below", height = perc "lines" (h or 50) },
                         [X.upper] = { split = "right", width = perc "columns" (w or 50) } })
         end }
 end
 
-iter { "q", "Q" }:each (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 30), desc = "USER: Toggle List" } end)
+foreach { "q", "Q" } (function(_) keymapq { "<leader>".._, T (toggle) (_, 30, 30), desc = "USER: Toggle List" } end)
 kmq
 { "<LocalLeader>q", Toggle.qfMode, desc = "USER: Toggle List quickfix_mode" }
-    { "<M-Y>", pcmd ("silent "..g.quickfix_mode.."older"), desc = "USER: List older" }
-    { "<M-y>", pcmd ("silent "..g.quickfix_mode.."newer"), desc = "USER: List newer" }
+    { "<M-Y>", pcmd ("silent "..vim.g.quickfix_mode.."older"), desc = "USER: List older" }
+    { "<M-y>", pcmd ("silent "..vim.g.quickfix_mode.."newer"), desc = "USER: List newer" }
     { "<M-U>", T (item "prev") "last", desc = "USER: List item prev" }
     { "<M-u>", T (item "next") "first", desc = "USER: List item next" }
     { "<M-I>", T (item "Nfile") "last", desc = "USER: List file prev" }
     { "<M-i>", T (item "nfile") "first", desc = "USER: List file next" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-o.quickfixtextfunc = quickfixtextfunc
-cmd "packadd cfilter"
+vim.o.quickfixtextfunc = quickfixtextfunc
+vim.cmd "packadd cfilter"
 cmq "Filter" (function(opts)
         local bang = ""
         if opts.bang then bang = "!" end
-        cmd (string.format (g.quickfix_mode:upper ().."filter%s %s", bang, opts.args))
+        vim.cmd (string.format (vim.g.quickfix_mode:upper ().."filter%s %s", bang, opts.args))
 end) {}
