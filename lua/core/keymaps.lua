@@ -21,9 +21,6 @@ kmq -- TERMINAL
 
 kmq -- MOTIONS
 { "_", "0" }
-    { "j", "gj", mode = { "n", "x" } }
-    { "k", "gk", mode = { "n", "x" } }
-    { "J", "2j", mode = "o" }
     { ",", ",<c-g>u", mode = "i" }
     { ".", ".<c-g>u", mode = "i" }
     { ";", ";<c-g>u", mode = "i" }
@@ -158,19 +155,19 @@ kmq -- PASTE CHARWISE
 end, desc = "USER: Paste charwise", mode = "i", expr = true }
 
 --[[ TEXTOBJECTS
-        iter {
-                { "c", "{", "curly" },
-                { "r", "[", "rectangular" },
-                { "m", "W", "WORD" },
-                { "q", '"', "double" },
-                { "z", "'", "single" },
-                { "e", "`", "backtick" },
-        }:each (function(_)
-                local remap, orig, label = unpack (_)
-                kmq
-                { "i"..remap, "i"..orig, desc = "USER: inside "..label, mode = { "x", "o" } }
+foreach {
+        { "c", "{", "curly" },
+        { "r", "[", "rectangular" },
+        { "m", "W", "WORD" },
+        { "q", '"', "double" },
+        { "z", "'", "single" },
+        { "e", "`", "backtick" },
+} (function(_)
+            local remap, orig, label = unpack (_)
+            kmq
+            { "i"..remap, "i"..orig, desc = "USER: inside "..label, mode = { "x", "o" } }
                 { "a"..remap, "a"..orig, desc = "USER: outside "..label, mode = { "x", "o" } }
-        end)
+    end)
 --]]
 
 local com = require "functions.comment"
@@ -206,10 +203,8 @@ kmq -- VISUAL MODE
     { "V", function()
             vim.cmd ("normal! "..case (vim.fn.mode ()) { V = "ojo", _ = "V" })
     end, desc = "USER: Repeated `V` selects more lines", mode = "x" }
-foreach { "%", "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
+foreach { "h", "j", "k", "l", "{", "}", "B", "E", "$", "^" } (function(_) -- VISUAL MOTIONS
         kmq { "<M-"..vim.trim (_)..">", _, mode = "x" }
-end)
-foreach { "%", "{", "}", "B", "E" } (function(_) -- VISUAL MOTIONS
         kmq { vim.trim (_), function() vim.cmd ("normal! o".._.."o") end, mode = "x" }
 end)
 

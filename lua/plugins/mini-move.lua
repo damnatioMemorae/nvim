@@ -4,7 +4,7 @@ return {
                 local function move(mode) return function(_) return require "mini.move"["move_"..mode] (_) end end
                 local l = T (move "line")
                 local s = T (move "selection")
-                kmq { "<CR>", "<Nop>" }
+                kmq { "<CR>", "<Nop>", mode = { "n", "x" } }
                 submap { "n", "x" } "<C-m>" "USER: move" {
                         { "<C-k>", l "up" },
                         { "<C-j>", l "down" },

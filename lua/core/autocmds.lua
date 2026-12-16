@@ -154,18 +154,15 @@ CmdLineChanged { -- COLORSCHEME LIVE PREVIEW
 do -- REPEAT LAST MOTION
         local key = '"'
         local last
-        auq "CmdAtom" {
-                callback = function(ctx)
-                        local motion = ctx.data.moved or ctx.match == "motion"
-                        if motion and not (ctx.data.changed or ctx.data.lhs == key) then
-                                last = ctx.data
-                        end
-                end }
-        kmq { key, function()
-                vim.schedule (function()
-                        if last then vim.api.nvim_feedkeys (last.keys or last.lhs, last.keys and "n" or "m", false) end
-                end)
+        auq "CmdAtom" { callback = function(ctx)
+                local motion = ctx.data.moved or ctx.match == "motion"
+                if motion and not (ctx.data.changed or ctx.data.lhs == key) then
+                        last = ctx.data
+                end
         end }
+        kmq { key, T (vim.schedule) (function()
+                if last then vim.api.nvim_feedkeys (last.keys or last.lhs, last.keys and "n" or "m", false) end
+        end) }
 end
 
 ---- `q` and `Esc` -------------------------------------------------------------------------------------------------------------------------------------------------------------------------

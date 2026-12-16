@@ -3,7 +3,6 @@ req "functions"
     { "make-diagnostics", "QuickFixCmdPre" }
 -- { "statusline", "BufReadPost" }
     { "statuscol", "BufReadPost" }
-    { "input", "BufReadPost" }
     { "gauss", "BufReadPost" }
     { "fuzzy", "CmdlineEnter" }
     { "folding", "BufEnter" }

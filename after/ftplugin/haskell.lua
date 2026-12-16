@@ -176,8 +176,8 @@ end
 
 ---- KEYMAPS -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local cfg = {
-        { prompt = "",        win = { ft = "haskell" } },
-        { prompt = "hoogle:", win = { ft = "haskell", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } },
+        { prompt = "hoogle:", prompt_pos = "left", win = { ft = "haskell" } },
+        { prompt = "hoogle:", prompt_pos = "left", win = { ft = "haskell", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } },
 }
 bkmq { "J", toggle }
 bkmq { "J", visual, mode = "x" }

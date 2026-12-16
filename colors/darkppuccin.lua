@@ -523,10 +523,11 @@ hlq -- @markup.heading.
     { "heading.2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
     { "heading.3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
     { "heading.4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
-    { "heading.5.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "heading.5.markdown", { fg = colors.crust1, bg = colors.green, bold = true } }
     { "heading.6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
     { "list.checked.markdown", { fg = colors.green, bold = false } }
     { "list.unchecked.markdown", { fg = colors.red, bold = false } }
+    { "raw", { link = "Normal" } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },

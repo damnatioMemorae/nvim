@@ -4,7 +4,6 @@ vim.g.submap         = ""
 vim.g.mapleader      = " "
 vim.g.maplocalleader = ","
 vim.g.backdrop_wins  = { "terminal" }
-vim.g.shell          = vim.fn.environ ().SHELL
 
 foreach {
         "nvim_dir_plugin",

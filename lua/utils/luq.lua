@@ -202,6 +202,12 @@ local function rangeWith(f)
 end
 
 ---@param t table
+---@return number
+local function len(t)
+        return #t
+end
+
+---@param t table
 ---@return table
 local function toList(t)
         local keys = {}
@@ -214,6 +220,14 @@ local function toList(t)
                 result[#result + 1] = t[k]
         end
         return result
+end
+
+---@param _ table
+---@return table
+local function tail(_)
+        local res = _
+        table.remove (res, 1)
+        return res
 end
 
 ---@param _ table
@@ -398,7 +412,6 @@ local predicate = {
         funq  = function(x) return type (x) == "function" and x end,
         typq  = function(t) return function(x) return type (x) == t and x end end,
         lenq  = function(_) return function(x) return #x == _ and x end end,
-        andq  = function(p) return function(_) return p[1] (_) and p[2] (_) end end,
         eq    = function(x) return function(_) return _ == x and _ end end,
         gt    = function(x) return function(_) return _ > x and _ end end,
         lt    = function(x) return function(_) return _ < x and _ end end,
@@ -422,6 +435,8 @@ M.func        = {
         fix   = fix,
 }
 M.list        = {
+        len       = len,
+        tail      = tail,
         range     = range,
         rangeWith = rangeWith,
         toList    = toList,

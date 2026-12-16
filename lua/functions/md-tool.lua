@@ -312,5 +312,42 @@ function M.addTitleToUrlIfMarkdown(reg)
         vim.fn.setreg (reg, mdlink)
 end
 
+---- EVAL BLOCK -------------------------------------------------------------------------------------------------------------
+function M.eval()
+        local node = vim.treesitter.get_node ()
+        while node and node:type () ~= "fenced_code_block" do
+                node = node:parent ()
+        end
+        if not node then return nil end
+        local heading = nil
+        local code    = nil
+        vim.iter (node:iter_children ()):each (function(_) ---@param _ TSNode
+                return case (_:type ()) {
+                        info_string        = function() heading = vim.treesitter.get_node_text (_, 0) end,
+                        code_fence_content = function() code = vim.treesitter.get_node_text (_, 0) end }
+        end)
+        local start_row, start_col, end_row, end_col = node:range ()
+        return {
+                heading   = heading,
+                code      = code,
+                start_row = start_row,
+                start_col = start_col,
+                end_row   = end_row,
+                end_col   = end_col,
+        }
+end
+
+function M.insert(block, output)
+        local bufnr = vim.api.nvim_get_current_buf ()
+        local lines = vim.split (output, "\n", { plain = true })
+        if lines[#lines] == "" then table.remove (lines) end
+        return vim.api.nvim_buf_set_lines (bufnr, block.end_row, block.end_row, false, {
+                "",
+                "##### Output",
+                "```text",
+                unpack (lines),
+                "```" })
+end
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 return M

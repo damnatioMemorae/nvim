@@ -1,6 +1,8 @@
+local tools = require "functions.md-tool"
 local function md(_)
-        return function(__)
-                return require "functions.md-tool"[_] (__)
+        return function(...)
+                local args = { ... }
+                return tools[_] (unpack (args))
         end
 end
 
@@ -15,20 +17,24 @@ vim.opt_local.colorcolumn    = ""
 vim.opt_local.concealcursor  = "n"
 vim.opt_local.statuscolumn   = ""
 vim.opt_local.conceallevel   = 2
+vim.opt_local.wrap           = true
 vim.opt_local.listchars:remove "trail"
 vim.opt_local.listchars:append { multispace = "·" }
 
+local pad = 2
 if vim.fn.fnamemodify (vim.api.nvim_buf_get_name (0), ":t:r") ~= "README" then
-        local col                  = string.rep (" ", math.floor (vim.o.columns) * 0.16)
+        local col                  = string.rep (" ", math.floor (vim.o.columns) * 0.30)
         -- vim.opt_local.statuscolumn = "                        "
         vim.opt_local.wrap         = true
         vim.opt_local.wrapmargin   = 40
         vim.opt_local.textwidth    = 80
-        vim.opt_local.linebreak    = true
+        -- vim.opt_local.linebreak    = true
         vim.opt_local.breakindent  = false
         vim.opt_local.statuscolumn = col
         auq "VimResized" { callback = function()
-                vim.opt_local.statuscolumn = col
+                if vim.fn.fnamemodify (vim.api.nvim_buf_get_name (0), ":e") == "markdown" then
+                        vim.opt_local.statuscolumn = col
+                end
         end }
 end
 
@@ -50,6 +56,31 @@ bkmq { "<CR>", T (md "autoBullet") "<CR>", desc = "USER: Auto-bullet <CR>", mode
 
 bkmq { "<C-a>", T (md "cycle") "task", desc = "Cycle  task states", mode = { "n", "x", "i" } }
 bkmq { "<M-t>", T (md "cycle") "list", desc = "Cyclelist types", mode = { "n", "x", "i" } }
+bkmq { "<M-Tab>", function()
+        pad = pad + 1
+        vim.opt_local.statuscolumn = string.rep (" ", math.floor (vim.o.columns) * (pad * 0.01))
+end, desc = "Increase padding" }
+bkmq { "<M-S-Tab>", function()
+        pad = pad - 1
+        vim.opt_local.statuscolumn = string.rep (" ", math.floor (vim.o.columns) * (pad * 0.01))
+end, desc = "Decrease padding" }
+bkmq { "<CR>", function()
+        local block = tools.eval ()
+        if not block then return vim.notify ("Not inside a code block", vim.log.levels.ERROR) end
+        local src       = vim.split (block.heading, " ")
+        local _language = fst (src)
+        local bin       = case (src) {
+                [X.lenq (1)] = id,
+                _            = tail }
+        return vim.system (bin, { stdin = block.code, text = true }, function(res)
+                vim.schedule (function()
+                        local out = res.stdout or ""
+                        local err = res.stderr or ""
+                        if res.code ~= 0 then out = out..err end
+                        if out ~= "" then tools.insert (block, out) end
+                end)
+        end)
+end, desc = "Eval block" }
 -- bkmq { "<M-u>", T (md "wrap") "link", desc = "Link", mode = { "n", "x", "i" } }
 -- bkmq { "<M-s>", T (md "wrap") "**", desc = "Bold", mode = { "n", "x", "i" } }
 -- bkmq { "<M-i>", T (md "wrap") "_", desc = "Italic", mode = { "n", "x", "i" } }

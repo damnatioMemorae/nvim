@@ -1,20 +1,22 @@
 require "snacks"
 
-hlq "SnacksPicker"
-{ "", "Normal" }
-    { "Col", "SnacksPickerRow" }
-    { "Dir", "Comment" }
-    { "Border", "Border" }
-    { "Prompt", "Special" }
-    { "BoxBorder", "Border" }
-    { "Match", "PmenuMatch" }
-    { "ListBorder", "Border" }
-    { "InputBorder", "Border" }
-    { "PreviewBorder", "Border" }
-    { "CursorLine", "PmenuSel" }
-    { "ListCursorLine", "PmenuSel" }
-    { "PathIgnored", "Directory" }
-    { "PathHidden", "Directory" }
+hlq "Snacks"
+{ "Picker", "Normal" }
+    { "PickerCol", "SnacksPickerRow" }
+    { "PickerDir", "Comment" }
+    { "PickerBorder", "Border" }
+    { "PickerPrompt", "Special" }
+    { "PickerBoxBorder", "Border" }
+    { "PickerMatch", "PmenuMatch" }
+    { "PickerListBorder", "Border" }
+    { "PickerInputBorder", "Border" }
+    { "PickerPreviewBorder", "Border" }
+    { "PickerCursorLine", "PmenuSel" }
+    { "PickerListCursorLine", "PmenuSel" }
+    { "PickerPathIgnored", "Directory" }
+    { "PickerPathHidden", "Directory" }
+    { "InputPrompt", "Special" }
+    { "InputTitle", "Special" }
 
 local picker = {
         prompt     = " > ",
@@ -193,7 +195,7 @@ return {
         opts = {
                 quickfile = { enabled = true },
                 lazygit   = { enabled = true },
-                input     = { enabled = false, icon = "" },
+                input     = { enabled = true, icon = "" },
                 picker    = picker,
                 profiler  = {
                         autocmds = true,

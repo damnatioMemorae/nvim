@@ -7,8 +7,8 @@ return {
         opts = {
                 log_level           = vim.log.levels.INFO,
                 default_format_opts = { lsp_format = "fallback" },
-                -- format_on_save      = { lsp_format = "fallback" },
-                -- format_after_save   = { lsp_format = "fallback" },
+                format_on_save      = { lsp_format = "fallback" },
+                format_after_save   = { lsp_format = "fallback" },
                 formatters_by_ft    = {
                         c          = { "clang_format" },
                         cpp        = { "clang_format" },
@@ -18,7 +18,7 @@ return {
                         -- elixir     = { "mix" },
                         fennel     = { "fnlfmt" },
                         go         = { "gofmt", "goimports" },
-                        -- haskell    = { "floskell" },
+                        haskell    = { "floskell" },
                         -- haskell    = { "fourmolu" },
                         -- haskell    = { "stylish-haskell" },
                         -- haskell    = { lsp_format = "prefer" },

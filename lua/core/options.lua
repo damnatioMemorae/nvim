@@ -93,7 +93,7 @@ optq -- O
     { "list", true }
     { "mouse", "a" }
     { "mousemoveevent", true }
-    { "shell", vim.g.shell }
+    { "shell", vim.fn.environ ().SHELL }
     { "termsync", false }
     { "timeoutlen", 500 }
     { "undofile", true }

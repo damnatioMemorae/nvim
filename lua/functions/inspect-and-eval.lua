@@ -33,7 +33,7 @@ function M.bufferInfo()
 end
 
 function M.nodeAtCursor()
-        local config   = { hlDuration = 1500, hlGroup = "Search", maxChildren = 4 }
+        local config   = { hlDuration = 1500, hlGroup = "Search", maxChildren = 6 }
         local ok, node = pcall (vim.treesitter.get_node)
         if not (ok and node) then return vim.notify ("No node under cursor", vim.log.levels.DEBUG) end
         local parent = node:parent () and node:parent ():type () or "."
@@ -95,7 +95,7 @@ function M.evalNvimLua()
                 { ft = "lua" },
                 { ft = "lua", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } }
         return case (vim.fn.mode ()) {
-                n = T (vim.ui.input) ({ prompt = "eval:", win = cfg[1] }, eval),
+                n = T (vim.ui.input) ({ prompt = "eval:", prompt_pos = "left", win = cfg[1] }, eval),
                 _ = function()
                         vim.cmd.normal { '"zy', bang = true }
                         eval (vim.fn.getreg "z")
