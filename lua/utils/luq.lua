@@ -123,14 +123,14 @@ end
 local function guard(branches)
         for _, branch in ipairs (branches) do
                 if type (branch) == "table" and branch[1] then
-                        local fn = branch[2]
-                        if type (fn) == "function" then return fn () end
-                        return fn
+                        local x = branch[2]
+                        if type (x) == "function" then return x () end
+                        return x
                 end
                 if type (branch) ~= "table" then
-                        local fn = branch
-                        if type (fn) == "function" then return fn () end
-                        return fn
+                        local x = branch
+                        if type (x) == "function" then return x () end
+                        return x
                 end
         end
 end
@@ -201,6 +201,12 @@ local function rangeWith(f)
         end
 end
 
+---@param _ any
+---@return table
+local function double(_)
+        return { _, _ }
+end
+
 ---@param t table
 ---@return number
 local function len(t)
@@ -251,18 +257,18 @@ end
 ---@param head string
 ---@return fun(head: string): string|table?
 local function concat2(head)
-        return function(tail)
-                if head == nil then return tail end
-                if tail == nil then return head end
+        return function(_tail)
+                if head == nil then return _tail end
+                if _tail == nil then return head end
                 if  type (head) == "string"
-                and type (tail) == "string" then
-                        return head..tail
+                and type (_tail) == "string" then
+                        return head.._tail
                 end
                 if  type (head) == "table"
-                and type (tail) == "table" then
+                and type (_tail) == "table" then
                         local acc = {}
                         for _, v in ipairs (head) do acc[#acc + 1] = v end
-                        for _, v in ipairs (tail) do acc[#acc + 1] = v end
+                        for _, v in ipairs (_tail) do acc[#acc + 1] = v end
                         return acc
                 end
         end
@@ -272,21 +278,21 @@ end
 ---@return fun(head: string): fun(tail: string): string
 local function concat3(sep)
         return function(head)
-                return function(tail)
-                        if head == nil then return tail end
-                        if tail == nil then return head end
+                return function(_tail)
+                        if head == nil then return _tail end
+                        if _tail == nil then return head end
                         if  type (head) == "string"
                         and type (sep) == "string"
-                        and type (tail) == "string" then
-                                return head..sep..tail
+                        and type (_tail) == "string" then
+                                return head..sep.._tail
                         end
                         if  type (head) == "table"
                         and type (sep) == "table"
-                        and type (tail) == "table" then
+                        and type (_tail) == "table" then
                                 local acc = {}
                                 for _, v in ipairs (head) do acc[#acc + 1] = v end
                                 for _, v in ipairs (sep) do acc[#acc + 1] = v end
-                                for _, v in ipairs (tail) do acc[#acc + 1] = v end
+                                for _, v in ipairs (_tail) do acc[#acc + 1] = v end
                                 return acc
                         end
                 end
@@ -435,6 +441,7 @@ M.func        = {
         fix   = fix,
 }
 M.list        = {
+        double    = double,
         len       = len,
         tail      = tail,
         range     = range,

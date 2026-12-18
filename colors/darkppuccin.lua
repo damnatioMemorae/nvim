@@ -527,7 +527,6 @@ hlq -- @markup.heading.
     { "heading.6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
     { "list.checked.markdown", { fg = colors.green, bold = false } }
     { "list.unchecked.markdown", { fg = colors.red, bold = false } }
-    { "raw", { link = "Normal" } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },

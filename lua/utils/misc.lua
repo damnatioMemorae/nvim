@@ -1,35 +1,36 @@
+local M = {}
 ---- HIGHLIGHTING --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@param intColor number
 ---@return string
-local function parseHex(intColor)
+function M.parseHex(intColor)
         return string.format ("#%x", intColor)
 end
 
 ---@param name string
 ---@param fallback? table
 ---@return table
-local function getHl(name, fallback)
+function M.getHl(name, fallback)
         if vim.fn.hlexists (name) then
                 local group = vim.api.nvim_get_hl (0, { name = name })
                 local fg    = group.fg ---@cast fg number
                 local bg    = group.bg ---@cast bg number
                 return {
-                        fg = fg == nil and "NONE" or parseHex (fg),
-                        bg = bg == nil and "NONE" or parseHex (bg)
+                        fg = fg == nil and "NONE" or M.parseHex (fg),
+                        bg = bg == nil and "NONE" or M.parseHex (bg),
                 }
         end
         return fallback or {}
 end
 
 ---- BACKDROP ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function isFloatingWin()
+function M.isFloatingWin()
         local win = vim.api.nvim_get_current_win ()
         return vim.api.nvim_win_get_config (win).relative ~= ""
 end
 
 ---@param delEvents? vim.api.keyset.events|vim.api.keyset.events[]
 ---@param delPattern? (`string|array?`)
-local function addBackdrop(delEvents, delPattern, backdropLevel)
+function M.addBackdrop(delEvents, delPattern, backdropLevel)
         delEvents            = delEvents or "WinClosed"
         delPattern           = delPattern or nil
         backdropLevel        = backdropLevel or vim.g.backdrop
@@ -55,7 +56,7 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
         auq (delEvents) {
                 pattern  = delPattern,
                 callback = function()
-                        if isFloatingWin () and vim.api.nvim_buf_is_valid (backdrop_bufnr) then
+                        if M.isFloatingWin () and vim.api.nvim_buf_is_valid (backdrop_bufnr) then
                                 vim.api.nvim_buf_delete (backdrop_bufnr, { force = true })
                         end
                         if vim.api.nvim_win_is_valid (win) then
@@ -65,14 +66,14 @@ local function addBackdrop(delEvents, delPattern, backdropLevel)
 end
 
 ---- VISUAL --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function visReg()
+function M.visReg()
         local reg   = vim.fn.getregionpos (vim.fn.getpos "v", vim.fn.getpos ".")
         local start = { reg[1][1][2], reg[1][1][3] }
         local stop  = { reg[1][2][2], reg[1][2][3] }
         return { start, stop }
 end
 
-local function visLines()
+function M.visLines()
         local reg   = vim.fn.getregionpos (vim.fn.getpos "v", vim.fn.getpos ".")
         local start = { reg[1][1][2], reg[1][1][3] }
         local stop  = { reg[1][2][2], reg[1][2][3] }
@@ -81,7 +82,7 @@ local function visLines()
 end
 
 ---- FILE IO -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function readFile(filename)
+function M.readFile(filename)
         local content
         local f = io.open (filename, "r")
         if f then
@@ -91,7 +92,7 @@ local function readFile(filename)
         return content
 end
 
-local function readFileAsync(filename)
+function M.readFileAsync(filename)
         local file_fd = vim.uv.fs_open (filename, "r", 438)
         if not file_fd then return nil end
         local stat = vim.uv.fs_fstat (file_fd)
@@ -102,18 +103,35 @@ local function readFileAsync(filename)
 end
 
 ---- STRING --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local function surWith(sur)
+function M.surWith(sur)
         return function(str) return sur..str..sur end
 end
 
+function M.toStrTbl(_)
+        return { tostring (_) }
+end
+
+---- LINES ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local Lines = {}
+
+function Lines.split(_)
+        return vim.split (_, "\n", { plain = true })
+end
+
+function Lines.uSplit(_)
+        return unpack (vim.split (_, "\n", { plain = true }))
+end
+
+function Lines.insert(block, text)
+        local region = type (block) == "table" and block or double (block)
+        local lines  = case (text) {
+                [X.tblq] = id,
+                [X.strq] = M.split,
+                _        = M.toStrTbl }
+        if lines[#lines] == "" then table.remove (lines) end
+        return vim.api.nvim_buf_set_lines (vim.api.nvim_get_current_buf (), fst (region), snd (region), false, lines)
+end
+
+M.Lines = Lines
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-return {
-        surWith       = surWith,
-        readFile      = readFile,
-        readFileAsync = readFileAsync,
-        addBackdrop   = addBackdrop,
-        parseHex      = parseHex,
-        getHl         = getHl,
-        visReg        = visReg,
-        visLines      = visLines,
-}
+return M

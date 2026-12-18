@@ -1,4 +1,5 @@
-local M = {}
+local misc = require "utils.misc"
+local M    = {}
 ---- MACRO ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ---@param toggleKey string
 ---@param reg string
@@ -121,7 +122,7 @@ function M.smartDuplicate()
                 _          = line:gsub ("^(%s*)(%d+)%. ", function(indent, num)
                         return indent..tonumber (num) + 1 .. ". "
                 end) }
-        vim.api.nvim_buf_set_lines (0, row, row, false, { com })
+        misc.Lines.insert (row, com)
         vim.api.nvim_win_set_cursor (0, { row + 1, target_col })
 end
 
@@ -152,7 +153,7 @@ function M.make()
         return case (vim.go.makeprg) {
                 [{ "", "make" }] = function()
                         local cfg = {
-                                ft     = vim.o.shell,
+                                ft     = "bash",
                                 row    = vim.o.lines,
                                 col    = vim.o.columns,
                                 width  = vim.o.columns,

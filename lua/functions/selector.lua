@@ -1,3 +1,5 @@
+local misc = require "utils.misc"
+
 local _orig_selector = vim.ui.select
 local is_opened
 local function selector(items, opts, onChoice)
@@ -29,7 +31,7 @@ local function selector(items, opts, onChoice)
         vim.wo[win].cursorline    = true
         vim.wo[win].winhighlight  = "CursorLine:Visual"
         vim.bo[buf].modifiable    = true
-        vim.api.nvim_buf_set_lines (buf, 0, -1, false, formatted)
+        misc.Lines.insert ({ 0, -1 }, formatted)
         vim.bo[buf].modifiable = false
         vim.iter (items)
             :enumerate ()

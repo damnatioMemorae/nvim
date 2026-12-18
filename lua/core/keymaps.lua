@@ -16,8 +16,8 @@ kmq -- TERMINAL
     { "<M-T>", T (term.goTo) (-1), desc = "USER: Terminal prev", mode = "t" }
     { "<M-t>", T (term.goTo) (1), desc = "USER: Terminal next", mode = "t" }
     { "<leader>t", T (term.toggle) "vert", desc = "USER: Terminal vertical split", mode = { "n", "t" } }
-    { "<leader>T", T (term.toggle) "hor", desc = "USER: Terminal horizontal split", mode = { "n", "t" } }
-    { "<leader><leader>t", T (term.toggle) "full", desc = "USER: Terminal fullscreen toggle", mode = { "n", "t" } }
+-- { "<leader><C-T>", T (term.toggle) "hor", desc = "USER: Terminal horizontal split", mode = { "n", "t" } }
+    { "<leader>T", T (term.toggle) "full", desc = "USER: Terminal fullscreen toggle", mode = { "n", "t" } }
 
 kmq -- MOTIONS
 { "_", "0" }

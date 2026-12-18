@@ -1,4 +1,5 @@
-local M = {}
+local misc = require "utils.misc"
+local M    = {}
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 local function splitEqs(input)
@@ -206,7 +207,7 @@ cmq "GaussSolve" (function(opts)
         local lines      = vim.api.nvim_buf_get_lines (buf, start_line - 1, end_line, false)
         local ok, result = pcall (M.solve, lines)
         if not ok then return vim.notify ("GaussSolve: "..tostring (result), vim.log.levels.ERROR) end
-        vim.api.nvim_buf_set_lines (buf, end_line, end_line, false, result)
+        misc.Lines.insert (end_line, result)
 end) { range = true, desc = "Solve equation system" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
