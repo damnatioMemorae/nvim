@@ -183,6 +183,47 @@ local function unless(condition)
 end
 
 ---- LIST ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---@param _ table
+---@return any
+local function head(_)
+        return _[1]
+end
+
+---@param _ table
+---@return table
+local function tail(_)
+        local res = _
+        table.remove (res, 1)
+        return res
+end
+
+---@param _ table
+---@return table
+local function init(_)
+        local res = _
+        table.remove (res, #res)
+        return res
+end
+
+---@param _ table
+---@return any
+local function last(_)
+        return _[#_]
+end
+
+---@param _ any
+---@return fun(t: table):table
+local function append(_)
+        return function(t)
+                local res = t
+                table.insert (t, _)
+                return res
+        end
+end
+
+---@param a number
+---@param b number
+---@return table
 local function range(a, b)
         local res = {}
         for i = a, b do
@@ -191,6 +232,8 @@ local function range(a, b)
         return res
 end
 
+---@param f number
+---@return fun(a: number, b: number): table
 local function rangeWith(f)
         local res = {}
         return function(a, b)
@@ -226,32 +269,6 @@ local function toList(t)
                 result[#result + 1] = t[k]
         end
         return result
-end
-
----@param _ table
----@return table
-local function tail(_)
-        local res = _
-        table.remove (res, 1)
-        return res
-end
-
----@param _ table
----@return any
-local function fst(_)
-        return _[1]
-end
-
----@param _ table
----@return any
-local function snd(_)
-        return _[2]
-end
-
----@param _ table
----@return any
-local function lst(_)
-        return _[#_]
 end
 
 ---@param head string
@@ -441,6 +458,8 @@ M.func        = {
         fix   = fix,
 }
 M.list        = {
+        append    = append,
+        init      = init,
         double    = double,
         len       = len,
         tail      = tail,
@@ -449,9 +468,8 @@ M.list        = {
         toList    = toList,
         rev       = rev,
         foreach   = foreach,
-        fst       = fst,
-        snd       = snd,
-        lst       = lst,
+        head      = head,
+        last      = last,
         concat3   = concat3,
         concat2   = concat2,
         extl      = extl,
@@ -490,10 +508,10 @@ M.combinator  = {
         end,
 }
 M.applicator  = {
-        memo  = memo,
-        tmemo = tmemo,
-        thunk = thunk,
         T     = thunk,
+        thunk = thunk,
+        tmemo = tmemo,
+        memo  = memo,
 }
 M.matching    = {
         case      = case,

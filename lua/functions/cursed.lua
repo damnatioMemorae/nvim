@@ -8,32 +8,24 @@ end
 
 ---- ALIGN ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 function M.align()
-        local buf      = vim.api.nvim_get_current_buf ()
-        local ext_curs = vim.api.nvim_buf_get_extmarks (buf, ns, 0, -1)
-        if #ext_curs == 0 then return end
+        local buf         = vim.api.nvim_get_current_buf ()
+        local ext_curs    = vim.api.nvim_buf_get_extmarks (buf, ns, 0, -1)
         local pcur        = vim.pos.cursor ()
         local nlines      = vim.api.nvim_buf_line_count (buf)
-        local curs        = vim.iter (ext_curs)
-            :filter (function(_) return _[2] < nlines end)
-            :map (function(_) return vim.pos.extmark (buf, _[2], _[3]) end) ---@diagnostic disable-line: missing-return-value
-            :totable ()
-        curs[#curs + 1]   = pcur
-        curs              = vim.iter (curs)
-            :unique (function(_) return ("%d:%d"):format (_.row, _.col) end) ---@diagnostic disable-line: undefined-field
-            :totable ()
-        local grps        = {}
+        local curs        = append (pcur) (vim.iter (ext_curs)
+                :filter (function(_) return _[2] < nlines end)
+                :map (function(_) return vim.pos.extmark (buf, _[2], _[3]) end) ---@diagnostic disable-line: missing-return-value
+                :unique (function(_) return ("%d:%d"):format (_.row, _.col) end) ---@diagnostic disable-line: undefined-field
+                :totable ())
         local max_grp_cnt = 0
-        for _, _pos in ipairs (curs) do
-                local cols      = grps[_pos.row] or {}
-                grps[_pos.row]  = cols
-                cols[#cols + 1] = _pos.col
+        local grps        = vim.iter (curs):fold ({}, function(acc, _) ---@param _ vim.Pos
+                local cols      = acc[_.row] or {}
+                acc[_.row]      = cols
+                cols[#cols + 1] = _.col
                 max_grp_cnt     = math.max (max_grp_cnt, #cols)
-        end
-        foreach (grps) (table.sort)
-        -- for _, cols in pairs (grps) do
-        --         table.sort (cols)
-        -- end
-        local tgt_cols = {}
+                return acc
+        end)
+        local tgt_cols    = {}
         for i = 1, max_grp_cnt do
                 local max_gap = 0
                 for _, cols in pairs (grps) do
@@ -51,7 +43,7 @@ function M.align()
                         end
                 end
         end
-        vim.iter (grps[pcur.row])
+        return vim.iter (grps[pcur.row])
             :enumerate ()
             :filter (function(_) return _ == pcur.col end)
             :each (function(_) vim.api.nvim_win_set_cursor (0, { pcur.row + 1, tgt_cols[_] }) end)

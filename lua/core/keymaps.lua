@@ -24,6 +24,7 @@ kmq -- MOTIONS
     { ",", ",<c-g>u", mode = "i" }
     { ".", ".<c-g>u", mode = "i" }
     { ";", ";<c-g>u", mode = "i" }
+    { "J", "2j", mode = "o" }
     { "<C-a>", function()
             local node = vim.treesitter.get_node ()
             if node ~= nil then
@@ -33,7 +34,9 @@ kmq -- MOTIONS
     end, desc = "USER: jump to end of current treesitter node", mode = "i" }
 
 kmq -- SEARCH
-{ "\\", "<Esc>/\\%V", desc = "USER: Search in sel", mode = "x" }
+{ "*", "*N", desc = "USER: Search without move" }
+    { "#", "#n", desc = "USER: Search without move" }
+    { "\\", "<Esc>/\\%V", desc = "USER: Search in sel", mode = "x" }
     { "<esc>", "<cmd>nohlsearch<cr><esc>", desc = "USER: Escape and Clear hlsearch", mode = { "n", "i" }, silent = true, unique = false }
 
 kmq -- UNDO

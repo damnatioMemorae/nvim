@@ -31,19 +31,19 @@ local function openTerminal(kind)
         local win = winq (buf) (case (kind) {
                 hor  = {
                         width = math.floor (vim.o.columns * 0.26),
-                        split = "right",
-                        style = "minimal" },
+                        style = "minimal",
+                        split = "right" },
                 vert = {
                         height = math.floor (vim.o.lines * 0.30),
-                        split  = "below",
-                        style  = "minimal" },
+                        style  = "minimal",
+                        split  = "below" },
                 full = {
                         relative = "editor",
+                        style    = "minimal",
                         width    = vim.o.columns,
                         height   = vim.o.lines - vim.o.cmdheight,
                         row      = 0,
-                        col      = 0,
-                        style    = "minimal" } })
+                        col      = 0 } })
         case (vim.bo[buf].buftype) {
                 terminal = T (vim.cmd) "startinsert",
                 _        = T (newTerminal) "default" }

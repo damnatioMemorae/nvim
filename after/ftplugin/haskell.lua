@@ -187,7 +187,7 @@ bkmq { "<M-Up>", T (cycle) "prev", mode = { "n", "x" } }
 bkmq { "<M-Down>", T (cycle) "next", mode = { "n", "x" } }
 bkmq { "<leader>j", function()
         if vim.g.hoogle_last_query == "" or vim.g.hoogle_last_query == nil then
-                vim.ui.input (cfg[2], function(_)
+                vim.ui.input (last (cfg), function(_)
                         search (_)
                         vim.g.hoogle_last_query = _
                 end)
@@ -195,7 +195,7 @@ bkmq { "<leader>j", function()
         search (vim.g.hoogle_last_query)
 end }
 bkmq { "<leader>J", function()
-        vim.ui.input (cfg[2], function(_)
+        vim.ui.input (last (cfg), function(_)
                 search (_)
                 vim.g.hoogle_last_query = _
         end)

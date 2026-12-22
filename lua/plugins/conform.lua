@@ -33,7 +33,8 @@ return {
                         xml        = { "xmlformatter" },
                         zsh        = { "shfmt" },
                         odin       = { "odinfmt" },
-                        lua        = { lsp_format = "prefer" },
+                        -- lua        = { lsp_format = "prefer" },
+                        lua        = { "emmylua-codeformat" },
                         _          = { "trim_whitespace", "trim_newlines", "squeeze_blanks" },
                 },
                 formatters          = {

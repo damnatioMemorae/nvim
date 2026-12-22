@@ -1,7 +1,3 @@
-local fn  = vim.fn
-local uv  = vim.uv
-local env = vim.env
-
 local modules = { "utils.luq", "utils.meta" }
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -135,7 +131,7 @@ local builtin       = {
 }
 local root_markers1 = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc" }
 local root_markers2 = { ".luacheckrc", ".stylua.toml", "stylua.toml", "selene.toml", "selene.yml" }
-local nvim_libs     = { env.VIMRUNTIME, "${3rd}/luv/library", "${3rd}/busted/library" }
+local nvim_libs     = { vim.env.VIMRUNTIME, "${3rd}/luv/library", "${3rd}/busted/library" }
 
 local function makeGlob(libs)
         return function(prepend)
@@ -149,8 +145,8 @@ local function makeGlob(libs)
         end
 end
 local function onInit(client)
-        local path = uv.cwd ()
-        if path == fn.stdpath "config" then
+        local path = vim.uv.cwd ()
+        if path == vim.fn.stdpath "config" then
                 client.config.settings.Lua = vim.tbl_deep_extend ("force", client.config.settings.Lua, {
                         workspace       = { library = nvim_libs, ignoreDir = "templates" },
                         diagnostics     = { globals = makeGlob (modules) { "Snacks" } },
@@ -164,7 +160,7 @@ end
 return {
         cmd          = { "lua-language-server" },
         filetypes    = { "lua" },
-        root_markers = fn.has "nvim-0.11.3" == 1 and { root_markers1, root_markers2, { ".git" } }
+        root_markers = vim.fn.has "nvim-0.11.3" == 1 and { root_markers1, root_markers2, { ".git" } }
             or vim.list_extend (vim.list_extend (root_markers1, root_markers2), { ".git" }),
         settings     = {
                 Lua = {

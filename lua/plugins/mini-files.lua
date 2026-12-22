@@ -118,6 +118,7 @@ auq "User" { -- MARKS
                 setMark "l" (vim.fn.stdpath "data".."/lazy") "Lazy directory"
                 setMark "h" "~" "Home directory"
                 setMark "~" "~" "Home directory"
+                setMark "/" "/" "Root directory"
         end }
 auq "User" { -- BORDER
         pattern  = "MiniFilesWindowOpen",

@@ -89,13 +89,13 @@ function M.evalNvimLua()
                 local level = vim.log.levels.DEBUG
                 local opts  = { title = "Eval", ft = "lua" }
                 local out   = vim.fn.luaeval (input)
-                vim.notify (vim.inspect (out), level, opts)
+                return vim.notify (vim.inspect (out), level, opts)
         end
         local cfg = {
                 { ft = "lua" },
                 { ft = "lua", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } }
         return case (vim.fn.mode ()) {
-                n = T (vim.ui.input) ({ prompt = "eval:", prompt_pos = "left", win = cfg[1] }, eval),
+                n = T (vim.ui.input) ({ prompt = "eval:", prompt_pos = "left", win = head (cfg) }, eval),
                 _ = function()
                         vim.cmd.normal { '"zy', bang = true }
                         eval (vim.fn.getreg "z")

@@ -22,6 +22,13 @@ function M.getHl(name, fallback)
         return fallback or {}
 end
 
+---- TREESITTER ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function M.isNode(_)
+        return function(node)
+                return node:type () == _
+        end
+end
+
 ---- BACKDROP ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 function M.isFloatingWin()
         local win = vim.api.nvim_get_current_win ()
@@ -114,22 +121,52 @@ end
 ---- LINES ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 local Lines = {}
 
+function Lines.build(header)
+        local function normalize(_)
+                return case (_) {
+                        [X.lenq (1)] = { _ },
+                        [X.tblq]     = id,
+                        [X.strq]     = Lines.split }
+        end
+        return function(footer)
+                return function(content)
+                        local res = {}
+                        vim.list_extend (res, normalize (header))
+                        vim.list_extend (res, normalize (content))
+                        vim.list_extend (res, normalize (footer))
+                        return res
+                end
+        end
+end
+
 function Lines.split(_)
-        return vim.split (_, "\n", { plain = true })
+        local lines = vim.split (_, "\n", { plain = true })
+        if #lines ~= 1 and last (init (lines)) == "" then table.remove (lines, #lines - 1) end
+        return lines
 end
 
 function Lines.uSplit(_)
-        return unpack (vim.split (_, "\n", { plain = true }))
+        local lines = vim.split (_, "\n", { plain = true })
+        if #lines ~= 1 and last (init (lines)) == "" then table.remove (lines, #lines - 1) end
+        return unpack (lines)
 end
 
-function Lines.insert(block, text)
-        local region = type (block) == "table" and block or double (block)
-        local lines  = case (text) {
-                [X.tblq] = id,
-                [X.strq] = M.split,
-                _        = M.toStrTbl }
-        if lines[#lines] == "" then table.remove (lines) end
-        return vim.api.nvim_buf_set_lines (vim.api.nvim_get_current_buf (), fst (region), snd (region), false, lines)
+function Lines.insert(opts)
+        return function(block)
+                local region = type (block) == "table" and block or double (block)
+                return function(text)
+                        local lines = case (text) {
+                                [X.tblq] = id,
+                                [X.strq] = M.split,
+                                _        = M.toStrTbl }
+                        vim.api.nvim_buf_set_lines (last (opts),
+                                                    head (region),
+                                                    last (region),
+                                                    false,
+                                                    lines)
+                        return head (opts) and vim.cmd "w"
+                end
+        end
 end
 
 M.Lines = Lines

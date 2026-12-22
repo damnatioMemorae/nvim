@@ -33,7 +33,7 @@ function M.wrap(startWrap, endWrap)
         local prev_opt    = vim.opt.iskeyword:get () ---@cast prev_opt vim.Option
         local should_undo = false
         if mode == "n" then
-                vim.opt.iskeyword:append { startWrap:sub (1, 1), endWrap:sub (1, 1) }
+                vim.opt.iskeyword:append { startWrap:sub (1, 1), endWrap:sub (1, 1) } ---@diagnostic disable-line: param-type-mismatch
                 local cword = use_big_word and vim.fn.expand "<cWORD>" or vim.fn.expand "<cword>"
                 should_undo = (not use_big_word and cword == insert)
                     or (use_big_word and vim.startswith (insert, startWrap:rep (2)))
@@ -312,7 +312,8 @@ function M.addTitleToUrlIfMarkdown(reg)
         vim.fn.setreg (reg, mdlink)
 end
 
----- EVAL BLOCK -------------------------------------------------------------------------------------------------------------
+---- PARSEING ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---@return nil|table
 function M.getBlock()
         local node = vim.treesitter.get_node ()
         while node and node:type () ~= "fenced_code_block" do
@@ -321,7 +322,7 @@ function M.getBlock()
         if not node then return nil end
         local heading = nil
         local code    = nil
-        vim.iter (node:iter_children ()):each (function(_) ---@param _ TSNode
+        vim.iter (node and node:iter_children ()):each (function(_) ---@param _ TSNode
                 return case (_:type ()) {
                         info_string        = function() heading = vim.treesitter.get_node_text (_, 0) end,
                         code_fence_content = function() code = vim.treesitter.get_node_text (_, 0) end }
@@ -335,6 +336,13 @@ function M.getBlock()
                 end_row   = end_row,
                 end_col   = end_col,
         }
+end
+
+function M.stitch()
+        local parser = vim.treesitter.get_parser (0)
+        local tree   = parser:parent ()[1]
+        local root   = tree:root ()
+        vim.print (root:tree ():root ():sexpr ())
 end
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

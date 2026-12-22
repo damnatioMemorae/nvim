@@ -1,135 +1,124 @@
 ---- UI ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-optq -- G
-"g"
-    { "backdrop", 60 }
-    { "blend", 0 }
-    { "winblend", 0 }
-    { "conceal", true }
+vim.g.blend    = 0
+vim.g.winblend = 0
+vim.g.backdrop = 60
+vim.g.conceal  = true
 
-optq -- O
-"o"
-    { "cmdheight", 0 }
-    { "cmdwinheight", 1 }
-    { "lazyredraw", true }
-    { "showcmd", false }
-    { "showcmdloc", "last" }
-    { "number", true }
-    { "relativenumber", true }
-    { "pumheight", 10 }
-    { "ruler", false }
-    { "winborder", Border.Default.None }
-    { "cursorline", true }
-    { "conceallevel", 2 }
-    { "hlsearch", false }
-    { "smoothscroll", true }
-    { "termguicolors", true }
-    { "winminwidth", 5 }
-    { "inccommand", "split" }
-    { "pumblend", 0 }
-    { "shortmess", "tFTIcCasWoOSl" }
-    { "incsearch", true }
-    { "scrolloff", 99 }
-    { "showmode", false }
-    { "sidescrolloff", 4 }
-    { "splitbelow", true }
-    { "splitright", true }
-    { "foldmarker", "[[[,]]]" }
+vim.o.cmdheight      = 0
+vim.o.cmdwinheight   = 1
+vim.o.lazyredraw     = true
+vim.o.showcmd        = false
+vim.o.showcmdloc     = "last"
+vim.o.number         = true
+vim.o.relativenumber = true
+vim.o.pumheight      = 10
+vim.o.ruler          = false
+vim.o.winborder      = Border.Default.None
+vim.o.cursorline     = true
+vim.o.conceallevel   = 2
+vim.o.hlsearch       = false
+vim.o.smoothscroll   = true
+vim.o.termguicolors  = true
+vim.o.winminwidth    = 5
+vim.o.inccommand     = "split"
+vim.o.pumblend       = 0
+vim.o.shortmess      = "tFTIcCasWoOSl"
+vim.o.incsearch      = true
+vim.o.scrolloff      = 99
+vim.o.showmode       = false
+vim.o.sidescrolloff  = 4
+vim.o.splitbelow     = true
+vim.o.splitright     = true
+vim.o.foldmarker     = "[[[,]]]"
 
-optq -- OPT
-"opt"
-    { "guicursor", { "n-v-c-sm:block-Cursor", "i-ci:ver25-Cursor", "r-cr-o:hor20-Cursor", "a:blinkwait500-blinkoff500-blinkon500" } }
-    { "fillchars", {
-            fold      = " ",
-            vert      = " ",
-            horiz     = " ",
-            eob       = " ",
-            foldclose = Icon.Arrows.close,
-            foldopen  = Icon.Arrows.open,
-            foldsep   = "│",
-            foldinner = " ",
-            diff      = "╱",
-    } }
-    { "listchars", {
-            nbsp       = "_",
-            precedes   = Icon.Misc.ellipsis,
-            extends    = Icon.Misc.ellipsis,
-            multispace = " ",
-            lead       = " ",
-            trail      = " ",
-            tab        = "  ",
-    } }
+vim.opt.fillchars = {
+        fold      = " ",
+        vert      = " ",
+        horiz     = " ",
+        eob       = " ",
+        foldclose = Icon.Arrows.close,
+        foldopen  = Icon.Arrows.open,
+        foldsep   = "│",
+        foldinner = " ",
+        diff      = "╱",
+}
+vim.opt.listchars = {
+        nbsp       = "_",
+        precedes   = Icon.Misc.ellipsis,
+        extends    = Icon.Misc.ellipsis,
+        multispace = " ",
+        lead       = " ",
+        trail      = " ",
+        tab        = "  ",
+}
+vim.opt.guicursor = {
+        "n-v-c-sm:block-Cursor",
+        "i-ci:ver25-Cursor",
+        "r-cr-o:hor20-Cursor",
+        "a:blinkwait500-blinkoff500-blinkon500",
+}
 
 ---- EDITOR --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-optq -- G
-"g"
-    { "projectsDir", vim.env.HOME.."/deeznuts/" }
-    { "localRepos", vim.fs.normalize "$HOME/deeznuts/" }
-    { "codeLens", true }
-    { "inlayHints", true }
-    { "indentLines", true }
-    { "diag", true }
+vim.g.projectsDir = vim.env.HOME.."/deeznuts/"
+vim.g.localRepos  = vim.fs.normalize "$HOME/deeznuts/"
+vim.g.codeLens    = true
+vim.g.inlayHints  = true
+vim.g.indentLines = true
+vim.g.diag        = true
 
-optq -- O
-"o"
-    { "autoread", true }
-    { "makeprg", "" }
-    { "backup", false }
-    { "swapfile", false }
-    { "writebackup", false }
-    { "clipboard", "unnamedplus" }
-    { "completeopt", "fuzzy,menu,menuone,popup,preview" }
-    { "ignorecase", true }
-    { "nrformats", "bin,hex,blank,unsigned" }
-    { "smartcase", true }
-    { "startofline", false }
-    { "autowriteall", false }
-    { "autowrite", false }
-    { "confirm", true }
-    { "exrc", false }
-    { "grepformat", "%f:%l:%c:%m" }
-    { "hidden", true }
-    { "jumpoptions", "stack" }
-    { "linebreak", false }
-    { "list", true }
-    { "mouse", "a" }
-    { "mousemoveevent", true }
-    { "shell", vim.fn.environ ().SHELL }
-    { "termsync", false }
-    { "timeoutlen", 500 }
-    { "undofile", true }
-    { "undolevels", 10000 }
-    { "whichwrap", "<>[]hl" }
-    { "wildmenu", true }
-    { "wildmode", "noselect:longest" }
-    { "wildoptions", "exacttext,fuzzy,pum" }
-    { "wrap", false }
-    { "wrapmargin", 120 }
-    { "bufhidden", "wipe" }
-    { "updatetime", 300 }
-    { "redrawtime", 300 }
-    { "selection", "inclusive" }
+vim.o.autoread       = true
+vim.o.makeprg        = ""
+vim.o.backup         = false
+vim.o.swapfile       = false
+vim.o.writebackup    = false
+vim.o.clipboard      = "unnamedplus"
+vim.o.completeopt    = "fuzzy,menu,menuone,popup,preview"
+vim.o.ignorecase     = true
+vim.o.nrformats      = "bin,hex,blank,unsigned"
+vim.o.smartcase      = true
+vim.o.startofline    = false
+vim.o.autowriteall   = false
+vim.o.autowrite      = false
+vim.o.confirm        = true
+vim.o.exrc           = false
+vim.o.grepformat     = "%f:%l:%c:%m"
+vim.o.hidden         = true
+vim.o.jumpoptions    = "stack"
+vim.o.linebreak      = false
+vim.o.list           = true
+vim.o.mouse          = "a"
+vim.o.mousemoveevent = true
+vim.o.shell          = vim.fn.environ ().SHELL
+vim.o.termsync       = false
+vim.o.timeoutlen     = 500
+vim.o.undofile       = true
+vim.o.undolevels     = 10000
+vim.o.whichwrap      = "<>[]hl"
+vim.o.wildmenu       = true
+vim.o.wildmode       = "noselect:longest"
+vim.o.wildoptions    = "exacttext,fuzzy,pum"
+vim.o.wrap           = false
+vim.o.wrapmargin     = 120
+vim.o.bufhidden      = "wipe"
+vim.o.updatetime     = 300
+vim.o.redrawtime     = 300
+vim.o.selection      = "inclusive"
 
-optq -- OPT
-"opt"
-    { "iskeyword", vim.opt.iskeyword:append "@,48-57,_,-,192-255" }
-    { "sessionoptions", { "buffers", "curdir", "folds", "globals", "help", "tabpages", "terminal", "winsize" } }
+vim.opt.iskeyword      = vim.opt.iskeyword:append "@,48-57,_,-,192-255"
+vim.opt.sessionoptions = { "buffers", "curdir", "folds", "globals", "help", "tabpages", "terminal", "winsize" }
 
 ---- SPELL ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-optq -- OPT
-"opt"
-    { "spell", false }
-    { "spelllang", "en_us" }
-    { "spelloptions", "noplainbuffer" }
+vim.opt.spell        = false
+vim.opt.spelllang    = "en_us"
+vim.opt.spelloptions = "noplainbuffer"
 
 ---- TABSPACE ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-optq -- O
-"o"
-    { "autoindent", true }
-    { "shiftround", true }
-    { "shiftwidth", 8 }
-    { "tabstop", 2 }
-    { "smartindent", true }
-    { "breakindent", true }
-    { "copyindent", true }
-    { "expandtab", true }
-    { "textwidth", 120 }
+vim.o.autoindent  = true
+vim.o.shiftround  = true
+vim.o.shiftwidth  = 8
+vim.o.tabstop     = 2
+vim.o.smartindent = true
+vim.o.breakindent = true
+vim.o.copyindent  = true
+vim.o.expandtab   = true
+vim.o.textwidth   = 120

@@ -207,7 +207,7 @@ cmq "GaussSolve" (function(opts)
         local lines      = vim.api.nvim_buf_get_lines (buf, start_line - 1, end_line, false)
         local ok, result = pcall (M.solve, lines)
         if not ok then return vim.notify ("GaussSolve: "..tostring (result), vim.log.levels.ERROR) end
-        misc.Lines.insert (end_line, result)
+        misc.Lines.insert { true, buf } (end_line) (result)
 end) { range = true, desc = "Solve equation system" }
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

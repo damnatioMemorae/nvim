@@ -38,7 +38,7 @@ function M.editMacro(reg)
         local cfg           = {
                 { prompt = "",    default = macro_content, win = { ft = "vim", title = title } },
                 { prompt = title, default = macro_content, win = { ft = "vim", border = Border.Default.None, width = vim.o.columns, col = vim.o.columns, row = vim.o.lines } } }
-        vim.ui.input (cfg[1], function(input)
+        vim.ui.input (head (cfg), function(input)
                 if not input then return end
                 vim.fn.setreg (reg, input)
                 vim.notify (input, nil)
@@ -122,7 +122,7 @@ function M.smartDuplicate()
                 _          = line:gsub ("^(%s*)(%d+)%. ", function(indent, num)
                         return indent..tonumber (num) + 1 .. ". "
                 end) }
-        misc.Lines.insert (row, com)
+        misc.Lines.insert { false, vim.api.nvim_get_current_buf () } (row) (com)
         vim.api.nvim_win_set_cursor (0, { row + 1, target_col })
 end
 

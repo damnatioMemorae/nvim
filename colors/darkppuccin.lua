@@ -1,46 +1,39 @@
 local colors = require "core.colorscheme"
-
-local g   = vim.g
-local o   = vim.o
-local fn  = vim.fn
-local cmd = vim.cmd
-local api = vim.api
-
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ---@param name string
 ---@return fun(opts: vim.api.keyset.highlight)
 local function h(name)
-        return function(opts) api.nvim_set_hl (0, name, opts) end
+        return function(opts) vim.api.nvim_set_hl (0, name, opts) end
 end
 
-cmd "highlight clear"
+vim.cmd "highlight clear"
 
-if fn.exists "syntax_on" then
-        cmd "syntax reset"
+if vim.fn.exists "syntax_on" then
+        vim.cmd "syntax reset"
 end
 
-o.termguicolors = true
-g.colors_name   = "darkppuccin"
+vim.o.termguicolors = true
+vim.g.colors_name   = "darkppuccin"
 
-g.terminal_color_0          = colors.crust1
-g.terminal_color_1          = colors.red
-g.terminal_color_2          = colors.green
-g.terminal_color_3          = colors.yellow
-g.terminal_color_4          = colors.lavender
-g.terminal_color_5          = colors.pink
-g.terminal_color_6          = colors.sky
-g.terminal_color_7          = colors.text
-g.terminal_color_8          = colors.base
-g.terminal_color_9          = colors.maroon
-g.terminal_color_10         = colors.green
-g.terminal_color_11         = colors.peach
-g.terminal_color_12         = colors.sapphire
-g.terminal_color_13         = colors.mauve
-g.terminal_color_14         = colors.teal
-g.terminal_color_15         = colors.subtext0
-g.terminal_color_background = colors.crust1
-g.terminal_color_foreground = colors.text
+vim.g.terminal_color_0          = colors.crust1
+vim.g.terminal_color_1          = colors.red
+vim.g.terminal_color_2          = colors.green
+vim.g.terminal_color_3          = colors.yellow
+vim.g.terminal_color_4          = colors.lavender
+vim.g.terminal_color_5          = colors.pink
+vim.g.terminal_color_6          = colors.sky
+vim.g.terminal_color_7          = colors.text
+vim.g.terminal_color_8          = colors.base
+vim.g.terminal_color_9          = colors.maroon
+vim.g.terminal_color_10         = colors.green
+vim.g.terminal_color_11         = colors.peach
+vim.g.terminal_color_12         = colors.sapphire
+vim.g.terminal_color_13         = colors.mauve
+vim.g.terminal_color_14         = colors.teal
+vim.g.terminal_color_15         = colors.subtext0
+vim.g.terminal_color_background = colors.crust1
+vim.g.terminal_color_foreground = colors.text
 
 ---- COMMENTS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 hlq "@comment."
@@ -512,21 +505,27 @@ _linq --> SpecialChar
     "@string.special.url"
     "@lsp.type.string"
 
-hlq
-"@conceal."
-    { "conceal.checked.markdown", { fg = colors.green, bold = true } }
-    { "conceal.unchecked.markdown", { fg = colors.red, bold = true } }
+hlq "" { "@label.markdown", "Special" }
 
-hlq -- @markup.heading.
+hlq -- @conceal
+"@conceal."
+    { "conceal.unchecked.markdown", { fg = colors.red, bold = true } }
+    { "conceal.checked.markdown", { fg = colors.green, bold = true } }
+
+hlq -- @markup
 "@markup."
-    { "heading.1.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
-    { "heading.2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
-    { "heading.3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
-    { "heading.4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
-    { "heading.5.markdown", { fg = colors.crust1, bg = colors.green, bold = true } }
-    { "heading.6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
-    { "list.checked.markdown", { fg = colors.green, bold = false } }
-    { "list.unchecked.markdown", { fg = colors.red, bold = false } }
+    { "list.unchecked.markdown", { fg = colors.red } }
+    { "list.checked.markdown", { fg = colors.green } }
+    { "raw.block.markdown", { fg = colors.text } }
+
+hlq -- @markup.heading
+"@markup.heading."
+    { "1.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
+    { "2.markdown", { fg = colors.crust1, bg = colors.maroon, bold = true } }
+    { "3.markdown", { fg = colors.crust1, bg = colors.peach, bold = true } }
+    { "4.markdown", { fg = colors.crust1, bg = colors.yellow, bold = true } }
+    { "5.markdown", { fg = colors.crust1, bg = colors.green, bold = true } }
+    { "6.markdown", { fg = colors.crust1, bg = colors.red, bold = true } }
 
 -- "@markup.italic"
 -- "@markup.italic.markdown_inline"     = { underline = true             },

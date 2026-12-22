@@ -68,4 +68,4 @@ local function checkForDuplicateKeys()
 end
 
 vim.defer_fn (checkForDuplicateKeys, 4000)
-hlq { "LazyNormal", "Normal" }
+hlq "" { "LazyNormal", "Normal" }
